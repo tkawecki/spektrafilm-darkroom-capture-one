@@ -21,7 +21,7 @@ An unofficial panel for Capture One 16.9 that renders a spectral simulation of c
 ## Requirements
 
 - Windows 11, 64-bit. Windows 10 is untested.
-- Capture One **16.9.0.3894** for Windows. This is the only tested version. The launcher warns when it finds another one, and the panel stays off on other versions; Capture One itself works normally.
+- Capture One **16.9.0.3894** for Windows: the tested version. **16.9.2.3976** has an experimental panel: it is built for that version and its interfaces were checked against 16.9.0, but it has not been tested in Capture One 16.9.2 yet. Try it on a copy of a catalog first and report what you find. The launcher picks the panel for your version and says so; on any other version the panel stays off, and Capture One itself works normally.
 - A GPU with Vulkan 1.1 support.
 
 ## Install
@@ -52,7 +52,7 @@ You need:
 - Visual Studio 2022 C++ build tools and CMake (the renderer),
 - the [Vulkan SDK](https://vulkan.lunarg.com/) (`VULKAN_SDK` set),
 - 64-bit Python 3.13 with the packages in `requirements-build.txt` (generated profile data),
-- an installed Capture One 16.9: the panel is built against its managed assemblies, which are referenced and never copied.
+- an installed Capture One 16.9: the panel is built against its managed assemblies, which are referenced and never copied. For another build, pass its application folder (installed, or extracted from the official installer) with `-ExtraCaptureOneDirectories`; its panel is staged as `panel\<build>\NativePanel.dll`.
 
 ```powershell
 .\Build-Windows.ps1 -BuildPanel -StageRuntime

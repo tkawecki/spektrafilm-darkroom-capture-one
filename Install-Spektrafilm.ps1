@@ -40,7 +40,12 @@ function Test-FileInUse([Exception] $error) {
 }
 
 function Confirm-UpdateFilesAvailable([string] $install) {
-    foreach ($relative in @('panel\NativePanel.dll', 'renderer\SpektraStillRenderer.exe')) {
+    $inUse = @('panel\NativePanel.dll', 'renderer\SpektraStillRenderer.exe')
+    $panelRoot = Join-Path $install 'panel'
+    if (Test-Path -LiteralPath $panelRoot -PathType Container) {
+        $inUse += Get-ChildItem -LiteralPath $panelRoot -Directory | ForEach-Object { "panel\$($_.Name)\NativePanel.dll" }
+    }
+    foreach ($relative in $inUse) {
         $path = Join-Path $install $relative
         if (![IO.File]::Exists($path)) { continue }
         try {
@@ -163,6 +168,12 @@ try {
         'upstream-ofx\LICENSE.txt', 'upstream-ofx\Legal\THIRD_PARTY_NOTICES.txt',
         'upstream-ofx\Legal\SPEKTRAFILM_OFX_LICENSE.txt', 'upstream-ofx\Legal\SPEKTRAFILM_OFX_LUT_LICENSE.txt'
     )
+    # Panels for other Capture One builds (panel\<build>\NativePanel.dll); the launcher picks one by version.
+    $panelRoot = Join-Path $source 'panel'
+    if (Test-Path -LiteralPath $panelRoot -PathType Container) {
+        $optional += Get-ChildItem -LiteralPath $panelRoot -Directory | Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' } |
+            ForEach-Object { "panel\$($_.Name)\NativePanel.dll" }
+    }
     $files = @()
     foreach ($relative in $required + $optional) {
         $origin = Join-Path $source $relative

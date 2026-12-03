@@ -260,16 +260,30 @@ try {
         throw 'CaptureOne.dll was not found beside CaptureOne.exe. Select a complete Capture One installation.'
     }
     # The panel uses internal interfaces of one Capture One build and stays off on any other build
-    # (HostVersionGate in the panel). Capture One can still be started; the user is told first.
+    # (HostVersionGate in the panel). One panel is built for each supported build; the launcher picks the one for the
+    # installed Capture One. A build that is not tested in Capture One yet is started only after a notice.
+    # Capture One can still be started on an unsupported build; the user is told first.
     $testedVersion = '16.9.0.3894'
+    $panels = [ordered]@{
+        '16.9.0.3894' = @{ Path = 'panel\NativePanel.dll'; Tested = $true }
+        '16.9.2.3976' = @{ Path = 'panel\16.9.2.3976\NativePanel.dll'; Tested = $false }
+    }
     $foundVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($app).FileVersion
     $versionWarning = $null
-    if ($foundVersion -ne $testedVersion) {
-        $versionWarning = "$appName is made for Capture One $testedVersion. This computer has Capture One $foundVersion. " +
+    $hook = Join-Path $PSScriptRoot 'panel\NativePanel.dll'
+    $match = $panels[$foundVersion]
+    if ($match -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot $match.Path) -PathType Leaf)) {
+        $hook = Join-Path $PSScriptRoot $match.Path
+        if (!$match.Tested) {
+            $versionWarning = "$appName has an experimental panel for Capture One $foundVersion. It is built for this " +
+                "version but not yet tested in it; the tested version is $testedVersion. Try it on a copy of a catalog first."
+        }
+    } else {
+        $supported = ($panels.Keys | Where-Object { Test-Path -LiteralPath (Join-Path $PSScriptRoot $panels[$_].Path) -PathType Leaf }) -join ', '
+        $versionWarning = "$appName is made for Capture One $supported. This computer has Capture One $foundVersion. " +
             'The panel stays off with this version; Capture One itself works normally.'
     }
 
-    $hook = Join-Path $PSScriptRoot 'panel\NativePanel.dll'
     $renderer = Join-Path $PSScriptRoot 'renderer\SpektraStillRenderer.exe'
     Confirm-RequiredFile $hook
     Confirm-RequiredFile $renderer
@@ -289,6 +303,7 @@ try {
         Write-Output 'Capture One files found. Release files and Vulkan render passed.'
         if ($versionWarning) { Write-Warning $versionWarning }
         else { Write-Output "Capture One $foundVersion is the tested version." }
+        Write-Output ("Panel for this Capture One: " + $hook.Substring($PSScriptRoot.Length + 1))
         if ($python) { Write-Output "Optional LUT Python found at $python" }
         else { Write-Output 'Optional LUT Python is not installed.' }
         return

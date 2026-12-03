@@ -10,6 +10,11 @@ Spektrafilm Darkroom for Capture One is a **modified version** of three GPL-3.0 
 
 The changes below were made between 2026-11-15 and 2026-12-03 by tkawecki. Two sets of fixes were ported from the original panel's commit `285f0aa` ("Harden saved looks, rendering, exports and installer upgrades"); the files concerned say so in their headers. On 2026-11-22 further fixes were ported from the original panel's v0.2.0 (commits after `285f0aa` up to `e7dd26f`), with the author's invitation; each changed place names the upstream commit, and they are listed in the section below. On 2026-12-03 more were ported from the original panel's 1.0 (commits from 2026-11-28 to 11-30).
 
+## Experimental panel for Capture One 16.9.2 (2026-12-03)
+
+- A second panel is built against Capture One 16.9.2.3976, whose application files were extracted from the official, signed installer without installing it. It compiles without changes; a comparison of the two builds' managed interfaces (`tests/HostApiDiff`) found no change in anything the panel uses, including the members it reads by reflection. It has not been tested in a running Capture One 16.9.2.
+- The launcher picks the panel for the installed Capture One (`panel\NativePanel.dll` for 16.9.0.3894, `panel\16.9.2.3976\NativePanel.dll` for 16.9.2.3976), says when it is experimental, and keeps the panel off on any other build. `Build-Windows.ps1 -ExtraCaptureOneDirectories` builds and stages panels for further builds; the installer and package include them. (Idea of a panel per host build: Spektrafilm for Capture One, bca8819.)
+
 ## Fixes from Spektrafilm for Capture One 1.0 and faster scanner edits (2026-12-03)
 
 Adapted from Luka Kauzlaric's panel (upstream commits in brackets); each changed place names the commit.

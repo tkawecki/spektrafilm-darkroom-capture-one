@@ -6,6 +6,9 @@ param(
     [string] $CaptureOneDirectory = (Join-Path $env:ProgramFiles 'Capture One\Capture One'),
     [int] $Parallel = 2,
     [switch] $BuildPanel,
+    # Application folders of further Capture One builds (installed, or extracted from the official installer). A panel is
+    # built against each and staged as panel\<build>\NativePanel.dll; Start-Spektrafilm.ps1 lists the builds it uses.
+    [string[]] $ExtraCaptureOneDirectories = @(),
     [switch] $StageRuntime,
     [switch] $SkipSmoke
 )
@@ -99,5 +102,23 @@ if ($BuildPanel) {
         Write-Output (Join-Path $panel 'NativePanel.dll')
     } else {
         Write-Output $hook
+    }
+    foreach ($extra in $ExtraCaptureOneDirectories) {
+        $extra = (Resolve-Path -LiteralPath $extra).ProviderPath
+        $extraDll = Join-Path $extra 'CaptureOne.dll'
+        if (!(Test-Path -LiteralPath $extraDll -PathType Leaf)) { throw "CaptureOne.dll was not found in $extra." }
+        $build = [Reflection.AssemblyName]::GetAssemblyName($extraDll).Version.ToString()
+        $extraBuild = Join-Path $BuildDirectory "panel-$build"
+        Invoke-Checked $dotnet @('build', (Join-Path $PSScriptRoot 'NativePanel\NativePanel.csproj'), '-c', 'Release',
+            '-p:TargetPlatformDisplayName=Windows', "-p:CaptureOneDirectory=$extra", '--output', $extraBuild,
+            '--artifacts-path', (Join-Path $BuildDirectory "panel-$build-artifacts"))
+        if ($StageRuntime) {
+            $target = Join-Path $PSScriptRoot "panel\$build"
+            [IO.Directory]::CreateDirectory($target) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $extraBuild 'NativePanel.dll') -Destination $target -Force
+            Write-Output (Join-Path $target 'NativePanel.dll')
+        } else {
+            Write-Output (Join-Path $extraBuild 'NativePanel.dll')
+        }
     }
 }

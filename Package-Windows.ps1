@@ -24,6 +24,11 @@ $files = @(
     'upstream-ofx\Legal\THIRD_PARTY_NOTICES.txt', 'upstream-ofx\Legal\SPEKTRAFILM_OFX_LICENSE.txt',
     'upstream-ofx\Legal\SPEKTRAFILM_OFX_LUT_LICENSE.txt'
 )
+# Panels built for other Capture One builds (panel\<build>\NativePanel.dll, see Start-Spektrafilm.ps1) when present.
+$panelRoot = Join-Path $root 'panel'
+$files += Get-ChildItem -LiteralPath $panelRoot -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'NativePanel.dll') -PathType Leaf) } |
+    ForEach-Object { "panel\$($_.Name)\NativePanel.dll" }
 $shaders = 'Copy', 'CurveDevelop', 'Diffusion', 'Dir', 'FilmExposure', 'FormatConvert', 'Grain', 'Halation', 'PrintScan', 'ScannerPost'
 $files += $shaders | ForEach-Object { "renderer\shaders\Spektra$_.comp.spv" }
 $files += Get-ChildItem -LiteralPath (Join-Path $root 'profiles\export') -File |
