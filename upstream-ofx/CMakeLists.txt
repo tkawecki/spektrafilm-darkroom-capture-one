@@ -179,6 +179,10 @@ file(GLOB_RECURSE SPEKTRAFILM_STANDARD_DATA CONFIGURE_DEPENDS
 file(GLOB_RECURSE SPEKTRAFILM_LUT_DATA CONFIGURE_DEPENDS
   "${SPEKTRAFILM_DATA_DIR}/luts/*"
 )
+# Spektrafilm C1 community stocks: Negs profiles and the film model 1/2 neutral print filters.
+file(GLOB_RECURSE SPEKTRAFILM_COMMUNITY_DATA CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/Resources/data-community/*.json"
+)
 
 add_custom_command(
   OUTPUT
@@ -209,6 +213,7 @@ add_custom_command(
           ${SPEKTRAFILM_FILTER_DATA}
           ${SPEKTRAFILM_STANDARD_DATA}
           ${SPEKTRAFILM_LUT_DATA}
+          ${SPEKTRAFILM_COMMUNITY_DATA}
   VERBATIM
 )
 
@@ -239,6 +244,7 @@ add_custom_command(
           ${SPEKTRAFILM_FILTER_DATA}
           ${SPEKTRAFILM_STANDARD_DATA}
           ${SPEKTRAFILM_LUT_DATA}
+          ${SPEKTRAFILM_COMMUNITY_DATA}
   VERBATIM
 )
 

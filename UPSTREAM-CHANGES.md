@@ -10,6 +10,12 @@ Spektrafilm Darkroom for Capture One is a **modified version** of three GPL-3.0 
 
 The changes below were made between 2026-11-15 and 2026-12-03 by tkawecki. Two sets of fixes were ported from the original panel's commit `285f0aa` ("Harden saved looks, rendering, exports and installer upgrades"); the files concerned say so in their headers. On 2026-11-22 further fixes were ported from the original panel's v0.2.0 (commits after `285f0aa` up to `e7dd26f`), with the author's invitation; each changed place names the upstream commit, and they are listed in the section below. On 2026-12-03 more were ported from the original panel's 1.0 (commits from 2026-11-28 to 11-30).
 
+## Community stocks from Negs (2026-12-03)
+
+- 45 colour films and 5 colour print films from [Negs](https://github.com/noahhaasis/negs) by Noah Haasis (commit `91bf26d`; CC BY-SA 4.0, partly adapted from Fotufilm by MUAStudio Inc., partly from manufacturers' datasheets) are offered as a separate group: in the film and paper lists they follow the other stocks, labelled "Community · …", and the eight profiles Negs marks approximate end in "· approx.". Slides are offered in Scan mode, print films in the paper list. The profiles are kept unchanged in `upstream-ofx/Resources/data-community`; black-and-white stocks are not included.
+- They work in every film model (one set of tables for all). Neutral print filters for every pair with a community film or print film are fitted by this renderer, as for model 3; RMS grain targets come from Negs' grain presets; DIR couplers use the class defaults of the Python reference.
+- Earlier stocks are unchanged: the new stocks are appended, so looks keep their stock, and renders of all earlier films and papers in models 1-4 are identical bit for bit.
+
 ## Experimental panel for Capture One 16.9.2 (2026-12-03)
 
 - A second panel is built against Capture One 16.9.2.3976, whose application files were extracted from the official, signed installer without installing it. It compiles without changes; a comparison of the two builds' managed interfaces (`tests/HostApiDiff`) found no change in anything the panel uses, including the members it reads by reflection. It has not been tested in a running Capture One 16.9.2.

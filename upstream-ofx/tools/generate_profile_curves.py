@@ -31,7 +31,17 @@ import numpy as np
 import colour
 import scipy.interpolate
 import scipy.special
-from ofx_stock_lists import DEFAULT_FILM_INDEX, DEFAULT_PAPER_INDEX, FILMS, PAPERS, _ADDED_COLOR_FILMS
+from ofx_stock_lists import (
+    COMMUNITY_DATA_DIR,
+    COMMUNITY_FILMS,
+    DEFAULT_FILM_INDEX,
+    DEFAULT_PAPER_INDEX,
+    FILMS,
+    PAPERS,
+    _ADDED_COLOR_FILMS,
+    community_profile_path,
+    is_community,
+)
 
 SPECTRAL_SHAPE = colour.SpectralShape(380, 780, 5)
 STANDARD_OBSERVER_CMFS = colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"].copy().align(SPECTRAL_SHAPE)
@@ -100,6 +110,18 @@ def _load_filter(
 def read_neutral_print_filters() -> dict:
     with (DATA_DIR / "filters" / "neutral_print_filters.json").open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+# Spektrafilm C1 community stocks (2026-12-03): neutral print filters of film models 1 and 2 for every pair with a
+# community film or paper, fitted by fit_neutral_print_filters.py --model 2. Used only for those pairs, so every
+# earlier film/paper pair keeps the value of the table above.
+COMMUNITY_MODEL12_NEUTRAL_FILTERS = COMMUNITY_DATA_DIR / "neutral_print_filters_model2.json"
+
+
+def read_community_model12_neutral_filters() -> dict:
+    if not COMMUNITY_MODEL12_NEUTRAL_FILTERS.is_file():
+        return {}
+    return json.loads(COMMUNITY_MODEL12_NEUTRAL_FILTERS.read_text(encoding="utf-8"))
 
 
 def _create_combined_dichroic_filter(
@@ -393,11 +415,16 @@ _PROFILE_DIR_OVERRIDE: Path | None = None
 
 
 def _load_profile(stock: str) -> dict:
+    # Community stocks have one profile for every film model and data set (Resources/data-community/profiles).
+    if is_community(stock):
+        return json.loads(community_profile_path(stock).read_text(encoding="utf-8"))
     directory = _PROFILE_DIR_OVERRIDE or PROFILE_DIR
     return json.loads((directory / f"{stock}.json").read_text(encoding="utf-8"))
 
 
 def _load_archive_profile(stock: str) -> dict | None:
+    if is_community(stock):
+        return None
     path = ARCHIVE_PROFILE_DIR / f"{stock}.json"
     if not path.is_file():
         return None
@@ -443,7 +470,8 @@ def _hanatos2025_bandpass(profile: dict, stock: str) -> list[list[float | None]]
     untouched; see THIRD-PARTY.md.
     """
     archived = _archived_bandpass_hanatos2025(stock)
-    if archived is not None or stock not in _ADDED_COLOR_FILMS:
+    # Spektrafilm C1: the community films (Negs) also store only a fitted window; same adapter.
+    if archived is not None or (stock not in _ADDED_COLOR_FILMS and stock not in COMMUNITY_FILMS):
         return archived
     uv, uv_sigma, ir, ir_sigma = _hanatos2026_window_params(profile)
     if uv_sigma <= 0 or ir_sigma <= 0:
@@ -787,13 +815,16 @@ def _mallett_midgray_green(profile: dict, reference_illuminant: str) -> float:
     return float(np.sum(illuminant * 0.184 * sensitivity[:, 1]))
 
 
-def _neutral_print_filter_table(filters: dict | None = None) -> list[list[float]]:
+def _neutral_print_filter_table(filters: dict | None = None, community: dict | None = None) -> list[list[float]]:
+    """community: entries for pairs with a community film or paper; ignored for every other pair."""
     filters = read_neutral_print_filters() if filters is None else filters
     fallback = [0.0, 65.0, 55.0]
     table: list[list[float]] = []
     for paper in PAPERS:
         for film in FILMS:
             values = filters.get(paper, {}).get("TH-KG3", {}).get(film, fallback)
+            if community is not None and (is_community(film) or is_community(paper)):
+                values = community.get(paper, {}).get("TH-KG3", {}).get(film, values)
             table.append([float(value) for value in values])
     return table
 
@@ -932,9 +963,17 @@ def _academy_printer_density_neutral_offset_table() -> list[list[float]]:
     table: list[list[float]] = []
     for paper in PAPERS:
         paper_profile = _load_profile(paper)
+        if is_community(paper):
+            # Spektrafilm C1: community profiles carry no fitted_cmy_midscale_neutral_density, so Academy Printer
+            # Density has no neutral offset for them (0 points).
+            table.extend([[0.0, 0.0, 0.0] for _ in FILMS])
+            continue
         paper_target_log = _paper_midscale_neutral_log_exposure(paper_profile)
         paper_target_relative_log = paper_target_log - float(np.mean(paper_target_log))
         for film in FILMS:
+            if is_community(film):
+                table.append([0.0, 0.0, 0.0])
+                continue
             film_profile = _load_profile(film)
             film_midscale_value = _legacy_info_value(film_profile, film, "fitted_cmy_midscale_neutral_density")
             if film_midscale_value is None:
@@ -1048,6 +1087,9 @@ def _emit_group(group_name: str, stocks: list[str], kind: str | None = None) -> 
         profile = _load_profile(stock)
         info = profile["info"]
         prefix = f"{group_name}_{index}_{stock}"
+        if is_community(stock):
+            chunks.append(f"// Community stock {stock}: {profile['metadata'].get('copyright', '')} CC BY-SA 4.0 "
+                          "(Resources/data-community/SOURCE.md).")
         reference_illuminant = info["reference_illuminant"]
         viewing_illuminant = info["viewing_illuminant"]
         wavelengths = _numeric_vector(profile, "wavelengths")
@@ -1075,6 +1117,8 @@ def _emit_group(group_name: str, stocks: list[str], kind: str | None = None) -> 
         if bandpass_hanatos2025 is not None:
             if stock in _ADDED_COLOR_FILMS:
                 chunks.append("// Derived from reference 2.2.3 fitted window; not an archived Hanatos 2025 calibration.")
+            elif stock in COMMUNITY_FILMS:
+                chunks.append("// Derived from the community profile's fitted window; not an archived Hanatos 2025 calibration.")
             chunks.append(_array(f"{prefix}_bandpass_hanatos2025", bandpass_hanatos2025))
         chunks.append(_array(f"{prefix}_hanatos2026_window_params", hanatos2026_window_params))
         chunks.append(_array(f"{prefix}_reference_illuminant_spectrum", reference_illuminant_spectrum))
@@ -1181,7 +1225,7 @@ def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Pat
             "",
             _emit_group("paper", PAPERS),
             "",
-            _array("neutral_print_filters", _neutral_print_filter_table()),
+            _array("neutral_print_filters", _neutral_print_filter_table(community=read_community_model12_neutral_filters())),
             "",
             _emit_model3(model3_profile_dir, model3_neutral_filters),
             "",

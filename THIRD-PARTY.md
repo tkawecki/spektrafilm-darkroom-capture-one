@@ -20,6 +20,16 @@ The optional LUT worker uses the GPLv3 Python reference implementation by Andrea
 
 Film model 3 (2026-11-23): the renderer contains stock tables generated from the reference's profiles in `upstream-spektrafilm/src/spektrafilm/data/profiles` (same commit), and neutral print filters fitted to them by this project (`upstream-ofx/Resources/data-model3/neutral_print_filters.json`, `upstream-ofx/tools/fit_neutral_print_filters.py`). Both are encodings of spektrafilm profiles by Andrea Volpato, https://github.com/andreavolpato/spektrafilm, licensed CC BY-SA 4.0; the fitted filters are modified by Spektrafilm C1. Models 1 and 2 keep the profiles of the upstream OpenFX plug-in in `upstream-ofx/Resources/data`.
 
+## Community stocks from Negs
+
+45 colour films and 5 colour print films, shown in the panel as the group "Community", are the film profiles of [Negs](https://github.com/noahhaasis/negs) by Noah Haasis at commit `91bf26d8420ce77f8a6cd957af82519fdc088b91`, copied unchanged with their own metadata into `upstream-ofx/Resources/data-community/profiles` (list, origin and changes: [SOURCE.md](upstream-ofx/Resources/data-community/SOURCE.md)). Profile data: CC BY-SA 4.0; Negs' code (GPL-3.0) is not used.
+
+- 24 profiles are adapted from the Fotufilm film profiles by MUAStudio Inc. ([fotufilm.com](https://fotufilm.com), fotufilm-engine commit `96623ba`), converted for Negs by Noah Haasis; notice: [FOTUFILM_LICENSE.txt](upstream-ofx/Resources/data-community/FOTUFILM_LICENSE.txt). Eight of them are marked approximate (modelled from samples) and labelled "· approx." in the panel.
+- 26 profiles were prepared for Negs by Noah Haasis from manufacturers' datasheets (measurement data © FUJIFILM Corporation, Eastman Kodak Company, Agfa-Gevaert, Konica Minolta), with the method and generic dye spectra of spektrafilm by Andrea Volpato ([SPEKTRAFILM_LICENSE.txt](upstream-ofx/Resources/data-community/SPEKTRAFILM_LICENSE.txt)).
+- Negs' notes on its changes: [CHANGELOG.txt](upstream-ofx/Resources/data-community/CHANGELOG.txt). The RMS grain targets of these films come from Negs' `presets/grain.toml` (CC BY-SA 4.0).
+
+The renderer's tables for these stocks, their Hanatos 2025 band-pass (derived from the fitted window) and the neutral print filters fitted to them by this project (`upstream-ofx/Resources/data-model3/neutral_print_filters.json`, `upstream-ofx/Resources/data-community/neutral_print_filters_model2.json`) are derived from these profiles, CC BY-SA 4.0, modified by Spektrafilm C1. If you share material made from them, credit Negs (Noah Haasis), Fotufilm (MUAStudio Inc.) and spektrafilm (Andrea Volpato) as above, link the licence and indicate changes.
+
 ## Parts adapted from The Dyeworks 2.2.3
 
 Some parts are adapted from The Dyeworks 2.2.3 by Celian Le Bolloch, a GPL-3 fork of Andrea Volpato's spektrafilm ([source](https://github.com/natcelian/spektrafilm.exe)). Code: GPL-3.0; profile data: CC BY-SA 4.0. Each adapted source file names its origin in its header.

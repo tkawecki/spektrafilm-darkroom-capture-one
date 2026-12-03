@@ -10,7 +10,8 @@ using System.Threading.Tasks;
 internal sealed record LookSettings(string Film, string Paper, double Exposure, double PrintExposure, double Strength,
     string Mode, string SpectralMethod, bool ScanInvert, Dictionary<string, double> Development,
     string FilmPushPullMode = "standard");
-internal sealed record Stock(string Id, string Label, string? Kind = null, string? ChannelModel = null);
+// Group "community": stocks of the Negs project (stocks.json; listed after the other stocks, label "Community · ...").
+internal sealed record Stock(string Id, string Label, string? Kind = null, string? ChannelModel = null, string? Group = null);
 internal sealed record LookOptions(Stock[] Films, Stock[] Papers, Stock[] Modes, Stock[] SpectralMethods);
 
 internal sealed class LookBaker : IDisposable

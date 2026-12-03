@@ -1218,7 +1218,10 @@ internal static partial class SpektraFilmTool
             }
         }
 
-        private static Stock[] Sort(Stock[] stocks) => stocks.OrderBy(stock => stock.Label, StringComparer.CurrentCulture).ToArray();
+        // Stocks without a group first, then each group (community stocks: label prefix "Community · "), by label.
+        private static Stock[] Sort(Stock[] stocks) => stocks.OrderBy(stock => stock.Group is null ? 0 : 1)
+            .ThenBy(stock => stock.Group, StringComparer.Ordinal)
+            .ThenBy(stock => stock.Label, StringComparer.CurrentCulture).ToArray();
 
         private void OnOpticalSettingsChanged()
         {

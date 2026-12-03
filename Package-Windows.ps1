@@ -44,6 +44,10 @@ $manualSource = Join-Path $root 'docs\manual-en'
 $manualFiles = Get-ChildItem -LiteralPath $manualSource -Recurse -File |
     Where-Object { $_.Extension -in '.html', '.css', '.js', '.webp' }
 $files += $manualFiles | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
+# Licences and source of the community stocks (CC BY-SA 4.0), packaged as licenses\community\.
+$files += 'FOTUFILM_LICENSE.txt', 'SPEKTRAFILM_LICENSE.txt', 'SOURCE.md' |
+    ForEach-Object { "upstream-ofx\Resources\data-community\$_" } |
+    Where-Object { Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf }
 
 try {
     foreach ($relative in $files) {
@@ -51,7 +55,8 @@ try {
         if ($source.PSIsContainer -or ($source.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected an ordinary file at $relative"
         }
-        $destination = Join-Path $package ($relative -replace '^docs\\manual-en\\', 'manual\')
+        $destination = Join-Path $package (($relative -replace '^docs\\manual-en\\', 'manual\') -replace
+            '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\')
         [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $destination))
         [IO.File]::Copy($source.FullName, $destination)
     }

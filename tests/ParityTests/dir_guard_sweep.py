@@ -47,7 +47,8 @@ def ramp(width: int = 2048) -> np.ndarray:
 def stock_type(stock: str) -> str:
     """The film type from the profile the renderer's tables were generated from (model 3 and later)."""
     root = Path(__file__).resolve().parents[2]
-    for folder in (root / "upstream-spektrafilm/src/spektrafilm/data/profiles", root / "upstream-ofx/Resources/data/profiles"):
+    for folder in (root / "upstream-spektrafilm/src/spektrafilm/data/profiles", root / "upstream-ofx/Resources/data/profiles",
+                   root / "upstream-ofx/Resources/data-community/profiles"):
         path = folder / f"{stock}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8")).get("info", {}).get("type", "negative")

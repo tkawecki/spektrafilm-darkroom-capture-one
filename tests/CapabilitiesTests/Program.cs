@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Expression=System.Linq.Expressions.Expression;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -97,9 +98,30 @@ internal static class Program
                 Check(DirWarning(a,s,i) is string text&&text.Contains("reverse tones"),$"DIR warning missing for reversing setting {a}/{s}/{i}");
             // Film model 4 limits the strength in the renderer: the warning says so instead of predicting reversed tones.
             Check(DirWarning(1.6,1,1,true) is string limited&&limited.Contains("Film model 4")&&!limited.Contains("can reverse tones")&&DirWarning(1.5,1,1,true) is null,"film model 4 DIR warning must describe the limit");
+            CommunityStocks();
             Console.WriteLine($"PASS {checks} Print/Scan capability, honest gating and preservation assertions.");return 0;
         }catch(Exception error){Console.Error.WriteLine(error.GetBaseException());return 1;}
         finally{((IDisposable)view).Dispose();}
+
+        // Community stocks (Negs, stocks.json "Group": "community") are listed after every other stock, each with the
+        // label prefix "Community · "; the earlier stocks keep their ids and alphabetical order.
+        void CommunityStocks()
+        {
+            var optionsType=assembly.GetType("LookOptions",true)!;var stockType=assembly.GetType("Stock",true)!;
+            var sort=assembly.GetType("SpektraFilmTool+LookPanel",true)!.GetMethod("Sort",BindingFlags.Static|BindingFlags.NonPublic)!;
+            var available=JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(Environment.GetEnvironmentVariable("SPEKTRAFILM_ROOT")!,"stocks.json")),optionsType)!;
+            string Prop(object stock,string name)=>(string?)stockType.GetProperty(name)!.GetValue(stock)??"";
+            foreach(var (list,expected) in new[]{("Films",45),("Papers",5)})
+            {
+                var raw=((Array)optionsType.GetProperty(list)!.GetValue(available)!).Cast<object>().ToArray();
+                var sorted=((Array)sort.Invoke(null,new object[]{optionsType.GetProperty(list)!.GetValue(available)!})!).Cast<object>().ToArray();
+                var community=sorted.SkipWhile(stock=>Prop(stock,"Group")!="community").ToArray();
+                Check(community.Length==expected&&community.All(stock=>Prop(stock,"Group")=="community"),list+": community stocks must follow every other stock");
+                Check(community.All(stock=>Prop(stock,"Label").StartsWith("Community · ",StringComparison.Ordinal)),list+": community labels need their prefix");
+                var earlier=raw.Where(stock=>Prop(stock,"Group")=="").Select(stock=>Prop(stock,"Label")).OrderBy(label=>label,StringComparer.CurrentCulture);
+                Check(sorted.Take(sorted.Length-expected).Select(stock=>Prop(stock,"Label")).SequenceEqual(earlier),list+": earlier stocks must keep their order");
+            }
+        }
 
         // Viewer resolution, drag size, draft synthesis and Show source are global, not per look.
         void ViewerPreferences()

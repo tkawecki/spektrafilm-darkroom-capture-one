@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from ofx_stock_lists import PAPERS
+from ofx_stock_lists import PAPERS, community_profile_path, is_community
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PROFILES = ROOT / "upstream-spektrafilm/src/spektrafilm/data/profiles"
@@ -28,12 +28,17 @@ def generate(profiles=DEFAULT_PROFILES):
         'inline constexpr PrintCurveModel kPrintCurveModels[] = {',
     ]
     for stock in PAPERS:
-        path = profiles / f"{stock}.json"
+        path = community_profile_path(stock) if is_community(stock) else profiles / f"{stock}.json"
         profile = json.loads(path.read_text(encoding="utf-8"))
         model = profile["data"]["density_curves_model"]
-        if model["model_type"] != "cdfs":
+        # Spektrafilm C1: community (Negs) prints name the same Gaussian-CDF model "norm_cdfs" with no skew
+        # ("alphas": null); upstream-spektrafilm's local loader accepts the two names as equivalent (profiles/io.py).
+        model_type = model["model_type"]
+        if model_type == "norm_cdfs" and is_community(stock) and model.get("alphas") is None:
+            model_type = "cdfs"
+        if model_type != "cdfs":
             raise ValueError(f"{stock}: unsupported model type")
-        lines += [f'  // {path.name}: SHA256 {hashlib.sha256(path.read_bytes()).hexdigest()}',
+        lines += [f'  // {"community " if is_community(stock) else ""}{path.name}: SHA256 {hashlib.sha256(path.read_bytes()).hexdigest()}',
                   '  {' + json.dumps(stock) + ', ' + ('true' if profile['info']['type'] == 'positive' else 'false') + ',']
         for key in ("centers", "amplitudes", "sigmas"):
             rows = model[key]

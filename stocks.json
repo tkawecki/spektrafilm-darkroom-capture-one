@@ -155,6 +155,329 @@
       "Label": "Kodak Vision2 50D 5201",
       "Kind": "negative",
       "ChannelModel": "color"
+    },
+    {
+      "Id": "agfa_agfachrome_50",
+      "Label": "Community · Agfa Agfachrome 50",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "agfa_agfachrome_100",
+      "Label": "Community · Agfa Agfachrome 100",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "agfa_agfachrome_200",
+      "Label": "Community · Agfa Agfachrome 200",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "agfa_portrait_xps_160",
+      "Label": "Community · Agfa Portrait XPS 160",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "cinestill_400d",
+      "Label": "Community · CineStill 400D · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "cinestill_800t",
+      "Label": "Community · CineStill 800T",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fotufilm_infrared_color",
+      "Label": "Community · Infrared Color (creative) · approx.",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "fujifilm_64t_type_ii",
+      "Label": "Community · Fujifilm 64T Type II",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_astia_100f",
+      "Label": "Community · Fujifilm Astia 100F",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_250",
+      "Label": "Community · Fujifilm Eterna 250",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_400",
+      "Label": "Community · Fujifilm Eterna 400",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_500",
+      "Label": "Community · Fujifilm Eterna 500",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_vivid_160",
+      "Label": "Community · Fujifilm Eterna Vivid 160",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_vivid_250d",
+      "Label": "Community · Fujifilm Eterna Vivid 250D",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_vivid_500",
+      "Label": "Community · Fujifilm Eterna Vivid 500",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_f64d",
+      "Label": "Community · Fujifilm F-64D",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_pro_160c",
+      "Label": "Community · Fujifilm Pro 160C",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_pro_160ns",
+      "Label": "Community · Fujifilm Pro 160NS",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_pro_160s",
+      "Label": "Community · Fujifilm Pro 160S",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_pro_800z",
+      "Label": "Community · Fujifilm Pro 800Z",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_provia_400f",
+      "Label": "Community · Fujifilm Provia 400F",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_provia_400x",
+      "Label": "Community · Fujifilm Provia 400X",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_reala_500d",
+      "Label": "Community · Fujifilm Reala 500D",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_reala_ace",
+      "Label": "Community · Fujifilm Reala Ace",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_sensia_100",
+      "Label": "Community · Fujifilm Sensia 100",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_sensia_200",
+      "Label": "Community · Fujifilm Sensia 200",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_sensia_400",
+      "Label": "Community · Fujifilm Sensia 400",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_superia_200",
+      "Label": "Community · Fujifilm Superia 200 · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "fujifilm_superia_1600",
+      "Label": "Community · Fujifilm Superia 1600",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_reala_100",
+      "Label": "Community · Fujifilm Superia Reala 100",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_true_definition_400",
+      "Label": "Community · Fujifilm True Definition 400",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_velvia_50",
+      "Label": "Community · Fujifilm Velvia 50",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "harman_phoenix_200",
+      "Label": "Community · Harman Phoenix 200 · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "kodak_aerochrome_1443",
+      "Label": "Community · Kodak Aerochrome III 1443 (infrared) · approx.",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "kodak_aerocolor_2460",
+      "Label": "Community · Kodak Aerocolor IV 2460",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_exr_100t",
+      "Label": "Community · Kodak EXR 100T",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_kodachrome_25",
+      "Label": "Community · Kodak Kodachrome 25",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_kodachrome_200",
+      "Label": "Community · Kodak Kodachrome 200",
+      "Kind": "positive",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_kodacolor_100",
+      "Label": "Community · Kodak Kodacolor 100",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_portra_400nc",
+      "Label": "Community · Kodak Portra 400NC",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "kodak_portra_400vc",
+      "Label": "Community · Kodak Portra 400VC",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "konica_professional_160",
+      "Label": "Community · Konica Minolta Professional 160",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "lomography_color_100",
+      "Label": "Community · Lomography Color Negative 100 · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "lomography_lomochrome_metropolis",
+      "Label": "Community · LomoChrome Metropolis · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
+    },
+    {
+      "Id": "lomography_lomochrome_turquoise",
+      "Label": "Community · LomoChrome Turquoise · approx.",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community",
+      "Approximate": true
     }
   ],
   "Papers": [
@@ -205,6 +528,41 @@
       "Label": "Kodak Professional Ultra Endura",
       "Kind": "negative",
       "ChannelModel": "color"
+    },
+    {
+      "Id": "agfa_print_cp30",
+      "Label": "Community · Agfa Print CP30",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_cp_3513di",
+      "Label": "Community · Fujifilm Eterna-CP 3513DI",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_cp_3514di",
+      "Label": "Community · Fujifilm Eterna-CP 3514DI",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_cp_3521xd",
+      "Label": "Community · Fujifilm Eterna-CP 3521XD",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
+    },
+    {
+      "Id": "fujifilm_eterna_cp_3523xd",
+      "Label": "Community · Fujifilm Eterna-CP 3523XD",
+      "Kind": "negative",
+      "ChannelModel": "color",
+      "Group": "community"
     }
   ],
   "Modes": [

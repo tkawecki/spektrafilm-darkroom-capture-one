@@ -75,6 +75,7 @@ This panel only connects other people's work to Capture One.
 
 - **Andrea Volpato** created [spektrafilm](https://github.com/andreavolpato/spektrafilm), the spectral simulation of film and print, and built its film and paper profiles from real sensitometry and dye data.
 - **Aedan Diez** built [spektrafilm OFX](https://spektrafilm.114c.de/) ([source](https://github.com/chaert-s/spektrafilm-ofx)), the GPU-accelerated port of that engine for OpenFX hosts such as DaVinci Resolve. Its Vulkan renderer is what makes interactive use possible here.
+- **Noah Haasis** prepared the colour film and print film profiles of [Negs](https://github.com/noahhaasis/negs) offered here as the "Community" stocks, part of them adapted from the [Fotufilm](https://fotufilm.com) profiles by **MUAStudio Inc.** and part prepared from manufacturers' datasheets (CC BY-SA 4.0; see THIRD-PARTY.md).
 - **Luka Kauzlaric** wrote the original [Spektrafilm for Capture One](https://github.com/nothing-complex/spektrafilm-for-capture-one), from which this project started.
 
 Both spektrafilm and spektrafilm OFX are worth exploring on their own.

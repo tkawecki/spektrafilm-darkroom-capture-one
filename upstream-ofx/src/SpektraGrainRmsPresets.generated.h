@@ -59,6 +59,96 @@ inline std::array<double, 3> stockGrainRms(const char *stock) {
     if (std::strcmp(stock, "kodak_vision2_500t") == 0) return {10.7, 12.3, 23.9};
     // profile info.custom_look.grain
     if (std::strcmp(stock, "kodak_vision2_50d") == 0) return {5.8, 6.7, 13.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "agfa_agfachrome_50") == 0) return {10.0, 10.0, 10.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "agfa_agfachrome_100") == 0) return {10.0, 10.0, 10.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "agfa_agfachrome_200") == 0) return {12.0, 12.0, 12.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "agfa_portrait_xps_160") == 0) return {3.5, 3.5, 3.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "cinestill_400d") == 0) return {4.0, 4.0, 4.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "cinestill_800t") == 0) return {9.0, 13.0, 30.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fotufilm_infrared_color") == 0) return {8.5, 8.5, 8.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_64t_type_ii") == 0) return {10.0, 10.0, 10.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_astia_100f") == 0) return {7.0, 7.0, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_250") == 0) return {3.5, 5.5, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_400") == 0) return {3.7, 5.8, 7.4};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_500") == 0) return {3.5, 5.5, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_vivid_160") == 0) return {3.5, 5.5, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_vivid_250d") == 0) return {3.5, 5.5, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_eterna_vivid_500") == 0) return {3.5, 5.5, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_f64d") == 0) return {2.5, 4.0, 5.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_pro_160c") == 0) return {3.0, 3.0, 3.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_pro_160ns") == 0) return {3.0, 3.0, 3.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_pro_160s") == 0) return {3.0, 3.0, 3.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_pro_800z") == 0) return {5.0, 5.0, 5.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_provia_400f") == 0) return {13.0, 13.0, 13.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_provia_400x") == 0) return {11.0, 11.0, 11.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_reala_500d") == 0) return {4.0, 6.0, 8.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_reala_ace") == 0) return {4.0, 4.0, 4.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_sensia_100") == 0) return {8.0, 8.0, 8.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_sensia_200") == 0) return {13.0, 13.0, 13.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_sensia_400") == 0) return {13.0, 13.0, 13.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_superia_200") == 0) return {4.0, 4.0, 4.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_superia_1600") == 0) return {7.0, 7.0, 7.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_reala_100") == 0) return {4.0, 4.0, 4.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_true_definition_400") == 0) return {5.0, 5.0, 5.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "fujifilm_velvia_50") == 0) return {9.0, 9.0, 9.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "harman_phoenix_200") == 0) return {9.5, 9.5, 9.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_aerochrome_1443") == 0) return {23.0, 23.0, 23.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_aerocolor_2460") == 0) return {8.5, 8.5, 8.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_exr_100t") == 0) return {5.0, 7.9, 10.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_kodachrome_25") == 0) return {9.0, 9.0, 9.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_kodachrome_200") == 0) return {16.0, 16.0, 16.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_kodacolor_100") == 0) return {5.0, 5.0, 5.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_portra_400nc") == 0) return {4.5, 4.5, 4.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "kodak_portra_400vc") == 0) return {4.5, 4.5, 4.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "konica_professional_160") == 0) return {4.0, 4.0, 4.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "lomography_color_100") == 0) return {3.5, 3.5, 3.5};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "lomography_lomochrome_metropolis") == 0) return {6.0, 6.0, 6.0};
+    // community (Negs) grain.toml
+    if (std::strcmp(stock, "lomography_lomochrome_turquoise") == 0) return {6.5, 6.5, 6.5};
   }
   return {7.0, 7.0, 12.0}; // DW colour class fallback for an unknown stock.
 }

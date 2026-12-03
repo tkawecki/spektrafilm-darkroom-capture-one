@@ -12,6 +12,13 @@ The renderer must have been generated with <start.json> as its model 3 table (ge
 --model3-neutral-filters), because its --magenta-filter/--yellow-filter options shift that table.
 The output has the structure of neutral_print_filters.json; profiles and therefore these filters derive from
 spektrafilm by Andrea Volpato (CC BY-SA 4.0).
+
+Community stocks (2026-12-03): --community fits only the pairs with a community film or paper (Negs profiles,
+upstream-ofx/Resources/data-community) and copies every other pair from <start.json> unchanged; with
+--community-pairs-only the output holds only the community pairs (the film model 1/2 overlay
+Resources/data-community/neutral_print_filters_model2.json, fitted with --model 2). Community profiles are read from
+their own folder whatever --profiles says. Filters for community pairs derive from Negs profiles (CC BY-SA 4.0: Noah
+Haasis, Fotufilm by MUAStudio Inc., Andrea Volpato; see SOURCE.md there).
 """
 import argparse
 import json
@@ -22,7 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "GrainMeanTests"))
-from ofx_stock_lists import FILMS, PAPERS  # noqa: E402
+from ofx_stock_lists import FILMS, PAPERS, community_profile_path, is_community  # noqa: E402
 from compare_renderers import Worker  # noqa: E402
 
 GREY = 0.184
@@ -52,6 +59,11 @@ def fit(worker: Worker, opts: dict, tolerance: float = 2e-5, step: float = 0.5) 
     raise RuntimeError(f"no convergence for {opts['stock']} on {opts['paper']}: {f}")
 
 
+def film_type(profiles: Path, film: str) -> str:
+    path = community_profile_path(film) if is_community(film) else profiles / f"{film}.json"
+    return json.loads(path.read_text(encoding="utf-8"))["info"]["type"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("exe")
@@ -59,20 +71,32 @@ def main() -> int:
     ap.add_argument("output", type=Path)
     ap.add_argument("--model", default="3")
     ap.add_argument("--profiles", type=Path, required=True, help="the profiles the model's tables were generated from")
+    ap.add_argument("--community", action="store_true", help="fit only pairs with a community film or paper")
+    ap.add_argument("--community-pairs-only", action="store_true", help="with --community: write only those pairs")
     a = ap.parse_args()
+    if a.community_pairs_only and not a.community:
+        ap.error("--community-pairs-only needs --community")
     start = json.loads(a.start.read_text(encoding="utf-8"))
     out = {"_about": "Neutral print filters (Kodak CC, TH-KG3) of film model " + a.model + ", fitted with "
                      "SpektraStillRenderer by upstream-ofx/tools/fit_neutral_print_filters.py: a scene mid grey prints "
                      "neutral. Derived from spektrafilm profiles by Andrea Volpato, "
                      "https://github.com/andreavolpato/spektrafilm, CC BY-SA 4.0; modified by Spektrafilm C1."}
+    if a.community:
+        out["_about"] += (" Pairs with a community film or paper derive from the Negs profiles (CC BY-SA 4.0; Noah Haasis, "
+                          "Fotufilm by MUAStudio Inc., Andrea Volpato), see upstream-ofx/Resources/data-community/SOURCE.md.")
     worker = Worker(a.exe)
     worst = 0.0
     try:
         for paper in PAPERS:
             table = {}
             for film in FILMS:
+                community_pair = is_community(film) or is_community(paper)
+                if a.community and not community_pair:
+                    if not a.community_pairs_only:
+                        table[film] = start[paper]["TH-KG3"][film]  # earlier pairs stay exactly as they were
+                    continue
                 c, m, y = start[paper]["TH-KG3"][film]
-                if json.loads((a.profiles / f"{film}.json").read_text(encoding="utf-8"))["info"]["type"] == "positive":
+                if film_type(a.profiles, film) == "positive":
                     table[film] = [c, m, y]  # slides are scanned, never printed
                     continue
                 opts = dict(BASE, stock=film, paper=paper, **{"film-model": a.model})
@@ -83,7 +107,8 @@ def main() -> int:
                     raise RuntimeError(f"negative filter for {film} on {paper}: M {m + dm:.2f}, Y {y + dy:.2f}")
                 table[film] = [c, m + dm, y + dy]
                 print(f"{paper:28s} {film:26s} M {m:7.2f} -> {m + dm:7.2f}  Y {y:7.2f} -> {y + dy:7.2f}  ({iterations} it)")
-            out[paper] = {"TH-KG3": table}
+            if table:
+                out[paper] = {"TH-KG3": table}
     finally:
         worker.close()
     a.output.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
