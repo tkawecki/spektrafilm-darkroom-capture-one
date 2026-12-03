@@ -47,6 +47,20 @@ string[] PreservedFiles(object store, Guid variant) => Directory.Exists(Preserve
     Check(Exposure(Call(Store(), "Read", variant)) == 1.5, "saved look not read back");
     Check(PreservedFiles(store, variant).Length == 0, "valid look must not be archived");
 }
+// 1b. A look held open by another process for a moment is read after a short retry, not marked unloadable;
+// one held for longer than the retries still fails with the sharing violation (after upstream 38b2d35).
+{
+    var store = Store(); var variant = Guid.NewGuid();
+    Call(store, "Queue", variant, Look(0.8)); Call(store, "Flush");
+    var path = Path.Combine(Folder(store), variant.ToString("N") + ".json");
+    var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+    var release = Task.Run(async () => { await Task.Delay(70); held.Dispose(); });
+    Check(Exposure(Call(Store(), "Read", variant)) == 0.8, "briefly locked look not read after retry");
+    release.Wait();
+    using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        Check(Throws<IOException>(() => Call(Store(), "Read", variant)), "a look locked for longer must still report the error");
+    Check(Exposure(Call(Store(), "Read", variant)) == 0.8, "look readable after the lock");
+}
 // 2. An unreadable look is copied aside before Defaults/preset replaces it.
 {
     var store = Store(); var variant = Guid.NewGuid();

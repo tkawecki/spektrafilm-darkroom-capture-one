@@ -159,7 +159,7 @@ internal sealed class VariantLookStore
         RecoveryNotice = null;
         if (pending.TryGetValue(variant, out var edit))
             return edit;
-        var primary = ReadFile(GetPath(variant));
+        var primary = ReadFileRetrying(GetPath(variant));
         verified.Add(variant);
         return RecoverPending(variant, primary) ?? primary;
     }
@@ -204,6 +204,27 @@ internal sealed class VariantLookStore
     private string GetPath(Guid variant) => Path.Combine(directory, variant.ToString("N") + ".json");
     private string GetRecoveryPath(Guid variant) => Path.Combine(recoveryDirectory, variant.ToString("N") + ".pending.json");
     internal string VersionsFolder(Guid variant) => Path.Combine(directory, "Versions", variant.ToString("N"));
+
+    internal const int ReadAttempts = 4;
+    internal const int ReadRetryDelayMs = 50;
+
+    // Another process (a second Capture One window, a backup, an indexer) can hold the file for a moment while it is
+    // written or copied. A sharing violation then is not an unreadable look: retry briefly before the caller marks it
+    // unloadable and protects it (after upstream 38b2d35, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0).
+    private static VariantLook? ReadFileRetrying(string path)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { return ReadFile(path); }
+            catch (IOException error) when (attempt < ReadAttempts && IsSharingViolation(error))
+            {
+                System.Threading.Thread.Sleep(ReadRetryDelayMs);
+            }
+        }
+    }
+
+    // ERROR_SHARING_VIOLATION (32) and ERROR_LOCK_VIOLATION (33).
+    internal static bool IsSharingViolation(IOException error) => (error.HResult & 0xFFFF) is 32 or 33;
 
     private static VariantLook? ReadFile(string path)
     {

@@ -26,6 +26,7 @@ internal sealed partial class SpatialPreview : IDisposable
     private const int SelectionCheckIntervalMs = 50;
     private const int DragSettleDelay = 220;
     private const long ProgressivePreviewPixels = 8_000_000;
+    private const string MallettSpectralMethod = "mallett2019";
     // Viewer resolution "Auto": the final frame has the size the image has on screen and becomes a full-size
     // frame when the Viewer is zoomed in. Capture One still develops the full source once, so zooming needs no
     // new develop.
@@ -1107,6 +1108,14 @@ internal sealed partial class SpatialPreview : IDisposable
             values[key].IsEnabled = scanner && printMode;
         foreach (var key in new[] { "scanner-mtf", "scanner-unsharp-radius", "scanner-unsharp-amount" })
             values[key].IsEnabled = scanner;
+        // Input compression selects a compressed Hanatos table (SpektraFilmExposure.comp, hanatosRaw); Mallett 2019 never
+        // reads it, so the switch has no effect there. The saved value is kept (after upstream 8aee5b9, Spektrafilm for
+        // Capture One, Luka Kauzlaric, GPL-3.0).
+        var inputCompression = toggles["color-input-compression"];
+        inputCompression.IsEnabled = look?.SpectralMethod != MallettSpectralMethod;
+        inputCompression.ToolTip = inputCompression.IsEnabled
+            ? null : "Input spectral gamut compression applies to the Hanatos reconstructions; Mallett 2019 does not use it.";
+        ToolTipService.SetShowOnDisabled(inputCompression, true);
         scannerHint.Text = !scanner ? "Enable scanner controls to adjust scanning. Saved values are retained while disabled."
             : printMode ? "White and black points apply when their correction is enabled."
             : levels ? "Inverted Scan supports level correction and sharpness. Scanner glare applies only in Print."
@@ -1121,7 +1130,7 @@ internal sealed partial class SpatialPreview : IDisposable
     // (SpektraVulkanRenderer: dirTailPath requires dirBlurPath).
     private void UpdateCouplerCapabilities(LookSettings? look)
     {
-        var amountOn = look?.Development is not { } development || development.GetValueOrDefault("dir_amount", 1) > 0;
+        var amountOn = look is null || LookDevelopment.Value(look.Development, "dir_amount", 1) > 0;
         var diffusionOn = amountOn && values["dir-diffusion"].Value > 0;
         values["dir-diffusion"].IsEnabled = amountOn;
         values["dir-tail-size"].IsEnabled = values["dir-tail-weight"].IsEnabled = diffusionOn;

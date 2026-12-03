@@ -67,6 +67,12 @@ internal static class StartupHook
                 return;
 
             Forms.Application.Idle -= OnApplicationIdle;
+            if (HostVersionGate.Refusal(HostVersionGate.CompiledFor, HostVersionGate.Running(program?.Assembly)) is { } refusal)
+            {
+                Log(refusal);
+                Forms.MessageBox.Show(form, refusal, ProductName, Forms.MessageBoxButtons.OK, Forms.MessageBoxIcon.Information);
+                return;
+            }
             timer = new Forms.Timer { Interval = 1000 };
             timer.Tick += OnTick;
             timer.Start();

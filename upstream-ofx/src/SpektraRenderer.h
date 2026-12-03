@@ -77,6 +77,11 @@ struct RendererDiagnostics {
   bool cameraDiffusionPath = false;
   bool printDiffusionPath = false;
   bool filmStageReused = false;  // Spektrafilm C1: the developed negative of the previous render was reused
+  // Spektrafilm C1 scanner-stage cache: the linear print (after the grain mean restore), the scanner image after glare,
+  // early output compression and scanner MTF, and the unsharp-mask blur of the previous render were reused.
+  bool scannerPrintReused = false;
+  bool scannerBaseReused = false;
+  bool scannerUnsharpReused = false;
   bool dirPath = false;
   bool productionGrainPath = false;
   bool grainSynthesisPath = false;

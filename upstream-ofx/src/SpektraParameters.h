@@ -168,6 +168,10 @@ struct RenderParams {
   // the previous render of the same source, so the developed negative of that render may be reused. Never parsed
   // from options; the renderer still checks that its cached negative belongs to this source, size and layout.
   bool reuseFilmStage = false;
+  // Spektrafilm C1 Viewer stream: set by the still renderer when, since the previous render of the same source, only
+  // scanner glare, scanner MTF or the scanner unsharp mask changed, so the linear print of that render may be reused.
+  // Never parsed from options; the renderer still checks source, size, buffers and which scanner steps changed.
+  bool reuseScannerStage = false;
   DebugTap debugTap = DebugTap::None;
   ViewWindow viewWindow;
   ColorSpace inputColorSpace = ColorSpace::ArriLogC4;

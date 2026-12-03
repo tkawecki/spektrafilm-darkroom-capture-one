@@ -1051,7 +1051,7 @@ internal static partial class SpektraFilmTool
                 printExposure.Value = settings.PrintExposure;
                 strength.Value = settings.Strength * 100;
                 foreach (var (key, entry) in development)
-                    entry.Slider.Value = settings.Development?.GetValueOrDefault(key, entry.Default) ?? entry.Default;
+                    entry.Slider.Value = LookDevelopment.Value(settings.Development, key, entry.Default);
             }
             finally
             {

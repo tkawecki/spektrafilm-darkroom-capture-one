@@ -2881,6 +2881,9 @@ struct VulkanRenderer::Impl {
     ScratchBuffer scannerPostA;
     ScratchBuffer scannerPostB;
     ScratchBuffer scannerPostC;
+    // Spektrafilm C1 scanner-stage cache: unsharp-mask blur target when the scanner image sits in scanner post B and
+    // the glare buffers are not allocated (Viewer renders only; see ScannerStageCache).
+    ScratchBuffer scannerPostD;
     ScratchBuffer printGlareA;
     ScratchBuffer printGlareB;
     ScratchBuffer grainDensityA;
@@ -3063,6 +3066,41 @@ struct VulkanRenderer::Impl {
     VkBuffer finalBuffer = VK_NULL_HANDLE;
     VkBuffer preGrainBuffer = VK_NULL_HANDLE;
   } filmStageCache;
+  // Spektrafilm C1 scanner-stage cache (Viewer stream, untiled renders of a resident source), after upstream
+  // 0c01fee/5b5718e, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0; adapted to this renderer. A Viewer render
+  // keeps the linear print (scanner post A, after the grain mean restore) out of the later scanner steps' way, so a
+  // request that changes only scanner glare, MTF or the unsharp mask starts from it instead of the film and print
+  // stages; the scanner image before the unsharp mask (after glare, early output compression and MTF) and the
+  // unsharp blur stay where Finalize reads them, so an unsharp radius or amount edit reruns only what it needs.
+  // The buffers are ordinary scratch: every render that does not reuse a stage clears this record before it runs and
+  // sets it only after its command buffer completed, so nothing else can have written them in between.
+  struct ScannerBaseKey {
+    uint32_t paths = 0;  // glare, glare blur, early output compression, scanner MTF blur
+    float glarePercent = 0.0f;
+    float glareRoughness = 0.0f;
+    float glareBlur = 0.0f;
+    float blurSigmaPx = 0.0f;
+    VkBuffer buffer = VK_NULL_HANDLE;  // where Finalize and the unsharp blur read the scanner image
+    bool operator==(const ScannerBaseKey &other) const {
+      return paths == other.paths && buffer == other.buffer &&
+        std::memcmp(&glarePercent, &other.glarePercent, sizeof(float)) == 0 &&
+        std::memcmp(&glareRoughness, &other.glareRoughness, sizeof(float)) == 0 &&
+        std::memcmp(&glareBlur, &other.glareBlur, sizeof(float)) == 0 &&
+        std::memcmp(&blurSigmaPx, &other.blurSigmaPx, sizeof(float)) == 0;
+    }
+  };
+  struct ScannerStageCache {
+    bool valid = false;  // the linear print in printBuffer
+    uint64_t sourceRevision = 0;
+    int32_t width = 0;
+    int32_t height = 0;
+    VkBuffer printBuffer = VK_NULL_HANDLE;
+    bool baseValid = false;
+    ScannerBaseKey base;
+    bool unsharpValid = false;
+    float unsharpSigmaPx = 0.0f;
+    VkBuffer unsharpBuffer = VK_NULL_HANDLE;
+  } scannerStageCache;
   // Spektrafilm C1: the auto exposure of a resident source, measured once per source and metering (the model 4
   // metering filters the whole source).
   struct AutoExposureCache {
@@ -3357,6 +3395,7 @@ uint64_t VulkanRenderer::Impl::transientAllocationBytes() const {
   add(coreFrame.scannerPostA);
   add(coreFrame.scannerPostB);
   add(coreFrame.scannerPostC);
+  add(coreFrame.scannerPostD);
   add(coreFrame.printGlareA);
   add(coreFrame.printGlareB);
   add(coreFrame.grainDensityA);
@@ -4820,6 +4859,8 @@ void VulkanRenderer::Impl::destroyCoreFrameResources() {
   destroyScratchBuffer(coreFrame.grainDensityA);
   destroyScratchBuffer(coreFrame.printGlareB);
   destroyScratchBuffer(coreFrame.printGlareA);
+  scannerStageCache = {};
+  destroyScratchBuffer(coreFrame.scannerPostD);
   destroyScratchBuffer(coreFrame.scannerPostC);
   destroyScratchBuffer(coreFrame.scannerPostB);
   destroyScratchBuffer(coreFrame.scannerPostA);
@@ -5227,6 +5268,11 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
   const bool earlyOutputCompression = params.filmModel >= 4 && (scannerBlurPath || scannerUnsharpPath) &&
     params.outputRole == OutputRole::DisplaySdr &&
     (colorAdaptationFlags(params) & (kColorAdaptationOutputLightnessCompression | kColorAdaptationOutputChromaCompression)) != 0u;
+  const float scannerBlurSigmaPx = scannerSigmaUmFromMtf50(params.scannerMtf50LpMm) / std::max(filmPixelSizeUm, 1.0e-6f);
+  const float scannerUnsharpSigmaPx = std::max(params.scannerUnsharpRadiusUm, 0.0f) / std::max(filmPixelSizeUm, 1.0e-6f);
+  // Scanner-stage cache routing (Viewer renders): the scanner image before the unsharp mask goes to scanner post B
+  // when glare, early output compression or the MTF blur changed it, else it is the linear print in A itself.
+  const bool scannerBaseInB = printGlarePath || earlyOutputCompression || scannerBlurPath;
   // Spektrafilm C1 stage taps: diagnostics for untiled frames; the film stages keep their own buffers there.
   const bool debugTapActive = params.debugTap != DebugTap::None;
   const bool filmDebugTap = params.debugTap == DebugTap::FilmLog || params.debugTap == DebugTap::FilmDensityPreGrain ||
@@ -5409,6 +5455,13 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
   const bool uploadSource = !fullFrameSourcePath &&
     (sourceRevision == 0u || sourceRevision != coreFrame.sourceRevision);
   if (uploadSource) coreFrame.sourceRevision = 0;
+  // Spektrafilm C1 scanner-stage cache (see ScannerStageCache): this render either reuses stages of the record or
+  // overwrites the buffers it describes, so the record is cleared until this render has completed.
+  const bool scannerCacheEligible = !debugTapActive && !activeTileContext.enabled && !fullFrameSourcePath &&
+    sourceRevision != 0u && printScanPassEnabled && scannerPostPath &&
+    envFlagEnabledOrDefault("SPEKTRAFILM_VULKAN_SCANNER_CACHE", true);
+  const ScannerStageCache previousScannerStage = scannerStageCache;
+  scannerStageCache = {};
   diagnostics.uploadBytes = uploadSource ? static_cast<uint64_t>(byteCount) : 0u;
   diagnostics.diffusionGroupSize = diffusionGroupSize;
   diagnostics.threadgroupMode = threadgroupMode;
@@ -5531,6 +5584,11 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
       (!ensurePrivateScratchBuffer(coreFrame.scannerPostA, pixelStorageByteCount, "core scanner post A") ||
        !ensurePrivateScratchBuffer(coreFrame.scannerPostB, pixelStorageByteCount, "core scanner post B") ||
        !ensurePrivateScratchBuffer(coreFrame.scannerPostC, pixelStorageByteCount, "core scanner post C"))) {
+    return false;
+  }
+  const bool scannerUnsharpInD = scannerCacheEligible && scannerUnsharpPath && scannerBaseInB && !printGlarePath;
+  if (scannerUnsharpInD &&
+      !ensurePrivateScratchBuffer(coreFrame.scannerPostD, pixelStorageByteCount, "core scanner post D")) {
     return false;
   }
   if (printGlarePath &&
@@ -5708,8 +5766,8 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     frameFloats[37] = halationFirstSigmaR;
     frameFloats[38] = halationFirstSigmaG;
     frameFloats[39] = halationFirstSigmaB;
-    frameFloats[40] = scannerSigmaUmFromMtf50(params.scannerMtf50LpMm) / std::max(filmPixelSizeUm, 1.0e-6f);
-    frameFloats[41] = std::max(params.scannerUnsharpRadiusUm, 0.0f) / std::max(filmPixelSizeUm, 1.0e-6f);
+    frameFloats[40] = scannerBlurSigmaPx;
+    frameFloats[41] = scannerUnsharpSigmaPx;
     frameFloats[42] = params.scannerUnsharpAmount;
     frameFloats[43] = params.glarePercent;
     frameFloats[44] = params.glareRoughness;
@@ -6142,6 +6200,10 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
   scannerPostCBufferInfo.buffer = coreFrame.scannerPostC.buffer;
   scannerPostCBufferInfo.offset = 0;
   scannerPostCBufferInfo.range = pixelStorageByteCount;
+  VkDescriptorBufferInfo scannerPostDBufferInfo{};
+  scannerPostDBufferInfo.buffer = coreFrame.scannerPostD.buffer;
+  scannerPostDBufferInfo.offset = 0;
+  scannerPostDBufferInfo.range = pixelStorageByteCount;
   VkDescriptorBufferInfo printGlareABufferInfo{};
   printGlareABufferInfo.buffer = coreFrame.printGlareA.buffer;
   printGlareABufferInfo.offset = 0;
@@ -6195,6 +6257,37 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     ? grainFinalDensityBufferInfo
     : (dirPath ? (printScanPassEnabled ? dirDensityBufferInfo : destinationBufferInfo) : filmDensityBufferInfo);
   const VkDescriptorBufferInfo &developInputBufferInfo = preExposureRawPath ? halationLogRawBufferInfo : filmRawBufferInfo;
+  // Spektrafilm C1 scanner-stage cache decision. The still renderer sets reuseScannerStage only when no other option
+  // than scanner glare, MTF or unsharp mask changed since its previous render of this resident source; the record
+  // adds source, size and buffers, and which scanner steps (with what values) made the cached images.
+  const VkDescriptorBufferInfo &cachedScannerBaseBufferInfo = scannerBaseInB ? scannerPostBBufferInfo : scannerPostABufferInfo;
+  const VkDescriptorBufferInfo &cachedUnsharpBufferInfo = !scannerBaseInB
+    ? scannerPostBBufferInfo
+    : (printGlarePath ? printGlareABufferInfo : scannerPostDBufferInfo);
+  ScannerBaseKey scannerBaseKey{};
+  if (scannerCacheEligible) {
+    scannerBaseKey.paths = (printGlarePath ? 1u : 0u) | (printGlareBlurPath ? 2u : 0u) |
+      (earlyOutputCompression ? 4u : 0u) | (scannerBlurPath ? 8u : 0u);
+    scannerBaseKey.glarePercent = printGlarePath ? params.glarePercent : 0.0f;
+    scannerBaseKey.glareRoughness = printGlarePath ? params.glareRoughness : 0.0f;
+    scannerBaseKey.glareBlur = printGlareBlurPath ? params.glareBlur : 0.0f;
+    scannerBaseKey.blurSigmaPx = scannerBlurPath ? scannerBlurSigmaPx : 0.0f;
+    scannerBaseKey.buffer = cachedScannerBaseBufferInfo.buffer;
+  }
+  const bool scannerPrintHit = scannerCacheEligible && params.reuseScannerStage && previousScannerStage.valid &&
+    coreFrame.scannerPostA.buffer != VK_NULL_HANDLE && coreFrame.scannerPostA.capacity >= pixelStorageByteCount &&
+    previousScannerStage.printBuffer == coreFrame.scannerPostA.buffer &&
+    previousScannerStage.sourceRevision == sourceRevision && previousScannerStage.width == width &&
+    previousScannerStage.height == height;
+  const bool scannerBaseHit = scannerPrintHit && previousScannerStage.baseValid &&
+    scannerBaseKey.buffer != VK_NULL_HANDLE && previousScannerStage.base == scannerBaseKey;
+  const bool scannerUnsharpHit = scannerBaseHit && scannerUnsharpPath && previousScannerStage.unsharpValid &&
+    cachedUnsharpBufferInfo.buffer != VK_NULL_HANDLE &&
+    previousScannerStage.unsharpBuffer == cachedUnsharpBufferInfo.buffer &&
+    std::memcmp(&previousScannerStage.unsharpSigmaPx, &scannerUnsharpSigmaPx, sizeof(float)) == 0;
+  diagnostics.scannerPrintReused = scannerPrintHit;
+  diagnostics.scannerBaseReused = scannerBaseHit;
+  diagnostics.scannerUnsharpReused = scannerUnsharpHit;
   // Spektrafilm C1 developed-negative cache (untiled Viewer renders of a resident source). The print stage reads only
   // the final film density and, for the grain mean restore, the grain-free density; both are kept in dedicated
   // buffers, so a later stage that reuses scratch memory cannot spoil them. A hit skips exposure, camera diffusion,
@@ -6211,10 +6304,11 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     filmStageCache.sourceRevision == sourceRevision && filmStageCache.width == width && filmStageCache.height == height &&
     filmStageCache.finalBuffer == finalFilmDensityBufferInfo.buffer &&
     filmStageCache.preGrainBuffer == (filmCacheNeedsPreGrain ? preGrainFilmDensityBufferInfo.buffer : VK_NULL_HANDLE);
-  if (!filmCacheHit) {
+  if (!filmCacheHit && !scannerPrintHit) {
     filmStageCache.valid = false;  // this render rewrites (or stops keeping) the cached negative
   }
-  diagnostics.filmStageReused = filmCacheHit;
+  // A reused linear print skips the film stages too; their dedicated cache buffers stay as they are.
+  diagnostics.filmStageReused = filmCacheHit || scannerPrintHit;
   if (filmCacheEligible &&
       (!ensurePrivateScratchBuffer(coreFrame.filmCacheFinal, pixelStorageByteCount, "developed negative cache") ||
        (filmCacheNeedsPreGrain &&
@@ -6425,7 +6519,36 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     writeStorageBuffer(set, 27, frameFloatsBufferInfo);
     writeStorageBuffer(set, 28, frameIntsBufferInfo);
   };
-  if (scannerPostPath) {
+  if (scannerPostPath && scannerCacheEligible) {
+    // Scanner-stage cache routing: same operations and order as below, but no step after the print writes scanner
+    // post A, and the scanner image and unsharp blur that Finalize reads are left for the next render.
+    const VkDescriptorBufferInfo &postGlareBufferInfo = printGlarePath ? scannerPostBBufferInfo : scannerPostABufferInfo;
+    const VkDescriptorBufferInfo &postCompressBufferInfo = earlyOutputCompression ? scannerPostBBufferInfo : postGlareBufferInfo;
+    if (printGlarePath) {
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[0], scannerPostABufferInfo, printGlareABufferInfo, scannerPostABufferInfo, printGlareABufferInfo);
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[1], printGlareABufferInfo, printGlareBBufferInfo, printGlareABufferInfo, printGlareBBufferInfo);
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[2], printGlareBBufferInfo, printGlareABufferInfo, printGlareBBufferInfo, printGlareABufferInfo);
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[3], scannerPostABufferInfo, printGlareABufferInfo, scannerPostABufferInfo, scannerPostBBufferInfo);
+    }
+    if (earlyOutputCompression) {  // per pixel; out of place when the glare left the print in A
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[9], postGlareBufferInfo, scannerPostCBufferInfo, postGlareBufferInfo, scannerPostBBufferInfo);
+    }
+    if (scannerBlurPath) {
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[4], postCompressBufferInfo, scannerPostCBufferInfo, postCompressBufferInfo, scannerPostCBufferInfo);
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[5], scannerPostCBufferInfo, scannerPostBBufferInfo, scannerPostCBufferInfo, scannerPostBBufferInfo);
+    }
+    if (scannerUnsharpPath) {
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[6], cachedScannerBaseBufferInfo, scannerPostCBufferInfo, cachedScannerBaseBufferInfo, scannerPostCBufferInfo);
+      writeScannerPostSet(coreFrame.scannerPostDescriptorSets[7], scannerPostCBufferInfo, cachedUnsharpBufferInfo, scannerPostCBufferInfo, cachedUnsharpBufferInfo);
+    }
+    writeScannerPostSet(
+      coreFrame.scannerPostDescriptorSets[8],
+      cachedScannerBaseBufferInfo,
+      scannerPostCBufferInfo,
+      scannerUnsharpPath ? cachedUnsharpBufferInfo : cachedScannerBaseBufferInfo,
+      destinationBufferInfo
+    );
+  } else if (scannerPostPath) {
     const VkDescriptorBufferInfo &postGlareBufferInfo = printGlarePath ? scannerPostBBufferInfo : scannerPostABufferInfo;
     const VkDescriptorBufferInfo &postBlurBufferInfo = scannerBlurPath ? scannerPostABufferInfo : postGlareBufferInfo;
     const bool postBlurBufferIsA = scannerBlurPath || !printGlarePath;
@@ -6938,7 +7061,9 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     barrier.dstAccessMask = dstAccess;
     vkCmdPipelineBarrier(commandBuffer, srcStage, dstStage, 0, 1, &barrier, 0, nullptr, 0, nullptr);
   };
-  if (filmCacheHit) {
+  if (scannerPrintHit) {
+    // Scanner-stage cache: the linear print in scanner post A is reused; no film or print stage runs.
+  } else if (filmCacheHit) {
     insertBarrier(VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
                   VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
     copyWholeBuffer(coreFrame.filmCacheFinal.buffer, finalFilmDensityBufferInfo.buffer);
@@ -7108,7 +7233,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     }
   }
 
-  if (printScanPassEnabled && !filmDebugTap) {
+  if (printScanPassEnabled && !filmDebugTap && !scannerPrintHit) {
     insertComputeBarrier();
     // SpektraPrintScan.comp stores the print stage instead of the output for 1 (log print exposure), 2 (print density).
     const uint32_t printDebugTapCode = params.debugTap == DebugTap::PrintLog ? 1u
@@ -7153,7 +7278,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     vkCmdDispatch(commandBuffer, activeGroupsX(), activeGroupsY(), 1);
   }
 
-  if (grainMeanRestorePath && !debugTapActive) {
+  if (grainMeanRestorePath && !debugTapActive && !scannerPrintHit) {
     // Spektrafilm C1: grain mean-colour restore (after flx-film-lab). The grainy print keeps its texture;
     // only its 3 px neighbourhood mean is scaled to the grain-free print's.
     insertComputeBarrier();
@@ -7205,7 +7330,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
 
   if (scannerPostPath && !debugTapActive) {
     insertComputeBarrier();
-    if (printGlarePath) {
+    if (printGlarePath && !scannerBaseHit) {
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[0], kScannerPostOpPrintGlareGenerate);
       if (printGlareBlurPath) {
         dispatchScannerPost(coreFrame.scannerPostDescriptorSets[1], kScannerPostOpPrintGlareBlurX);
@@ -7213,14 +7338,14 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
       }
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[3], kScannerPostOpPrintGlareApply);
     }
-    if (earlyOutputCompression) {
+    if (earlyOutputCompression && !scannerBaseHit) {
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[9], kScannerPostOpOutputCompress);
     }
-    if (scannerBlurPath) {
+    if (scannerBlurPath && !scannerBaseHit) {
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[4], kScannerPostOpScannerBlurX);
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[5], kScannerPostOpScannerBlurY);
     }
-    if (scannerUnsharpPath) {
+    if (scannerUnsharpPath && !scannerUnsharpHit) {
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[6], kScannerPostOpUnsharpBlurX);
       dispatchScannerPost(coreFrame.scannerPostDescriptorSets[7], kScannerPostOpUnsharpBlurY);
     }
@@ -7360,9 +7485,15 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     return false;
   }
   if (uploadSource) coreFrame.sourceRevision = sourceRevision;
-  if (filmCacheEligible && !filmCacheHit) {
+  if (filmCacheEligible && !filmCacheHit && !scannerPrintHit) {
     filmStageCache = {true, sourceRevision, width, height, finalFilmDensityBufferInfo.buffer,
                       filmCacheNeedsPreGrain ? preGrainFilmDensityBufferInfo.buffer : VK_NULL_HANDLE};
+  }
+  if (scannerCacheEligible) {
+    scannerStageCache = {true, sourceRevision, width, height, coreFrame.scannerPostA.buffer,
+                         scannerBaseKey.buffer != VK_NULL_HANDLE, scannerBaseKey,
+                         scannerUnsharpPath && cachedUnsharpBufferInfo.buffer != VK_NULL_HANDLE, scannerUnsharpSigmaPx,
+                         scannerUnsharpPath ? cachedUnsharpBufferInfo.buffer : VK_NULL_HANDLE};
   }
   diagnostics.commandBufferMs = elapsedMilliseconds(commandStart, commandEnd);
 
@@ -8072,6 +8203,8 @@ bool VulkanRenderer::Impl::renderTiledBootstrap(
   diagnostics.tiledRendering = true;
   lastError.clear();
   updateSharedDiagnostics();
+  // The halation boost milestone and the tiles reuse the core scratch buffers the scanner-stage cache describes.
+  scannerStageCache = {};
 
   const int32_t fullWidth = window.x2 - window.x1;
   const int32_t fullHeight = window.y2 - window.y1;

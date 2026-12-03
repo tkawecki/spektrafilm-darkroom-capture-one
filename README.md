@@ -21,7 +21,7 @@ An unofficial panel for Capture One 16.9 that renders a spectral simulation of c
 ## Requirements
 
 - Windows 11, 64-bit. Windows 10 is untested.
-- Capture One **16.9.0.3894** for Windows. This is the only tested version; the launcher warns when it finds another one.
+- Capture One **16.9.0.3894** for Windows. This is the only tested version. The launcher warns when it finds another one, and the panel stays off on other versions; Capture One itself works normally.
 - A GPU with Vulkan 1.1 support.
 
 ## Install

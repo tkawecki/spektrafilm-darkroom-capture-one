@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <emmintrin.h>
 #include <fcntl.h>
@@ -1018,15 +1019,52 @@ bool isPrintSideOption(const std::string &option) {
     return std::find(kPrintSide.begin(), kPrintSide.end(), option) != kPrintSide.end();
 }
 
+// Options that act only in the scanner steps after the linear print (glare, MTF blur, unsharp mask). When a Viewer
+// request changes nothing else, the renderer may start from the linear print of the previous request (scanner-stage
+// cache, after upstream 0c01fee/5b5718e, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0). Scanner levels and
+// the scanner switch are not listed: they change the print timing. A missing option only costs speed.
+bool isScannerPostOption(const std::string &option) {
+    static const std::array<std::string_view, 6> kScannerPost = {
+        "--scanner-glare", "--scanner-glare-roughness", "--scanner-glare-blur", "--scanner-mtf",
+        "--scanner-unsharp-radius", "--scanner-unsharp-amount",
+    };
+    return std::find(kScannerPost.begin(), kScannerPost.end(), option) != kScannerPost.end();
+}
+
+// The option/value pairs of args without those whose option `excluded` accepts.
+std::vector<std::string> argumentsWithout(const std::vector<std::string> &args, bool (*excluded)(const std::string &)) {
+    std::vector<std::string> kept;
+    for (std::size_t i = 0; i < args.size(); i += 2) {
+        if (i + 1 < args.size() && excluded(args[i])) continue;
+        kept.push_back(args[i]);
+        if (i + 1 < args.size()) kept.push_back(args[i + 1]);
+    }
+    return kept;
+}
+
 // The options that decide the developed negative: all except the print-side ones (option/value pairs).
 std::vector<std::string> filmStageArguments(const std::vector<std::string> &args) {
-    std::vector<std::string> film;
-    for (std::size_t i = 0; i < args.size(); i += 2) {
-        if (i + 1 < args.size() && isPrintSideOption(args[i])) continue;
-        film.push_back(args[i]);
-        if (i + 1 < args.size()) film.push_back(args[i + 1]);
-    }
-    return film;
+    return argumentsWithout(args, isPrintSideOption);
+}
+
+// The options that decide the linear print: all except the scanner steps after it.
+std::vector<std::string> scannerStageArguments(const std::vector<std::string> &args) {
+    return argumentsWithout(args, isScannerPostOption);
+}
+
+// SPEKTRAFILM_RENDER_TIMING_LOG=1: one stderr line per stream render with the renderer's timings and cache hits.
+void logRenderTiming(const Renderer &renderer) {
+    static const bool enabled = [] {
+        const char *value = std::getenv("SPEKTRAFILM_RENDER_TIMING_LOG");
+        return value && std::string_view(value) == "1";
+    }();
+    if (!enabled) return;
+    const RendererDiagnostics &d = renderer.lastDiagnostics();
+    std::cerr << "render-timing gpuMs=" << d.commandBufferMs << " setupMs=" << d.cpuSetupMs
+              << " sourceCopyMs=" << d.sourceCopyMs << " outputCopyMs=" << d.outputCopyMs
+              << " filmStageReused=" << d.filmStageReused << " scannerPrintReused=" << d.scannerPrintReused
+              << " scannerBaseReused=" << d.scannerBaseReused << " scannerUnsharpReused=" << d.scannerUnsharpReused
+              << " transientBytes=" << d.transientCachedBytes << std::endl;
 }
 
 void processStream(const FrameLimit &limit) {
@@ -1038,6 +1076,8 @@ void processStream(const FrameLimit &limit) {
     // Film-side options of the last completed Viewer render; equal options of the next request let the renderer
     // reuse its developed negative.
     std::optional<std::vector<std::string>> renderedFilmArguments;
+    // The same for the options that decide the linear print (scanner-stage cache).
+    std::optional<std::vector<std::string>> renderedScannerArguments;
     // Last Viewer window (VIEW/VIEW8): its own output and key, so it never replaces the full frame's.
     std::vector<float> viewOutput;
     std::optional<std::vector<std::string>> renderedViewKey;
@@ -1127,6 +1167,7 @@ void processStream(const FrameLimit &limit) {
                         renderedViewKey = std::move(key);
                         // A window renders through the tiled path, which leaves no reusable developed negative.
                         renderedFilmArguments.reset();
+                        renderedScannerArguments.reset();
                     }
                     std::optional<DisplayBlend> blend;
                     if (viewStrength && *viewStrength < 1.0) blend.emplace(*viewStrength, params.inputColorSpace);
@@ -1204,10 +1245,15 @@ void processStream(const FrameLimit &limit) {
                 auto filmArguments = filmStageArguments(args);
                 params.reuseFilmStage = nativePreview && !replacesInput && renderedFilmArguments &&
                     filmArguments == *renderedFilmArguments;
+                auto scannerArguments = scannerStageArguments(args);
+                params.reuseScannerStage = nativePreview && !replacesInput && renderedScannerArguments &&
+                    scannerArguments == *renderedScannerArguments;
                 renderedFilmArguments.reset();
+                renderedScannerArguments.reset();
                 try {
                     if (!renderer) renderer = startRenderer();
                     renderFrame(*renderer, replacesInput ? replacement : input, params, output);
+                    logRenderTiming(*renderer);
                 } catch (const std::exception &error) {
                     renderer.reset();
                     writeError(error.what());
@@ -1217,6 +1263,7 @@ void processStream(const FrameLimit &limit) {
                 if (nativePreview) {
                     renderedArguments = std::move(args);
                     renderedFilmArguments = std::move(filmArguments);
+                    renderedScannerArguments = std::move(scannerArguments);
                 }
             }
             std::optional<DisplayBlend> blend;

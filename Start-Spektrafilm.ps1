@@ -259,13 +259,14 @@ try {
     if (!(Test-Path -LiteralPath (Join-Path $appDirectory 'CaptureOne.dll') -PathType Leaf)) {
         throw 'CaptureOne.dll was not found beside CaptureOne.exe. Select a complete Capture One installation.'
     }
-    # The panel uses internal interfaces of one Capture One build. Other builds are not blocked, but the user is told.
+    # The panel uses internal interfaces of one Capture One build and stays off on any other build
+    # (HostVersionGate in the panel). Capture One can still be started; the user is told first.
     $testedVersion = '16.9.0.3894'
     $foundVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($app).FileVersion
     $versionWarning = $null
     if ($foundVersion -ne $testedVersion) {
         $versionWarning = "$appName is made for Capture One $testedVersion. This computer has Capture One $foundVersion. " +
-            'The panel may not appear, or may not work correctly, with this version.'
+            'The panel stays off with this version; Capture One itself works normally.'
     }
 
     $hook = Join-Path $PSScriptRoot 'panel\NativePanel.dll'

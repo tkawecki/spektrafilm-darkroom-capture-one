@@ -8,7 +8,20 @@ Spektrafilm Darkroom for Capture One is a **modified version** of three GPL-3.0 
 | Vulkan renderer (`upstream-ofx`) | spektrafilm OFX by Aedan Diez | commit `86476afc5b077de77e2278e3658d1ba9309892a1` |
 | Python reference and film profiles (`upstream-spektrafilm`) | [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato | commit `3bb2c2d2801ff68b92019cf1dbcbb133d60832bc` |
 
-The changes below were made between 2026-11-15 and 2026-11-24 by tkawecki. Two sets of fixes were ported from the original panel's commit `285f0aa` ("Harden saved looks, rendering, exports and installer upgrades"); the files concerned say so in their headers. On 2026-11-22 further fixes were ported from the original panel's v0.2.0 (commits after `285f0aa` up to `e7dd26f`), with the author's invitation; each changed place names the upstream commit, and they are listed in the section below.
+The changes below were made between 2026-11-15 and 2026-12-03 by tkawecki. Two sets of fixes were ported from the original panel's commit `285f0aa` ("Harden saved looks, rendering, exports and installer upgrades"); the files concerned say so in their headers. On 2026-11-22 further fixes were ported from the original panel's v0.2.0 (commits after `285f0aa` up to `e7dd26f`), with the author's invitation; each changed place names the upstream commit, and they are listed in the section below. On 2026-12-03 more were ported from the original panel's 1.0 (commits from 2026-11-28 to 11-30).
+
+## Fixes from Spektrafilm for Capture One 1.0 and faster scanner edits (2026-12-03)
+
+Adapted from Luka Kauzlaric's panel (upstream commits in brackets); each changed place names the commit.
+
+- **Exact Capture One build:** the panel attaches only to the Capture One build it was compiled against (16.9.0.3894) and stays off on another one with a message, instead of failing later on changed internal parts; Capture One itself works normally (idea of bca8819).
+- **Saved looks without a DIR amount** (saved before DIR existed, or by another integration sharing the settings folder) render with DIR off; the panel now shows and keeps 0 for them instead of showing 1 and saving it on the first edit, which changed the look (006ad3d, fixed the other way round).
+- **Input spectral gamut compression** is greyed out when the look uses Mallett 2019, which never reads it (8aee5b9).
+- **A saved look briefly held by another process** (a second window, a backup, an indexer) is read again after a short wait instead of being reported as unreadable (38b2d35).
+- **Content Credentials:** a recipe that asks Capture One to sign the file is shown as not supported, with the reason, instead of being written unsigned; Spektrafilm cannot sign its rendered files (84d0804).
+- **Shared export tokens:** Capture One's Job Name and shared subfolder, set once for all recipes, now reach the file name and folder of Spektrafilm exports (9081069).
+- **Faster scanner edits in the Viewer:** when only scanner glare, MTF or sharpening change, the Viewer starts from the previous print instead of rendering film and print again; a sharpening change takes about 8 ms instead of 11 ms at 3000×2000. Pixels are identical with and without this (after 0c01fee and 5b5718e).
+- Not ported: pausing the Viewer for a named proof profile (8d19e34). In Capture One 16.9.0 a named profile is always selected, so the Viewer would stay paused.
 
 ## Film model 4 and the Viewer at high zoom (2026-11-24)
 

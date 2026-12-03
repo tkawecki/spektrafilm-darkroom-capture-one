@@ -96,7 +96,11 @@ internal static class RecipeExportPlanner
                     }
                 }
                 var unsupported = HostRecipeWriter.FormatOf(recipe) == RecipeFormat.Unsupported
-                    ? $"the recipe format {recipe.FileType} is not a processed image" : null;
+                    ? $"the recipe format {recipe.FileType} is not a processed image"
+                    : HostRecipeWriter.RequestsContentCredentials(recipe)
+                        ? "the recipe asks for Content Credentials, which Spektrafilm cannot sign. Turn off Include Content "
+                          + "Credentials in the recipe, or turn off Spektrafilm for this image to let Capture One sign it"
+                        : null;
                 requests.Add((new PlanRequest(entry.Target.VariantId, entry.Target.SourcePath, recipe.Name, desired, collision, unsupported), entry, recipe));
             }
             if (planned is not null)

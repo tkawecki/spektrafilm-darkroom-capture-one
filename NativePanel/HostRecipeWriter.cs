@@ -100,9 +100,20 @@ internal static class HostRecipeWriter
         var output = (document as IStandardLocationsProvider)?.OutputLocationProvider?.AbsoluteFileSystemPath;
         var collection = (document as ISelectedCollectionsProvider)?.PrimarySelectedCollection?.Name;
         var saved = representation.GetValue(naming);
+        // Capture One's shared export tokens (the Job Name and shared subfolder set once for all recipes) are inserted
+        // into the recipe's templates first, as its export does; inserting into a template without them changes
+        // nothing (after upstream 9081069, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0).
+        var fileTemplate = WithSharedTokens(naming, recipe.DestinationFilename);
+        var subfolderTemplate = WithSharedTokens(naming, recipe.DestinationSubFolder);
+        if (!string.Equals(subfolderTemplate, recipe.DestinationSubFolder, StringComparison.Ordinal))
+        {
+            var expanded = Detached(recipe);
+            expanded.DestinationSubFolder = subfolderTemplate;
+            recipe = expanded;
+        }
         try
         {
-            representation.SetValue(naming, recipe.DestinationFilename);
+            representation.SetValue(naming, fileTemplate);
             Required.WriteCounter.Invoke(naming, new object?[] { counter, null });
             var path = Required.FullPath.Invoke(null, new object?[] { document, recipe, collection, naming, subfolders,
                 VariantImage(variant), variant, output, false, exportDate }) as string;
@@ -146,6 +157,16 @@ internal static class HostRecipeWriter
         return copy;
     }
 
+    // A recipe can ask Capture One to sign the file with Content Credentials (C2PA; needs the user's Capture One
+    // sign-in). Spektrafilm writes the rendered film image without that signing step, so such a file would be
+    // unsigned against the recipe's request; the plan says so instead (after upstream 84d0804, Spektrafilm for
+    // Capture One, Luka Kauzlaric, GPL-3.0). Read by name: the setting lives on an interface of the recipe.
+    internal static bool RequestsContentCredentials(object recipe) =>
+        recipe.GetType().GetInterfaces().FirstOrDefault(type => type.Name == "IContentCredentialsProcessSettings")
+            ?.GetProperty("IncludeContentCredentials", BindingFlags.Public | BindingFlags.Instance) is { } include
+        && include.PropertyType == typeof(bool) && include.GetIndexParameters().Length == 0
+        && (bool)include.GetValue(recipe)!;
+
     internal static RecipeFormat FormatOf(IDestinationProcessingSettings recipe) => recipe.FileType switch
     {
         FileFormat.Dng => RecipeFormat.LinearDng,
@@ -164,6 +185,16 @@ internal static class HostRecipeWriter
     private static object VariantImage(ICoreVariant variant) =>
         variant.GetType().GetProperty("Image", Any)?.GetValue(variant)
         ?? throw new InvalidOperationException("The variant has no image.");
+
+    // Capture One's naming manager inserts the shared export tokens into a template; null keeps the template (a Capture
+    // One build without the method, or an empty template).
+    internal static string WithSharedTokens(object naming, string? template)
+    {
+        if (string.IsNullOrWhiteSpace(template)) return template ?? string.Empty;
+        var insert = naming.GetType().GetMethod("GetDestinationNameWithSubNamingManagerTokensInserted", Any, new[] { typeof(string) });
+        var name = insert?.Invoke(naming, new object[] { template });
+        return name?.GetType().GetProperty("TokenNameRepresentation", Any)?.GetValue(name) as string ?? template;
+    }
 
     private static object Invoke(object target, string method, params object[] arguments)
     {

@@ -347,7 +347,9 @@ internal sealed class ViewerPreview : IDisposable
         if (!IsSelected(current.Document, current.VariantId) || current.View.Variant?.UUID != current.VariantId)
             return "The selected image changed.";
         // Capture One's Recipe Proofing shows the recipe's output; the film overlay would hide it
-        // (after upstream 8a0ffea, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0).
+        // (after upstream 8a0ffea, Spektrafilm for Capture One, Luka Kauzlaric, GPL-3.0). A named proof profile does
+        // not pause the overlay (upstream 8d19e34 not ported): in Capture One 16.9.0 one is always selected and
+        // resolved, even for a missing file, so the Viewer would stay paused (measured 2026-12-03).
         if (ApplicationSettings.Default.IsProofingRecipeSettings)
             return "Turn off Capture One's Recipe Proofing to show the Spektrafilm Viewer.";
         var view = current.View;

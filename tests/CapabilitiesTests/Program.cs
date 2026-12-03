@@ -25,7 +25,7 @@ internal static class Program
         const string c1=@"C:\Program Files\Capture One\Capture One";
         AssemblyLoadContext.Default.Resolving+=(_,n)=>File.Exists(Path.Combine(c1,n.Name+".dll"))?AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(c1,n.Name+".dll")):null;
         var assembly=Assembly.Load("NativePanel");var type=assembly.GetType("SpatialPreview",true)!;var lookType=assembly.GetType("LookSettings",true)!;
-        object Look(string mode)=>JsonSerializer.Deserialize("{\"Film\":\"kodak_portra_400\",\"Paper\":\"kodak_portra_endura\",\"Mode\":\""+mode+"\",\"SpectralMethod\":\"hanatos2025\",\"Exposure\":.4,\"PrintExposure\":0,\"Strength\":1,\"Development\":{}}".Replace(":.4",":0.4"),lookType)!;
+        object Look(string mode)=>JsonSerializer.Deserialize("{\"Film\":\"kodak_portra_400\",\"Paper\":\"kodak_portra_endura\",\"Mode\":\""+mode+"\",\"SpectralMethod\":\"hanatos2025\",\"Exposure\":.4,\"PrintExposure\":0,\"Strength\":1,\"Development\":{\"dir_amount\":1}}".Replace(":.4",":0.4"),lookType)!;
         var holder=new StrongBox<object>(Look("print"));
         var callback=Expression.Lambda(typeof(Func<>).MakeGenericType(lookType),Expression.Convert(Expression.Field(Expression.Constant(holder),"Value"),lookType)).Compile();
         var view=type.GetMethod("BuildForPanel",Flags)!.Invoke(null,new object[]{new object(),callback,new Func<Guid,bool>(_=>true)})!;
@@ -54,6 +54,31 @@ internal static class Program
                 Check(Enabled("values","finishingExposureEv"),"Finishing disabled");
                 Check(JsonSerializer.Serialize(Call("CaptureSettings"))==saved,"Mode capability changes mutated saved settings");
             }
+            // A saved look without dir_amount renders with DIR off (the renderer's default); the panel must show it off
+            // too, or the first edit would save the new-look default 1 and change the look.
+            holder.Value=JsonSerializer.Deserialize(JsonSerializer.Serialize(Look("print")).Replace("{\"dir_amount\":1}","{}"),lookType)!;
+            Call("UpdateCapabilities");
+            Check(!Enabled("values","dir-diffusion"),"a look without dir_amount must show DIR off");
+            var development=assembly.GetType("LookDevelopment",true)!;
+            double Developed(Dictionary<string,double>? stored,string key,double fallback)=>(double)development.GetMethod("Value",Flags)!.Invoke(null,new object?[]{stored,key,fallback})!;
+            Check(Developed(new(),"dir_amount",1)==0&&Developed(null,"dir_amount",1)==0,"missing dir_amount must read as the renderer's 0");
+            Check(Developed(new(){["dir_amount"]=1.4},"dir_amount",1)==1.4,"stored dir_amount must be kept");
+            Check(Developed(new(),"film_gamma",1)==1&&Developed(new(),"dir_same_layer",1)==1,"other missing keys keep the panel default");
+            holder.Value=Look("print");Call("UpdateCapabilities");
+            // Host gate: the panel attaches only to the Capture One build it was compiled against.
+            var gate=assembly.GetType("HostVersionGate",true)!;
+            var compiled=(Version?)gate.GetProperty("CompiledFor",Flags)!.GetValue(null);
+            string? Refusal(Version? c,Version? r)=>(string?)gate.GetMethod("Refusal",Flags)!.Invoke(null,new object?[]{c,r});
+            Check(compiled==System.Reflection.AssemblyName.GetAssemblyName(Path.Combine(c1,"CaptureOne.dll")).Version,"panel must be compiled against the installed Capture One");
+            Check(Refusal(compiled,compiled) is null,"the compiled build must attach");
+            Check(Refusal(compiled,new Version(16,9,1,3943)) is { } other && other.Contains("16.9.1.3943") && other.Contains(compiled!.ToString()),"another build must be refused with both versions named");
+            Check(Refusal(compiled,null) is null&&Refusal(null,compiled) is null,"unknown versions must not block");
+            // Input spectral gamut compression has no effect with Mallett 2019 (it reads no Hanatos table).
+            holder.Value=JsonSerializer.Deserialize(JsonSerializer.Serialize(Look("print")).Replace("\"hanatos2025\"","\"mallett2019\""),lookType)!;
+            Call("UpdateCapabilities");
+            Check(!Enabled("toggles","color-input-compression"),"input compression must be disabled under Mallett 2019");
+            holder.Value=Look("print");Call("UpdateCapabilities");
+            Check(Enabled("toggles","color-input-compression"),"input compression must be enabled under Hanatos");
             MeteringRow();
             // A look saved with the removed second engine is refused, not reinterpreted as Native.
             var removed=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"processing-engine\":\"dyeworks-2.2.3\"},\"Switches\":{}}",type.GetNestedType("Settings",Flags)!)!;
