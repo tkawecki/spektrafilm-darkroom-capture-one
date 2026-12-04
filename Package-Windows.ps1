@@ -20,7 +20,9 @@ $files = @(
     'assets\Spektrafilm.ico', 'assets\Spektrafilm.png', 'panel\NativePanel.dll',
     'profiles\preview\Linear Rec.2020.icc', 'profiles\preview\ProPhoto RGB.icc',
     'renderer\SpektraStillRenderer.exe', 'renderer\SpektraHanatos2025Spectra.f32',
-    'renderer\SpektraOutputGamutCompression.f32', 'renderer\SpektraOutputGamutCam16.f32', 'upstream-ofx\LICENSE.txt',
+    'renderer\SpektraOutputGamutCompression.f32', 'renderer\SpektraOutputGamutCam16.f32',
+    'renderer\SpektraReflectanceArctic2026Beta04.f32', 'renderer\SpektraReflectanceAthanor2026Beta21.f32',
+    'renderer\SpektraReflectanceMallett2019.f32', 'upstream-ofx\LICENSE.txt',
     'upstream-ofx\Legal\THIRD_PARTY_NOTICES.txt', 'upstream-ofx\Legal\SPEKTRAFILM_OFX_LICENSE.txt',
     'upstream-ofx\Legal\SPEKTRAFILM_OFX_LUT_LICENSE.txt'
 )
@@ -48,6 +50,10 @@ $files += $manualFiles | ForEach-Object { $_.FullName.Substring($root.Length + 1
 $files += 'FOTUFILM_LICENSE.txt', 'SPEKTRAFILM_LICENSE.txt', 'SOURCE.md' |
     ForEach-Object { "upstream-ofx\Resources\data-community\$_" } |
     Where-Object { Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf }
+# Film model 5 data of the reference's experimental branch and its reflectance tables (Arctic 2026, Athanor 2026;
+# CC BY-SA 4.0): source, licences and credits, packaged as licenses\model5\.
+$files += 'SOURCE.md', 'SPEKTRAFILM_LICENSE.txt', 'luts\ATHANOR_LICENSE-DATA.md', 'luts\ATHANOR_CREDITS.md' |
+    ForEach-Object { "upstream-ofx\Resources\data-model5\$_" }
 
 try {
     foreach ($relative in $files) {
@@ -55,8 +61,9 @@ try {
         if ($source.PSIsContainer -or ($source.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected an ordinary file at $relative"
         }
-        $destination = Join-Path $package (($relative -replace '^docs\\manual-en\\', 'manual\') -replace
-            '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\')
+        $destination = Join-Path $package ((($relative -replace '^docs\\manual-en\\', 'manual\') -replace
+            '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\') -replace
+            '^upstream-ofx\\Resources\\data-model5\\(luts\\)?', 'licenses\model5\')
         [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $destination))
         [IO.File]::Copy($source.FullName, $destination)
     }

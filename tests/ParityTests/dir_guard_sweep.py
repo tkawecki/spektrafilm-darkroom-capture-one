@@ -3,7 +3,8 @@
 Every film of the renderer develops a grey exposure ramp (spatial effects off, DIR diffusion off) at strong DIR
 settings; the film-density tap must rise with exposure for negatives and fall for slides. Reported per film and
 setting: the number of ramp steps that go the wrong way by more than 0.002 density, and the largest such step.
-Film model 4 must have none; the same sweep at film model 3 shows where the curves folded before the guard.
+Film models 4 and 5 (Langmuir DIR, guard recomputed) must have none; the same sweep at film model 3 shows where the
+curves folded before the guard.
 
 Usage:
   python dir_guard_sweep.py <SpektraStillRenderer.exe> [--model 4] [--films kodak_portra_400 ...]
@@ -97,7 +98,7 @@ def main() -> int:
     finally:
         worker.close()
     print(f"settings with folded curves: {folded}")
-    return 1 if folded and args.model == "4" else 0
+    return 1 if folded and int(args.model) >= 4 else 0
 
 
 if __name__ == "__main__":

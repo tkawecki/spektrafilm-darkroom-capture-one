@@ -16,6 +16,13 @@ const uint kDirBaseSigma = 12u;
 const uint kDirTailSigma = 13u;
 const uint kDirTailWeight = 16u;
 const uint kDirFilmPositive = 17u;
+// Spektrafilm C1 film model 5 (2026-12-04): Langmuir DIR of the reference's experimental branch (couplers.py,
+// 2ea9724/67186e0, GPLv3, Andrea Volpato): donor K and D_ref (negatives), receiver Kr and c_ref (positives).
+const uint kDirDonorK = 18u;
+const uint kDirDonorReference = 21u;
+const uint kDirReceiverK = 24u;
+const uint kDirReceiverReference = 27u;
+const uint kDirNonlinear = 30u;
 
 layout(std430, binding = 0) readonly buffer Input0 {
   vec4 in0[];
@@ -270,8 +277,33 @@ vec3 silverDensity(vec3 densityCmy) {
   return max(densityCmy, vec3(0.0));
 }
 
+bool dirNonlinear() {
+  return dirFloats[kDirNonlinear] > 0.5;
+}
+// g(D) = D (K + D_ref) / (K + D) per donor channel; K <= 0 keeps the channel linear.
+vec3 donorRelease(vec3 silver) {
+  vec3 released = silver;
+  for (uint channel = 0u; channel < 3u; ++channel) {
+    const float k = dirFloats[kDirDonorK + channel];
+    if (k > 0.0) {
+      released[channel] = silver[channel] * (k + dirFloats[kDirDonorReference + channel]) / (k + silver[channel]);
+    }
+  }
+  return released;
+}
+// S(c) = c (Kr + c_ref) / (Kr + c) per receiver channel on the arriving (diffused) inhibitor; Kr <= 0 keeps it linear.
+vec3 receiverSaturation(vec3 inhibitor) {
+  vec3 saturated = inhibitor;
+  for (uint channel = 0u; channel < 3u; ++channel) {
+    const float k = dirFloats[kDirReceiverK + channel];
+    if (k > 0.0) {
+      saturated[channel] = inhibitor[channel] * (k + dirFloats[kDirReceiverReference + channel]) / (k + inhibitor[channel]);
+    }
+  }
+  return saturated;
+}
 vec3 correctionFromDensity(vec3 densityCmy) {
-  const vec3 silver = silverDensity(densityCmy);
+  const vec3 silver = dirNonlinear() ? donorRelease(silverDensity(densityCmy)) : silverDensity(densityCmy);
   return vec3(
     silver.r * dirFloats[kDirMatrix] + silver.g * dirFloats[kDirMatrix + 3u] + silver.b * dirFloats[kDirMatrix + 6u],
     silver.r * dirFloats[kDirMatrix + 1u] + silver.g * dirFloats[kDirMatrix + 4u] + silver.b * dirFloats[kDirMatrix + 7u],
@@ -322,7 +354,7 @@ void main() {
   }
   if (params.operation == kOpRedevelop) {
     const vec4 logRaw = loadInput0(index);
-    const vec3 correctedLogRaw = logRaw.rgb - loadInput2(index).rgb;
+    const vec3 correctedLogRaw = logRaw.rgb - (dirNonlinear() ? receiverSaturation(loadInput2(index).rgb) : loadInput2(index).rgb);
     const vec3 density = developFilmDensity(correctedLogRaw);
     storeBuffer3(index, vec4(max(density, vec3(0.0)), logRaw.a));
   }

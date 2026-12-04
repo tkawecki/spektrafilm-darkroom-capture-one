@@ -412,14 +412,56 @@ COLOR_SPACES = [
 # reference's profiles (--model3-profile-dir), with its own neutral print filters (--model3-neutral-filters). None
 # while emitting the original set, so models 1 and 2 keep the tables they were made with.
 _PROFILE_DIR_OVERRIDE: Path | None = None
+# Spektrafilm C1 film model 5 (2026-12-04): profiles of the reference's `experimental` branch (28bf883,
+# Resources/data-model5/profiles). A stock missing there falls back to _MODEL5_FALLBACK_DIR (the model 3 profiles);
+# the density curves of a model 5 profile are sampled from its density_curves_model, as that runtime does.
+_MODEL5_ACTIVE = False
+_MODEL5_FALLBACK_DIR: Path | None = None
+
+
+def _norm_cdf(z: np.ndarray) -> np.ndarray:
+    return 0.5 * scipy.special.erfc(-z / math.sqrt(2.0))
+
+
+def _model5_density_curves(profile: dict) -> dict:
+    """The reference runtime's refresh_density_curves_from_model (experimental 28bf883, model/density_curves.py):
+    total and sub-layer curves sampled from the parametric model on the profile's own log exposure grid."""
+    model = profile["data"].get("density_curves_model")
+    if not model:
+        raise ValueError(f"{profile['info']['stock']}: model 5 profile without density_curves_model")
+    if model.get("model_type") != "norm_cdfs" or model.get("alphas") is not None:
+        raise ValueError(f"{profile['info']['stock']}: unsupported density curve model {model.get('model_type')}")
+    x = np.asarray(profile["data"]["log_exposure"], dtype=float)
+    centers = np.asarray(model["centers"], dtype=float)
+    amplitudes = np.asarray(model["amplitudes"], dtype=float)
+    sigmas = np.asarray(model["sigmas"], dtype=float)
+    sign = -1.0 if profile["info"]["type"] == "positive" else 1.0
+    channels, layer_count = centers.shape
+    layers = np.zeros((x.size, layer_count, channels))
+    for channel in range(channels):
+        for layer in range(layer_count):
+            z = sign * (x - centers[channel, layer]) / sigmas[channel, layer]
+            layers[:, layer, channel] = amplitudes[channel, layer] * _norm_cdf(z)
+    data = dict(profile["data"])
+    data["density_curves"] = layers.sum(axis=1).tolist()
+    data["density_curves_layers"] = layers.tolist()
+    return {**profile, "data": data}
 
 
 def _load_profile(stock: str) -> dict:
     # Community stocks have one profile for every film model and data set (Resources/data-community/profiles).
     if is_community(stock):
-        return json.loads(community_profile_path(stock).read_text(encoding="utf-8"))
+        profile = json.loads(community_profile_path(stock).read_text(encoding="utf-8"))
+        # Film model 5: the experimental runtime samples every profile's curves from its Gaussian model, the community
+        # profiles (prepared by Negs for that branch) included; the files themselves stay unchanged.
+        return _model5_density_curves(profile) if _MODEL5_ACTIVE else profile
     directory = _PROFILE_DIR_OVERRIDE or PROFILE_DIR
-    return json.loads((directory / f"{stock}.json").read_text(encoding="utf-8"))
+    path = directory / f"{stock}.json"
+    if _MODEL5_ACTIVE:
+        if not path.is_file():
+            return json.loads((_MODEL5_FALLBACK_DIR / f"{stock}.json").read_text(encoding="utf-8"))
+        return _model5_density_curves(json.loads(path.read_text(encoding="utf-8")))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _load_archive_profile(stock: str) -> dict | None:
@@ -791,6 +833,10 @@ def _emit_color_transforms() -> str:
             _array("color_decode_luts", decode_luts),
             _array("color_encode_luts", encode_luts),
             _array("input_meter_xyz", _input_to_meter_xyz_matrices()),
+            # Spektrafilm C1 film model 5 reflectance tables (2026-12-04): input RGB to XYZ under the tables' scene
+            # illuminant D65 with CAT16, the projection the reference's experimental branch uses for reflectance
+            # methods (spektrafilm.utils.spectral_upsampling.rgb_to_raw_reflectance -> _rgb_to_tc_b).
+            _array("scene_d65_input_to_xyz_cat16", _input_to_reference_xyz_matrices("D65", "CAT16")),
             "alignas(16) constexpr uint32_t color_transfer_kinds[] = {"
             + ", ".join(f"{value}u" for value in transfer_kinds)
             + "};",
@@ -1076,6 +1122,31 @@ def _dir_coupler_defaults(info: dict) -> dict[str, tuple[float, ...]]:
     return defaults
 
 
+MODEL5_COUPLER_PRESETS = OFX_ROOT / "Resources" / "data-model5" / "presets" / "couplers.toml"
+
+
+def _model5_dir_couplers(info: dict) -> dict[str, tuple[float, ...]]:
+    """Film model 5: the DIR-coupler gammas of the reference's experimental branch (28bf883,
+    runtime/params_builder.py _apply_couplers_preset with data/presets/couplers.toml): the class default
+    defaults.color.<polarity>, for cine negatives the cine.<tungsten|daylight> branch (tungsten when the reference
+    illuminant starts with T), then the stock's own table. Community stocks follow the same class rules."""
+    import tomllib
+    presets = tomllib.loads(MODEL5_COUPLER_PRESETS.read_text(encoding="utf-8"))
+    polarity = "positive" if info["type"] == "positive" else "negative"
+    class_defaults = presets["defaults"]["color"][polarity]
+    values = {key: value for key, value in class_defaults.items() if not isinstance(value, dict)}
+    if polarity == "negative" and info.get("use") == "cine":
+        branch = "tungsten" if str(info["reference_illuminant"]).upper().startswith("T") else "daylight"
+        values.update(class_defaults.get("cine", {}).get(branch, {}))
+    values.update({key: value for key, value in presets.get(info["stock"], {}).items() if not isinstance(value, dict)})
+    return {
+        "same_layer_rgb": tuple(float(v) for v in values["gamma_samelayer_rgb"]),
+        "r_to_gb": tuple(float(v) for v in values["gamma_interlayer_r_to_gb"]),
+        "g_to_rb": tuple(float(v) for v in values["gamma_interlayer_g_to_rb"]),
+        "b_to_rg": tuple(float(v) for v in values["gamma_interlayer_b_to_rg"]),
+    }
+
+
 def _emit_group(group_name: str, stocks: list[str], kind: str | None = None) -> str:
     """kind: "film" or "paper" (defaults to group_name); group_name also names the emitted arrays."""
     kind = kind or group_name
@@ -1109,7 +1180,7 @@ def _emit_group(group_name: str, stocks: list[str], kind: str | None = None) -> 
         density_curve_layers = _numeric_layers(profile, "density_curves_layers")
         density_curve_layer_maxima = _density_curve_layer_maxima(profile)
         halation_preset = _halation_preset(info)
-        dir_couplers = _dir_coupler_defaults(info)
+        dir_couplers = _model5_dir_couplers(info) if _MODEL5_ACTIVE else _dir_coupler_defaults(info)
         channel_density = _numeric_matrix(profile, "channel_density")
         base_density = _numeric_vector(profile, "base_density")
         chunks.append(_array(f"{prefix}_wavelengths", wavelengths))
@@ -1209,7 +1280,47 @@ def _emit_model3(profile_dir: Path | None, neutral_filters: Path | None) -> str:
     return "\n\n".join(chunks)
 
 
-def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Path | None = None) -> str:
+def _emit_model5(profile_dir: Path | None, neutral_filters: Path | None, fallback_dir: Path | None,
+                 reflectance_neutral_filters: Path | None = None) -> str:
+    """Film model 5 tables (experimental profiles, own neutral print filters), or aliases of the model 3 tables."""
+    global _PROFILE_DIR_OVERRIDE, _MODEL5_ACTIVE, _MODEL5_FALLBACK_DIR
+    if profile_dir is None:
+        return "\n".join([
+            "constexpr const ProfileCurveSet *film_m5_profiles = film_m3_profiles;",
+            "constexpr const ProfileCurveSet *paper_m5_profiles = paper_m3_profiles;",
+            "constexpr const float *neutral_print_filters_m5 = neutral_print_filters_m3;",
+            "constexpr const float *neutral_print_filters_m5_reflectance = neutral_print_filters_m5;",
+            "constexpr bool kModel5Data = kModel3Data;  // the model 3 tables stand in",
+        ])
+    if fallback_dir is None:
+        raise ValueError("--model5-profile-dir needs --model3-profile-dir for the stocks experimental does not ship")
+    _PROFILE_DIR_OVERRIDE, _MODEL5_ACTIVE, _MODEL5_FALLBACK_DIR = profile_dir, True, fallback_dir
+    try:
+        chunks = [
+            f"// Film model 5: profiles from {profile_dir.as_posix()} (spektrafilm experimental 28bf883 by Andrea "
+            "Volpato, CC BY-SA 4.0; curves sampled from density_curves_model); missing stocks from the model 3 set.",
+            _emit_group("film_m5", FILMS, "film"),
+            _emit_group("paper_m5", PAPERS, "paper"),
+        ]
+    finally:
+        _PROFILE_DIR_OVERRIDE, _MODEL5_ACTIVE, _MODEL5_FALLBACK_DIR = None, False, None
+    filters = json.loads(neutral_filters.read_text(encoding="utf-8")) if neutral_filters else read_neutral_print_filters()
+    chunks.append(_array("neutral_print_filters_m5", _neutral_print_filter_table(filters)))
+    # Film model 5 reflectance spectral reconstructions (stage 5): each exposes an 18.4% grey at exactly (1, 1, 1), the
+    # Hanatos 2026 window only nearly (tungsten and cine films differ most), so one filter table fitted with them serves
+    # all three; without it the Hanatos table stands in.
+    if reflectance_neutral_filters:
+        reflectance_filters = json.loads(reflectance_neutral_filters.read_text(encoding="utf-8"))
+        chunks.append(_array("neutral_print_filters_m5_reflectance", _neutral_print_filter_table(reflectance_filters)))
+    else:
+        chunks.append("constexpr const float *neutral_print_filters_m5_reflectance = neutral_print_filters_m5;")
+    chunks.append("constexpr bool kModel5Data = true;")
+    return "\n\n".join(chunks)
+
+
+def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Path | None = None,
+             model5_profile_dir: Path | None = None, model5_neutral_filters: Path | None = None,
+             model5_reflectance_neutral_filters: Path | None = None) -> str:
     return "\n".join(
         [
             "// Generated by OFX/SpektraFilm/tools/generate_profile_curves.py.",
@@ -1228,6 +1339,9 @@ def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Pat
             _array("neutral_print_filters", _neutral_print_filter_table(community=read_community_model12_neutral_filters())),
             "",
             _emit_model3(model3_profile_dir, model3_neutral_filters),
+            "",
+            _emit_model5(model5_profile_dir, model5_neutral_filters, model3_profile_dir,
+                         model5_reflectance_neutral_filters),
             "",
             _array("standard_observer_cmfs", _matrix_to_rows(np.asarray(STANDARD_OBSERVER_CMFS[:], dtype=float))),
             "",
@@ -1253,18 +1367,18 @@ def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Pat
             "  if (index < 0 || index >= static_cast<int32_t>(sizeof(film_profiles) / sizeof(film_profiles[0]))) {",
             "    return nullptr;",
             "  }",
-            "  return dataSet >= 3 ? &film_m3_profiles[index] : &film_profiles[index];",
+            "  return dataSet >= 5 ? &film_m5_profiles[index] : dataSet >= 3 ? &film_m3_profiles[index] : &film_profiles[index];",
             "}",
             "",
             "const ProfileCurveSet *paperProfileCurves(int32_t index, int32_t dataSet) {",
             "  if (index < 0 || index >= static_cast<int32_t>(sizeof(paper_profiles) / sizeof(paper_profiles[0]))) {",
             "    return nullptr;",
             "  }",
-            "  return dataSet >= 3 ? &paper_m3_profiles[index] : &paper_profiles[index];",
+            "  return dataSet >= 5 ? &paper_m5_profiles[index] : dataSet >= 3 ? &paper_m3_profiles[index] : &paper_profiles[index];",
             "}",
             "",
             "bool profileDataSetAvailable(int32_t dataSet) {",
-            "  return dataSet < 3 || kModel3Data;",
+            "  return dataSet < 3 || (dataSet < 5 ? kModel3Data : kModel5Data);",
             "}",
             "",
             "const HanatosSpectraLutInfo &hanatosSpectraLutInfo() {",
@@ -1273,6 +1387,10 @@ def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Pat
             "",
             "const float *inputMeterXyzMatrices() {",
             "  return input_meter_xyz;",
+            "}",
+            "",
+            "const float *sceneD65InputToXyzCat16Matrices() {",
+            "  return scene_d65_input_to_xyz_cat16;",
             "}",
             "",
             "const uint32_t *colorTransferKinds() {",
@@ -1310,8 +1428,12 @@ def generate(model3_profile_dir: Path | None = None, model3_neutral_filters: Pat
             "  return custom_enlarger_filters;",
             "}",
             "",
+            "const float *neutralPrintFiltersModel5Reflectance() {",
+            "  return neutral_print_filters_m5_reflectance;",
+            "}",
+            "",
             "const float *neutralPrintFilters(int32_t dataSet) {",
-            "  return dataSet >= 3 ? neutral_print_filters_m3 : neutral_print_filters;",
+            "  return dataSet >= 5 ? neutral_print_filters_m5 : dataSet >= 3 ? neutral_print_filters_m3 : neutral_print_filters;",
             "}",
             "",
             "const float *academyPrinterDensityResponsivities() {",
@@ -1385,6 +1507,44 @@ def write_hanatos_lut(output: Path) -> None:
         raise ValueError(f"Unexpected Hanatos LUT shape {lut.shape}; expected (192, 192, 81).")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(lut.tobytes(order="C"))
+
+
+# Spektrafilm C1 film model 5 (2026-12-04): reflectance spectral-upsampling tables (Resources/data-model5/luts), the
+# reference experimental branch's "*_reflectance_xy_tc" format: (192, 192, 81) reflectance per tc chromaticity,
+# recovered under the scene illuminant D65, float16. Written as little-endian float32 (exact) next to the Hanatos table.
+REFLECTANCE_LUTS = {
+    "arctic2026beta04": "SpektraReflectanceArctic2026Beta04.f32",
+    "athanor2026beta2_1": "SpektraReflectanceAthanor2026Beta21.f32",
+    "mallett2019": "SpektraReflectanceMallett2019.f32",
+}
+
+
+def write_reflectance_luts(lut_dir: Path, output_dir: Path) -> list[Path]:
+    import tomllib
+
+    import numpy as np
+
+    written = []
+    for identifier, file_name in REFLECTANCE_LUTS.items():
+        with (lut_dir / f"{identifier}_reflectance_xy_tc.toml").open("rb") as file:
+            descriptor = tomllib.load(file)
+        reflectance = descriptor.get("reflectance", {})
+        array = descriptor.get("array", {})
+        if (descriptor.get("identifier") != identifier or descriptor.get("kind") != "reflectance"
+                or reflectance.get("scene_illuminant") != "D65" or array.get("lut_size") != 192
+                or array.get("bands") != 81 or list(array.get("spectral_shape", [])) != [380, 780, 5]):
+            raise ValueError(f"Unexpected reflectance LUT descriptor for {identifier}: {descriptor}")
+        lut = np.load(lut_dir / descriptor["file"], allow_pickle=False)
+        if lut.shape != (192, 192, 81) or lut.dtype != np.float16:
+            raise ValueError(f"Unexpected reflectance LUT {identifier}: {lut.shape} {lut.dtype}; expected (192, 192, 81) float16.")
+        data = lut.astype("<f4")
+        if not np.all(np.isfinite(data)) or np.any(data < 0.0):
+            raise ValueError(f"Reflectance LUT {identifier} has negative or non-finite values.")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        output = output_dir / file_name
+        output.write_bytes(data.tobytes(order="C"))
+        written.append(output)
+    return written
 
 
 def write_output_gamut_compression_data(output: Path) -> None:
@@ -1492,10 +1652,19 @@ def main() -> int:
     parser.add_argument("--output-gamut-cam16-output", type=Path, help="film model 4: CAM16-UCS output gamut data")
     parser.add_argument("--model3-profile-dir", type=Path, help="film model 3: the Python reference's profiles folder")
     parser.add_argument("--model3-neutral-filters", type=Path, help="film model 3: neutral_print_filters.json")
+    parser.add_argument("--model5-profile-dir", type=Path, help="film model 5: Resources/data-model5/profiles")
+    parser.add_argument("--model5-neutral-filters", type=Path, help="film model 5: neutral_print_filters.json")
+    parser.add_argument("--model5-reflectance-neutral-filters", type=Path,
+                        help="film model 5 reflectance methods: neutral_print_filters_reflectance.json")
+    parser.add_argument("--reflectance-lut-dir", type=Path,
+                        help="film model 5: Resources/data-model5/luts (reflectance tables, .npy + .toml)")
+    parser.add_argument("--reflectance-output-dir", type=Path, help="folder for the SpektraReflectance*.f32 files")
     args = parser.parse_args()
     print_missing_st2065_2_disclaimer()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(generate(args.model3_profile_dir, args.model3_neutral_filters), encoding="utf-8")
+    args.output.write_text(generate(args.model3_profile_dir, args.model3_neutral_filters,
+                                           args.model5_profile_dir, args.model5_neutral_filters,
+                                           args.model5_reflectance_neutral_filters), encoding="utf-8")
     print(f"Wrote {args.output}")
     if args.counts_output:
         args.counts_output.parent.mkdir(parents=True, exist_ok=True)
@@ -1504,6 +1673,9 @@ def main() -> int:
     if args.hanatos_output:
         write_hanatos_lut(args.hanatos_output)
         print(f"Wrote {args.hanatos_output}")
+    if args.reflectance_lut_dir and args.reflectance_output_dir:
+        for written in write_reflectance_luts(args.reflectance_lut_dir, args.reflectance_output_dir):
+            print(f"Wrote {written}")
     if args.output_gamut_compression_output:
         write_output_gamut_compression_data(args.output_gamut_compression_output)
         print(f"Wrote {args.output_gamut_compression_output}")

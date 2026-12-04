@@ -11,7 +11,10 @@ internal sealed record LookSettings(string Film, string Paper, double Exposure, 
     string Mode, string SpectralMethod, bool ScanInvert, Dictionary<string, double> Development,
     string FilmPushPullMode = "standard");
 // Group "community": stocks of the Negs project (stocks.json; listed after the other stocks, label "Community · ...").
-internal sealed record Stock(string Id, string Label, string? Kind = null, string? ChannelModel = null, string? Group = null);
+// MinFilmModel (stocks.json, spectral methods): the reflectance reconstructions exist only from film model 5
+// (SpectralMethodGuard); the renderer refuses them for older models.
+internal sealed record Stock(string Id, string Label, string? Kind = null, string? ChannelModel = null, string? Group = null,
+    int? MinFilmModel = null);
 internal sealed record LookOptions(Stock[] Films, Stock[] Papers, Stock[] Modes, Stock[] SpectralMethods);
 
 internal sealed class LookBaker : IDisposable

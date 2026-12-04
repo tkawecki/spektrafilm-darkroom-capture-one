@@ -121,6 +121,27 @@ artifacts\quality-audit-20261115\venv\Scripts\python.exe -I tests\ParityTests\au
   models 1 and 3, 26 of 26. After the scanner order change (14 configurations, including scanner with colour
   adaptation): models 1-3 42 of 42, tiles 28 of 28; model 4 differs from its first build only with the scanner on.
 
+## Film model 5 checks (2026-12-04)
+
+The reference for model 5 is the Python reference's `experimental` branch at `28bf883` in its own environment
+(`artifacts/model5/venv-exp`, the `pyproject.toml` ranges of that commit) and source copy `artifacts/model5/exp-src`
+(that commit's `src` plus the six profiles it no longer ships and the community profiles, for the sweeps).
+
+```powershell
+artifacts\model5\venv-exp\Scripts\python.exe -I tests\ParityTests\stage_parity.py <renderer> artifacts\model5\exp-src --reference experimental --our-filters upstream-ofx\Resources\data-model5\neutral_print_filters.json --sweep 5 [--sweep-dir]
+artifacts\model5\venv-exp\Scripts\python.exe -I tests\ParityTests\model5_gamut_check.py <renderer> artifacts\model5\exp-src --our-filters <same json>
+artifacts\model5\venv-exp\Scripts\python.exe -I tests\ParityTests\model5_dir_ramp.py <renderer> artifacts\model5\exp-src
+artifacts\model5\venv-exp\Scripts\python.exe -I tests\ParityTests\model5_dir_limit.py <renderer> artifacts\model5\exp-src
+.venv\Scripts\python.exe -I tests\ParityTests\dir_guard_sweep.py <renderer> --model 5
+.venv\Scripts\python.exe -I tests\ParityTests\model_identity.py <installed renderer> <renderer> --models 1 2 3 4 [--tile 512]
+```
+
+- `--reference experimental`: no `io.scan_film` there (the workflow route selects scan); the output algorithm is set
+  to CAM16-UCS (the branch's default became OkLch for speed; model 5 keeps CAM16-UCS); profiles without a Gaussian
+  density model keep their stored curves on both sides. `--our-filters` gives Python the renderer's neutral filters.
+- Model 5 DIR cases do not pass the coupler gammas: the renderer's own `*_m5` presets must match Python's.
+- Results and numbers: `docs/MODEL5-PROGRESS.md`.
+
 ## Grain RMS closed loop (`tests/GrainRmsTests/closed_loop_rms.py`)
 
 Measures the RMS granularity in the rendered negative (film-density tap minus the grain-free tap, averaged over 8x8 px

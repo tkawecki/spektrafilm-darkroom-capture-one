@@ -78,6 +78,19 @@ internal static class Program
             holder.Value=JsonSerializer.Deserialize(JsonSerializer.Serialize(Look("print")).Replace("\"hanatos2025\"","\"mallett2019\""),lookType)!;
             Call("UpdateCapabilities");
             Check(!Enabled("toggles","color-input-compression"),"input compression must be disabled under Mallett 2019");
+            // Mallett 2019 keeps its matrix in film model 5 too (looks saved with it do not change); its reflectance-table
+            // form is a separate method, which input compression applies to.
+            void SetFilmModel(string id){var box=(System.Windows.Controls.ComboBox)type.GetField("filmModel",Flags)!.GetValue(view)!;foreach(var item in box.ItemsSource){if((string)item.GetType().GetProperty("Id")!.GetValue(item)==id){box.SelectedItem=item;return;}}throw new Exception("Missing film model "+id);}
+            SetFilmModel("5");Call("UpdateCapabilities");
+            Check(!Enabled("toggles","color-input-compression"),"input compression must stay disabled under Mallett 2019 in film model 5");
+            Check((int)type.GetProperty("FilmModelNumber",Flags)!.GetValue(view)! == 5,"the film model number must follow the selection");
+            holder.Value=JsonSerializer.Deserialize(JsonSerializer.Serialize(Look("print")).Replace("\"hanatos2025\"","\"mallett2019_reflectance\""),lookType)!;
+            Call("UpdateCapabilities");
+            Check(Enabled("toggles","color-input-compression"),"input compression must be enabled under Mallett 2019 reflectance");
+            SetFilmModel("4");
+            holder.Value=JsonSerializer.Deserialize(JsonSerializer.Serialize(Look("print")).Replace("\"hanatos2025\"","\"mallett2019\""),lookType)!;
+            Call("UpdateCapabilities");
+            ReflectanceMethods();
             holder.Value=Look("print");Call("UpdateCapabilities");
             Check(Enabled("toggles","color-input-compression"),"input compression must be enabled under Hanatos");
             MeteringRow();
@@ -91,17 +104,41 @@ internal static class Program
             // DIR tone warning: silent up to 1.5 effective strength (all measured settings monotonic there),
             // shown above it; at default inhibitions the effective strength is the amount itself.
             var guard=assembly.GetType("DirToneGuard",true)!;
-            string? DirWarning(double a,double s,double i,bool guarded=false)=>(string?)guard.GetMethod("Warning",Flags)!.Invoke(null,new object[]{a,s,i,guarded});
+            string? DirWarning(double a,double s,double i,bool guarded=false,bool langmuir=false)=>(string?)guard.GetMethod("Warning",Flags)!.Invoke(null,new object[]{a,s,i,guarded,langmuir});
             Check((double)guard.GetMethod("EffectiveStrength",Flags)!.Invoke(null,new object[]{1.3,1.0,1.0})! == 1.3,"effective DIR strength must equal the amount at default inhibitions");
             Check(DirWarning(1,1,1) is null&&DirWarning(1.5,1,1) is null&&DirWarning(1,1.5,1.2) is null,"DIR warning shown for settings measured monotonic");
             foreach(var (a,s,i) in new[]{(1.6,1.0,1.0),(1.0,1.0,2.0),(1.0,2.0,1.4),(1.2,2.0,1.0),(1.4,1.5,1.0),(1.5,0.5,1.4)})
                 Check(DirWarning(a,s,i) is string text&&text.Contains("reverse tones"),$"DIR warning missing for reversing setting {a}/{s}/{i}");
             // Film model 4 limits the strength in the renderer: the warning says so instead of predicting reversed tones.
             Check(DirWarning(1.6,1,1,true) is string limited&&limited.Contains("Film model 4")&&!limited.Contains("can reverse tones")&&DirWarning(1.5,1,1,true) is null,"film model 4 DIR warning must describe the limit");
+            // Film model 5 (Langmuir DIR): no warning at the default amount, the limit described from 1.1 effective strength.
+            Check(DirWarning(1,1,1,true,true) is null&&DirWarning(1.1,1,1,true,true) is null&&DirWarning(1.2,1,1,true,true) is string m5&&m5.Contains("Film model 5")&&!m5.Contains("can reverse tones"),"film model 5 DIR warning must start lower and describe the limit");
             CommunityStocks();
             Console.WriteLine($"PASS {checks} Print/Scan capability, honest gating and preservation assertions.");return 0;
         }catch(Exception error){Console.Error.WriteLine(error.GetBaseException());return 1;}
         finally{((IDisposable)view).Dispose();}
+
+        // Film model 5 reflectance reconstructions (2026-12-04): appended after the earlier methods (ids and order kept),
+        // marked MinFilmModel 5; the panel explains, and never switches, when the look's film model is older.
+        void ReflectanceMethods()
+        {
+            var optionsType=assembly.GetType("LookOptions",true)!;var stockType=assembly.GetType("Stock",true)!;
+            var available=JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(Environment.GetEnvironmentVariable("SPEKTRAFILM_ROOT")!,"stocks.json")),optionsType)!;
+            var methods=((Array)optionsType.GetProperty("SpectralMethods")!.GetValue(available)!).Cast<object>().ToArray();
+            string Id(object m)=>(string)stockType.GetProperty("Id")!.GetValue(m)!;
+            int? MinModel(object m)=>(int?)stockType.GetProperty("MinFilmModel")!.GetValue(m);
+            Check(methods.Select(Id).SequenceEqual(new[]{"hanatos2025","hanatos2026","mallett2019","arctic2026beta04","athanor2026beta2_1","mallett2019_reflectance"}),"spectral methods: earlier ids and order kept, reflectance methods appended");
+            Check(methods.Take(3).All(m=>MinModel(m) is null)&&methods.Skip(3).All(m=>MinModel(m)==5),"reflectance methods must need film model 5, the others none");
+            var guard=assembly.GetType("SpectralMethodGuard",true)!;
+            string? Warn(object? m,int model)=>(string?)guard.GetMethod("Warning",Flags)!.Invoke(null,new object?[]{m,model});
+            foreach(var model in new[]{1,2,3,4,5})Check(methods.Take(3).All(m=>Warn(m,model) is null),"earlier methods must never warn");
+            foreach(var m in methods.Skip(3))
+            {
+                Check(Warn(m,5) is null,"film model 5 must offer "+Id(m));
+                foreach(var model in new[]{1,4})Check(Warn(m,model) is string text&&text.Contains("film model 5")&&text.Contains("Model 5"),"film model "+model+" must explain that "+Id(m)+" needs model 5");
+            }
+            Check(Warn(null,4) is null,"no method selected: no warning");
+        }
 
         // Community stocks (Negs, stocks.json "Group": "community") are listed after every other stock, each with the
         // label prefix "Community · "; the earlier stocks keep their ids and alphabetical order.
@@ -261,6 +298,13 @@ internal static class Program
             var futureLook=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"quality-defaults\":\"2\",\"film-model\":\"9\"},\"Switches\":{}}",type.GetNestedType("Settings",Flags)!)!;
             var refused=false;try{Call("LoadSettings",futureLook);}catch(Exception error)when(error.GetBaseException() is InvalidDataException){refused=true;}
             Check(refused,"a look with an unknown film model must be refused, not reinterpreted");
+            // Film model 5 (2026-12-04): offered for manual choice; a look saved with it loads and renders with it, new looks stay 4.
+            Check((string)type.GetField("LatestFilmModel",Flags)!.GetValue(null)! == "4","the latest film model for new looks must stay 4");
+            var model5Look=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"quality-defaults\":\"2\",\"film-model\":\"5\"},\"Switches\":{}}",type.GetNestedType("Settings",Flags)!)!;
+            Call("LoadSettings",model5Look);
+            var model5Args=(string[])type.GetMethod("RendererOptions",Flags)!.Invoke(view,new object?[]{holder.Value,"prophoto","srgb",false,false})!;
+            Check(model5Args[Array.IndexOf(model5Args,"--film-model")+1]=="5","a look saved with film model 5 must render with model 5");
+            Check(JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(Call("CaptureSettings"))).GetProperty("Selections").GetProperty("film-model").GetString()=="5","a film model 5 look must be saved back as model 5");
             Call("LoadSettings",new object?[]{null});SetChoice("grain-model","production");
             SetChoice("grain-model","synthesis");
             // Recommended input only changes the two input selections.

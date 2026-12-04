@@ -25,5 +25,8 @@ add_custom_command(TARGET SpektraStillRenderer POST_BUILD
         "${HARNESS_RESOURCES}/SpektraHanatos2025Spectra.f32"
         "${HARNESS_RESOURCES}/SpektraOutputGamutCompression.f32"
         "${HARNESS_RESOURCES}/SpektraOutputGamutCam16.f32"
+        "${HARNESS_RESOURCES}/SpektraReflectanceArctic2026Beta04.f32"
+        "${HARNESS_RESOURCES}/SpektraReflectanceAthanor2026Beta21.f32"
+        "${HARNESS_RESOURCES}/SpektraReflectanceMallett2019.f32"
         "$<TARGET_FILE_DIR:SpektraStillRenderer>"
     VERBATIM)

@@ -61,6 +61,10 @@ const uint kFrameIntColorAdaptationFlags = 27u;
 const uint kColorAdaptationOutputLightnessCompression = 1u << 2u;
 const uint kColorAdaptationOutputChromaCompression = 1u << 3u;
 const uint kColorAdaptationOutputCam16Ucs = 1u << 4u;
+// Spektrafilm C1 film model 5 (2026-12-04): the output knees of the reference's experimental branch (4260c7b,
+// spektrafilm.utils.gamut_compression.OutputGamutCompressSpec, GPLv3, Andrea Volpato): lightness and chroma knee
+// (0.95, 1, 1.6) instead of (0.7, 1, 2.2) and (0, 1, 6), for every output algorithm.
+const uint kColorAdaptationOutputModel5Knees = 1u << 5u;
 const uint kOutputGamutCompressionStride = 18u;
 const uint kTransferLinear = 0u;
 const uint kTransferSrgb = 2u;
@@ -489,7 +493,9 @@ vec3 outputGamutCompressOklch(
   vec3 lab = oklabFromOutputRgb(rgb, dataOffset);
   if (compressLightness) {
     lab.x = softenInGamut
-      ? reinhardKnee(max(lab.x, 0.0), 0.7, 1.0, 2.2)
+      ? (colorAdaptationEnabled(kColorAdaptationOutputModel5Knees)
+        ? reinhardKnee(max(lab.x, 0.0), 0.95, 1.0, 1.6)
+        : reinhardKnee(max(lab.x, 0.0), 0.7, 1.0, 2.2))
       : clamp(lab.x, 0.0, pow(max(upperBound, 0.0), 1.0 / 3.0));
   }
   const float chroma = length(lab.yz);
@@ -509,7 +515,9 @@ vec3 outputGamutCompressOklch(
   const float cmax = max(solveOklchCmax(lab, chroma, hueUnit, dataOffset, lowerBound, upperBound), 1.0e-9);
   const float normalizedChroma = chroma / cmax;
   const float compressedNormalized = softenInGamut
-    ? reinhardKnee(normalizedChroma, 0.0, 1.0, 6.0)
+    ? (colorAdaptationEnabled(kColorAdaptationOutputModel5Knees)
+      ? reinhardKnee(normalizedChroma, 0.95, 1.0, 1.6)
+      : reinhardKnee(normalizedChroma, 0.0, 1.0, 6.0))
     : (normalizedChroma <= 1.0 ? normalizedChroma : reinhardKnee(normalizedChroma, 0.85, 1.0, 4.0));
   const float compressedChroma = min(compressedNormalized * cmax, cmax);
   const vec3 compressed = outputRgbFromOklab(vec3(lab.x, hueUnit.x * compressedChroma, hueUnit.y * compressedChroma), dataOffset);
@@ -624,13 +632,17 @@ vec3 outputGamutCompressCam16Ucs(vec3 rgb, uint colorSpace, bool compressLightne
   float jp = jab.x;
   if (compressLightness) {
     const float white = colorEncodeLuts[base + 24u];
-    jp = reinhardKnee(jp / white, 0.7, 1.0, 2.2) * white;
+    jp = colorAdaptationEnabled(kColorAdaptationOutputModel5Knees)
+      ? reinhardKnee(jp / white, 0.95, 1.0, 1.6) * white
+      : reinhardKnee(jp / white, 0.7, 1.0, 2.2) * white;
   }
   float cp = length(jab.yz);
   const float hue = atan(jab.z, jab.y);
   if (compressChroma) {
     const float cmax = max(cam16ChromaMax(jp, hue, base), 1.0e-9);
-    cp = reinhardKnee(cp / cmax, 0.0, 1.0, 6.0) * cmax;
+    cp = colorAdaptationEnabled(kColorAdaptationOutputModel5Knees)
+      ? reinhardKnee(cp / cmax, 0.95, 1.0, 1.6) * cmax
+      : reinhardKnee(cp / cmax, 0.0, 1.0, 6.0) * cmax;
   }
   const vec3 compressed = outputRgbFromCam16Ucs(jp, cp, hue, base);
   // Below-black or far over-white pixels can leave the CAM16 inverse's domain; keep them finite.

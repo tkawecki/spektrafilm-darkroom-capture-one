@@ -157,6 +157,16 @@ set(SPEKTRAFILM_GENERATED_HANATOS_LUT "${CMAKE_CURRENT_BINARY_DIR}/generated/Spe
 set(SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_COMPRESSION "${CMAKE_CURRENT_BINARY_DIR}/generated/SpektraOutputGamutCompression.f32")
 # Spektrafilm C1 film model 4: CAM16-UCS output gamut compression data.
 set(SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_CAM16 "${CMAKE_CURRENT_BINARY_DIR}/generated/SpektraOutputGamutCam16.f32")
+# Spektrafilm C1 film model 5: reflectance spectral-upsampling tables (Resources/data-model5/luts).
+set(SPEKTRAFILM_REFLECTANCE_LUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Resources/data-model5/luts")
+set(SPEKTRAFILM_REFLECTANCE_LUT_NAMES
+  SpektraReflectanceArctic2026Beta04.f32 SpektraReflectanceAthanor2026Beta21.f32 SpektraReflectanceMallett2019.f32)
+set(SPEKTRAFILM_GENERATED_REFLECTANCE_LUTS)
+foreach(name IN LISTS SPEKTRAFILM_REFLECTANCE_LUT_NAMES)
+  list(APPEND SPEKTRAFILM_GENERATED_REFLECTANCE_LUTS "${CMAKE_CURRENT_BINARY_DIR}/generated/${name}")
+endforeach()
+file(GLOB SPEKTRAFILM_REFLECTANCE_LUT_DATA CONFIGURE_DEPENDS
+  "${SPEKTRAFILM_REFLECTANCE_LUT_DIR}/*.npy" "${SPEKTRAFILM_REFLECTANCE_LUT_DIR}/*.toml")
 set(SPEKTRAFILM_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Resources/data")
 set(SPEKTRAFILM_PARITY_PROFILE_DIR "${SPEKTRAFILM_DATA_DIR}/profiles/archive")
 set(SPEKTRAFILM_PARITY_GENERATED_PROFILE_CURVES "${CMAKE_CURRENT_BINARY_DIR}/generated_parity/SpektraGeneratedProfileCurves.cpp")
@@ -191,6 +201,7 @@ add_custom_command(
           "${SPEKTRAFILM_GENERATED_HANATOS_LUT}"
           "${SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_COMPRESSION}"
           "${SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_CAM16}"
+          ${SPEKTRAFILM_GENERATED_REFLECTANCE_LUTS}
   COMMAND "${CMAKE_COMMAND}" -E env "SPEKTRAFILM_DATA_DIR=${SPEKTRAFILM_DATA_DIR}"
           "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_profile_curves.py"
@@ -204,10 +215,15 @@ add_custom_command(
           "${SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_COMPRESSION}"
           "--output-gamut-cam16-output"
           "${SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_CAM16}"
+          "--reflectance-lut-dir"
+          "${SPEKTRAFILM_REFLECTANCE_LUT_DIR}"
+          "--reflectance-output-dir"
+          "${CMAKE_CURRENT_BINARY_DIR}/generated"
   DEPENDS
           "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_profile_curves.py"
           "${CMAKE_CURRENT_SOURCE_DIR}/tools/ofx_stock_lists.py"
           "${SPEKTRAFILM_HANATOS_LUT_DATA}"
+          ${SPEKTRAFILM_REFLECTANCE_LUT_DATA}
           ${SPEKTRAFILM_PROFILE_JSON}
           ${SPEKTRAFILM_ARCHIVE_PROFILE_JSON}
           ${SPEKTRAFILM_FILTER_DATA}
@@ -1083,6 +1099,9 @@ elseif(SPEKTRAFILM_USE_VULKAN)
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${SPEKTRAFILM_GENERATED_OUTPUT_GAMUT_CAM16}"
             "$<TARGET_FILE_DIR:SpektraVulkanCopyHarness>/SpektraOutputGamutCam16.f32"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            ${SPEKTRAFILM_GENERATED_REFLECTANCE_LUTS}
+            "$<TARGET_FILE_DIR:SpektraVulkanCopyHarness>"
     VERBATIM
   )
 endif()

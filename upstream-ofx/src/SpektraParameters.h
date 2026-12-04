@@ -36,7 +36,20 @@ enum class RgbToRawMethod : int32_t {
   Hanatos2025 = 0,
   Mallett2019 = 1,
   Hanatos2026 = 2,
+  // Spektrafilm C1 film model 5 (2026-12-04): reflectance spectral-upsampling tables of the reference's experimental
+  // branch (spektrafilm.utils.spectral_upsampling.compute_reflectance_tc_lut): Arctic 2026 beta 04 (Andrea Volpato)
+  // and Athanor 2026 beta 2.1 (Paulo Cunha Martins - Alchemy Color), and Mallett 2019 through that branch's
+  // reflectance table (mallett2019_reflectance_xy_tc; Mallett2019 itself keeps its matrix in every model, so looks
+  // saved with it do not change). Film model 5 only; the renderer refuses them for models 1-4.
+  Arctic2026Beta04 = 3,
+  Athanor2026Beta21 = 4,
+  Mallett2019Reflectance = 5,
 };
+
+inline bool isReflectanceRgbToRawMethod(RgbToRawMethod method) {
+  return method == RgbToRawMethod::Arctic2026Beta04 || method == RgbToRawMethod::Athanor2026Beta21 ||
+         method == RgbToRawMethod::Mallett2019Reflectance;
+}
 
 enum class AutoExposureMethod : int32_t {
   CenterWeighted = 0,
@@ -162,7 +175,8 @@ struct RenderParams {
   // Spektrafilm C1 film model saved in each look: 1 = the model looks were made with until 2026-11-23 (CAT02 input
   // adaptation), 2 = Python-reference parity fixes (CAT16 input adaptation, grain), 3 = model 2 with the stock
   // profiles of the Python reference (profileDataSet), 4 = model 3 with the Python reference defaults of 2026-11-24
-  // (CAM16-UCS output gamut compression, auto exposure metering, DIR curve guard). Old looks keep their model.
+  // (CAM16-UCS output gamut compression, auto exposure metering, DIR curve guard), 5 = model 4 with selected look
+  // changes of the reference's experimental branch 28bf883 (docs/MODEL5-PLAN-20261204.md). Old looks keep their model.
   int32_t filmModel = 1;
   // Spektrafilm C1 Viewer stream: set by the still renderer when only print, scan or output options changed since
   // the previous render of the same source, so the developed negative of that render may be reused. Never parsed
@@ -401,12 +415,15 @@ enum ColorAdaptationFlag : uint32_t {
   kColorAdaptationOutputChromaCompression = 1u << 3u,
   // Spektrafilm C1 film model 4: output compression in CAM16-UCS (the Python reference default) instead of OkLch.
   kColorAdaptationOutputCam16Ucs = 1u << 4u,
+  // Spektrafilm C1 film model 5: the output knees of the reference's experimental branch (4260c7b).
+  kColorAdaptationOutputModel5Knees = 1u << 5u,
 };
 
 // Spektrafilm C1 film model 3 (2026-11-23): the stock tables generated from the Python reference's profiles
 // (SpektraProfileCurves.h dataSet 3); models 1 and 2 keep the tables they were made with (dataSet 1).
+// Spektrafilm C1 film model 5 (2026-12-04): the tables of the reference's experimental branch (dataSet 5).
 inline int32_t profileDataSet(const RenderParams &params) {
-  return params.filmModel >= 3 ? 3 : 1;
+  return params.filmModel >= 5 ? 5 : params.filmModel >= 3 ? 3 : 1;
 }
 
 inline uint32_t colorAdaptationFlags(const RenderParams &params) {
@@ -420,6 +437,9 @@ inline uint32_t colorAdaptationFlags(const RenderParams &params) {
   flags |= params.colorAdaptationOutputChromaCompression ? kColorAdaptationOutputChromaCompression : 0u;
   if (params.filmModel >= 4 && (flags & (kColorAdaptationOutputLightnessCompression | kColorAdaptationOutputChromaCompression)) != 0u) {
     flags |= kColorAdaptationOutputCam16Ucs;
+  }
+  if (params.filmModel >= 5 && (flags & (kColorAdaptationOutputLightnessCompression | kColorAdaptationOutputChromaCompression)) != 0u) {
+    flags |= kColorAdaptationOutputModel5Knees;
   }
   return flags;
 }

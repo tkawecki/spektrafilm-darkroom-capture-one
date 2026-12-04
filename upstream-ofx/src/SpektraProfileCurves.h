@@ -78,12 +78,15 @@ struct PrintCurveModel {
   double sigmas[3][3];
 };
 
-// dataSet: 1 = the tables of film models 1 and 2, 3 = film model 3 (profiles of the Python reference, 2026-11-23).
+// dataSet: 1 = the tables of film models 1 and 2, 3 = film model 3 (profiles of the Python reference, 2026-11-23),
+// 5 = film model 5 (profiles of the reference's experimental branch 28bf883, 2026-12-04).
 const ProfileCurveSet *filmProfileCurves(int32_t index, int32_t dataSet = 1);
 const ProfileCurveSet *paperProfileCurves(int32_t index, int32_t dataSet = 1);
 bool profileDataSetAvailable(int32_t dataSet);
 const HanatosSpectraLutInfo &hanatosSpectraLutInfo();
 const float *inputMeterXyzMatrices();
+// Spektrafilm C1 film model 5 reflectance tables: input RGB to XYZ under the scene illuminant D65 (CAT16), per colour space.
+const float *sceneD65InputToXyzCat16Matrices();
 const uint32_t *colorTransferKinds();
 const float *colorTransferParams();
 const char *colorSpaceLabel(int32_t index);
@@ -93,6 +96,8 @@ const float *standardObserverCmfs();
 const float *thKg3Illuminant();
 const float *customEnlargerFilters();
 const float *neutralPrintFilters(int32_t dataSet = 1);
+// Film model 5 reflectance spectral reconstructions (Arctic, Athanor, Mallett 2019 reflectance): their own table.
+const float *neutralPrintFiltersModel5Reflectance();
 const float *academyPrinterDensityResponsivities();
 const float *academyPrinterDensityNeutralOffsets();
 const float *academyPrinterDensityData();

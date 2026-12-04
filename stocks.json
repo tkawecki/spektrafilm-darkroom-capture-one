@@ -587,6 +587,21 @@
     {
       "Id": "mallett2019",
       "Label": "Mallett 2019"
+    },
+    {
+      "Id": "arctic2026beta04",
+      "Label": "Arctic 2026 (reflectance, film model 5)",
+      "MinFilmModel": 5
+    },
+    {
+      "Id": "athanor2026beta2_1",
+      "Label": "Athanor 2026 beta 2.1 (reflectance, film model 5)",
+      "MinFilmModel": 5
+    },
+    {
+      "Id": "mallett2019_reflectance",
+      "Label": "Mallett 2019 reflectance (film model 5)",
+      "MinFilmModel": 5
     }
   ]
 }

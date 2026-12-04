@@ -7,6 +7,8 @@
 #include "SpektraParameters.h"
 #include "SpektraProfileCurves.h"
 #include "SpektraGrainRmsPresets.generated.h"
+#include "SpektraGrainPresetsModel5.generated.h"
+#include <cstring>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -105,6 +107,96 @@ inline std::array<double, 3> resolveGrainRms(const RenderParams &p, const Profil
     }
     const double target = std::max(targets[ch], 0.1) / 1000.0 * std::max(double(p.grainRmsStrength), 1e-3);
     areas[ch] = target * target * apertureArea / std::max(denom, 1e-12) / apertureVarianceAfterBlur(finalBlurSigmaUm);
+    if (!std::isfinite(areas[ch])) throw std::invalid_argument("RMS grain calibration is not finite");
+  }
+  return areas;
+}
+// Spektrafilm C1 film model 5 (2026-12-04): the grain of the reference's experimental branch (28bf883; model/grain.py,
+// runtime/params_builder.py; commits 437c8e6, a9299ce, ffbee22, b3e65de; GPLv3 code, CC BY-SA presets, Andrea
+// Volpato). The RMS calibration sizes the coarsest sub-layer from the PEAK over the curve of the per-pixel variance
+// S(x) = sum_sl (scale_sl / frac_sl) D_sl(x) (Dmax_sl - u D_sl(x)) (absolute sub-layer densities, floor included),
+// a1 = sigma^2 A48 / max_x S(x) (_coarsest_area_from_curves), instead of evaluating it at net density 1.0. With
+// "Use stock RMS granularity" the stock's preset sets the RMS, the uniformity, the density floor and the sub-layer
+// particle scales (coarsest 1), as _apply_grain_preset does.
+constexpr double kModel5GrainUsmSigmaToBlur = 0.7 / 0.8;  // mult_usm_sigma 0.7 px tuned with grain blur 0.8 px
+constexpr double kModel5GrainUsmAmount = 1.5;              // mult_usm_amount
+
+struct GrainSettingsModel5 {
+  std::array<double, 3> rms{};
+  std::array<double, 3> uniformity{};
+  std::array<double, 3> densityMin{};
+  std::array<double, 3> layerScale{};
+};
+
+inline GrainSettingsModel5 grainSettingsModel5(const RenderParams &p, const ProfileCurveSet &curves) {
+  if (p.grainRmsUseStock) {
+    const bool positive = curves.type && std::strcmp(curves.type, "positive") == 0;
+    const GrainPresetModel5 preset = stockGrainPresetModel5(curves.stock, positive);
+    return {preset.rms, preset.uniformity, preset.densityMin, preset.layerScale};
+  }
+  return {{p.grainRmsR, p.grainRmsG, p.grainRmsB},
+          {p.grainUniformityR, p.grainUniformityG, p.grainUniformityB},
+          {p.grainDensityMinR, p.grainDensityMinG, p.grainDensityMinB},
+          {p.grainParticleScaleLayer0, p.grainParticleScaleLayer1, p.grainParticleScaleLayer2}};
+}
+
+// Fraction of the grain variance through the 48 um aperture left after the final Gaussian blur (sigma b) and the
+// multiplicative unsharp mask (sigma u, amount a), linearised: the white grain noise passes h = (1 + a) g_b - a g_c
+// with c = sqrt(b^2 + u^2); its autocorrelation is a sum of three Gaussians, each weighted like
+// apertureVarianceAfterBlur (whose argument s means an autocorrelation of width s sqrt(2)).
+inline double apertureVarianceAfterBlurAndSharpen(double blurUm, double usmUm, double amount) {
+  if (!(usmUm > 1e-6) || !(amount > 0.0)) return apertureVarianceAfterBlur(blurUm);
+  const double c = std::sqrt(blurUm * blurUm + usmUm * usmUm);
+  const double c1 = 1.0 + amount;
+  const double c2 = -amount;
+  const double value = c1 * c1 * apertureVarianceAfterBlur(blurUm)
+    + 2.0 * c1 * c2 * apertureVarianceAfterBlur(std::sqrt(0.5 * (blurUm * blurUm + c * c)))
+    + c2 * c2 * apertureVarianceAfterBlur(c);
+  return std::max(value, 1e-6);
+}
+
+inline std::array<double, 3> resolveGrainRmsModel5(const RenderParams &p, const ProfileCurveSet &curves,
+                                                   const GrainSettingsModel5 &settings, double finalBlurSigmaUm,
+                                                   double usmSigmaUm, double usmAmount) {
+  if (!curves.densityCurves || curves.exposureCount == 0)
+    throw std::invalid_argument("RMS grain requires sampled density curves");
+  constexpr double apertureArea = 3.14159265358979323846 * 24.0 * 24.0;
+  const bool useLayers = p.grainSublayersEnabled && curves.densityCurveLayers;
+  const unsigned layers = useLayers ? 3u : 1u;
+  const double strength = std::max(double(p.grainRmsStrength), 1e-3);
+  const double variance = apertureVarianceAfterBlurAndSharpen(finalBlurSigmaUm, usmSigmaUm, usmAmount);
+  std::array<double, 3> areas{};
+  for (unsigned ch = 0; ch < 3; ++ch) {
+    const auto layerValue = [&](unsigned i, unsigned layer) {
+      const double value = useLayers ? double(curves.densityCurveLayers[i * 9 + layer * 3 + ch])
+                                     : double(curves.densityCurves[i * 3 + ch]);
+      return std::isnan(value) ? 0.0 : value;  // np.nan_to_num
+    };
+    double maxima[3] = {0.0, 0.0, 0.0};
+    for (unsigned layer = 0; layer < layers; ++layer) {
+      maxima[layer] = -INFINITY;
+      for (unsigned i = 0; i < curves.exposureCount; ++i) {
+        const double value = useLayers ? double(curves.densityCurveLayers[i * 9 + layer * 3 + ch])
+                                       : double(curves.densityCurves[i * 3 + ch]);
+        if (!std::isnan(value)) maxima[layer] = std::max(maxima[layer], value);
+      }
+    }
+    const double total = std::max(maxima[0] + (layers > 1 ? maxima[1] + maxima[2] : 0.0), 1e-9);
+    double peak = 0.0;
+    for (unsigned i = 0; i < curves.exposureCount; ++i) {
+      double sum = 0.0;
+      for (unsigned layer = 0; layer < layers; ++layer) {
+        const double fraction = maxima[layer] / total;
+        const double layerMin = fraction * settings.densityMin[ch];
+        const double layerMax = maxima[layer] + layerMin;
+        const double density = layerValue(i, layer) + layerMin;
+        const double scale = useLayers ? settings.layerScale[layer] : 1.0;
+        sum += scale / std::max(fraction, 1e-9) * density * (layerMax - settings.uniformity[ch] * density);
+      }
+      peak = std::max(peak, sum);
+    }
+    const double target = std::max(settings.rms[ch], 0.1) / 1000.0 * strength;
+    areas[ch] = target * target * apertureArea / std::max(peak, 1e-9) / variance;
     if (!std::isfinite(areas[ch])) throw std::invalid_argument("RMS grain calibration is not finite");
   }
   return areas;

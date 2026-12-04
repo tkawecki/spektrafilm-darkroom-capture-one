@@ -122,29 +122,90 @@ CASES = {
                                         scanner=(0.7, 0.7, 0.7)),
     "velvia100-scan-scanner-m4": dict(stock="fujifilm_velvia_100", paper="kodak_portra_endura", mode="scan", model="4",
                                       scanner=(0.7, 0.7, 0.7)),
+    # Film model 5 (2026-12-04): against the reference's experimental branch (--reference experimental).
+    "portra400-endura-m5": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="print", model="5"),
+    "vision3-500t-endura-m5": dict(stock="kodak_vision3_500t", paper="kodak_portra_endura", mode="print", model="5"),
+    "c200-crystal-m5": dict(stock="fujifilm_c200", paper="fujifilm_crystal_archive_typeii", mode="print", model="5"),
+    "velvia100-scan-m5": dict(stock="fujifilm_velvia_100", paper="kodak_portra_endura", mode="scan", model="5"),
+    "portra400-scan-m5": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="scan", model="5"),
+    "portra400-endura-dir-m5": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="print", model="5", dir=True),
+    "vision3-500t-endura-dir-m5": dict(stock="kodak_vision3_500t", paper="kodak_portra_endura", mode="print", model="5",
+                                       dir=True),
+    "velvia100-scan-dir-m5": dict(stock="fujifilm_velvia_100", paper="kodak_portra_endura", mode="scan", model="5", dir=True),
+    "portra400-endura-mallett-m4": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="print", model="4",
+                                        mallett=True),
+    "portra400-endura-mallett-m5": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="print", model="5",
+                                        mallett=True),
+    "portra400-endura-scanner-m5": dict(stock="kodak_portra_400", paper="kodak_portra_endura", mode="print", model="5",
+                                        scanner=(0.7, 0.7, 0.7)),
 }
+
+
+EXPERIMENTAL = False  # --reference experimental: the reference's experimental branch (film model 5, 28bf883)
+OUR_FILTERS: dict | None = None  # --our-filters: give Python the renderer's neutral print filters
+METHOD: str | None = None  # --method: spectral reconstruction on both sides (film model 5 reflectance tables)
+OUR_METHOD: str | None = None  # --our-method: the renderer's id when it differs (mallett2019 -> mallett2019_reflectance)
+AUTO_EXPOSURE = False  # --auto-exposure: automatic exposure on both sides (default metering of each)
+# --reflectance-midgray: the renderer's film model 5 reflectance methods expose an 18.4% grey at (1, 1, 1), the
+# reference's at 0.184 / y_D65 (unit-brightness tables); Python gets the difference as camera exposure, and times the
+# print on that exposure, so only the pipelines are compared.
+REFLECTANCE_MIDGRAY_EV = -math.log2(0.184 / 0.32903068500484106)
+REFLECTANCE_MIDGRAY = False
+
+
+def patch_experimental() -> None:
+    """Profiles experimental does not ship (added to the reference_src copy from the main copy) have no Gaussian
+    density model; the renderer uses their stored curves (model 3 data), so Python does the same."""
+    import spektrafilm.runtime.pipeline as pipeline_module
+    if getattr(pipeline_module, "_spektrafilm_c1_patched", False):
+        return
+    resample = pipeline_module.refresh_density_curves_from_model
+
+    def refresh_if_modelled(data, profile_type="negative"):
+        model = data.density_curves_model
+        if model is None or model.model_type != "norm_cdfs" or model.alphas is not None:
+            data.density_curves_model = None  # also skips the chemistry morph, which re-evaluates the model
+            return data
+        return resample(data, profile_type)
+    pipeline_module.refresh_density_curves_from_model = refresh_if_modelled
+    pipeline_module._spektrafilm_c1_patched = True
 
 
 def python_params(case: dict):
     from spektrafilm.runtime.params_builder import digest_params, init_params
     p = init_params(film_profile=case["stock"], print_profile=case["paper"])
-    p.camera.auto_exposure = False
+    p.camera.auto_exposure = AUTO_EXPOSURE
     p.camera.exposure_compensation_ev = case.get("film_ev", 0.0)
     p.enlarger.print_exposure = 2.0 ** case.get("print_ev", 0.0)
     # The renderer times the print for a 0 EV mid grey (SpektraPrintScan.comp printMidgrayExposureFactor), so film
     # exposure also changes print brightness; Python by default re-times the print for the film EV. Intended and
     # documented (docs/PLUGIN-AUDIT-20261117.md, panel tooltip of Film exposure).
     p.enlarger.print_exposure_compensation = False
+    if REFLECTANCE_MIDGRAY:
+        p.camera.exposure_compensation_ev += REFLECTANCE_MIDGRAY_EV
+        p.enlarger.print_exposure_compensation = True
     p.io.input_color_space = "ProPhoto RGB"
     p.io.input_cctf_decoding = True  # the renderer's "prophoto" is ROMM-encoded ProPhoto, as the panel sends it
     p.io.output_color_space = "sRGB"
     p.io.output_cctf_encoding = True
-    p.io.scan_film = case["mode"] == "scan"
-    p.settings.rgb_to_raw_method = "hanatos2025"
+    if EXPERIMENTAL:
+        # experimental has no io.scan_film; the route selects scan. Its default output algorithm is OkLch (a speed
+        # choice); film model 5 keeps CAM16-UCS of model 4, so the reference runs CAM16-UCS with its own knees.
+        from spektrafilm.utils.gamut_compression import OutputGamutCompressSpec
+        p.workflow.route = "input > film > scan" if case["mode"] == "scan" else "input > film > print > scan"
+        p.io.output_gamut_compress = OutputGamutCompressSpec(algorithm="cam16ucs")
+    else:
+        p.io.scan_film = case["mode"] == "scan"
+    p.settings.rgb_to_raw_method = "mallett2019" if case.get("mallett") else "hanatos2025"
+    if METHOD:
+        p.settings.rgb_to_raw_method = METHOD
     p.debug.deactivate_spatial_effects = True
     p.debug.deactivate_stochastic_effects = True
     p.film_render.dir_couplers.active = bool(case.get("dir"))
     digested = digest_params(p)
+    if OUR_FILTERS is not None and case["mode"] == "print":
+        c, m, y = OUR_FILTERS.get(case["paper"], {}).get("TH-KG3", {}).get(case["stock"], (0.0, 65.0, 55.0))
+        digested.enlarger.c_filter_neutral, digested.enlarger.m_filter_neutral, digested.enlarger.y_filter_neutral = c, m, y
     if case.get("scanner"):  # after digest_params, which zeroes them for deactivate_spatial_effects
         lens_px, unsharp_px, amount = case["scanner"]
         digested.scanner.lens_blur = lens_px
@@ -158,6 +219,12 @@ def our_options(case: dict, params) -> dict:
         o["film-model"] = case["model"]
     o["film-exposure"] = str(case.get("film_ev", 0.0))
     o["print-exposure"] = str(case.get("print_ev", 0.0))
+    if case.get("mallett"):
+        o["spectral-method"] = "mallett2019"
+    if METHOD:
+        o["spectral-method"] = OUR_METHOD or METHOD
+    if AUTO_EXPOSURE:
+        o["auto-exposure"] = "true"
     o.update(case.get("ours", {}))
     if case.get("scanner"):
         # The renderer takes the scanner blur as MTF50 and the unsharp radius in film um; film pixel = 35 mm / long edge.
@@ -171,9 +238,12 @@ def our_options(case: dict, params) -> dict:
         (gr, gg, gb), (r2g, r2b), (g2r, g2b), (b2r, b2g) = (d.gamma_samelayer_rgb, d.gamma_interlayer_r_to_gb,
                                                             d.gamma_interlayer_g_to_rb, d.gamma_interlayer_b_to_rg)
         o.update({"dir-amount": str(d.amount), "dir-same-layer": str(d.inhibition_samelayer),
-                  "dir-interlayer": str(d.inhibition_interlayer), "dir-gamma-r": str(gr), "dir-gamma-g": str(gg),
-                  "dir-gamma-b": str(gb), "dir-r-to-g": str(r2g), "dir-r-to-b": str(r2b), "dir-g-to-r": str(g2r),
-                  "dir-g-to-b": str(g2b), "dir-b-to-r": str(b2r), "dir-b-to-g": str(b2g)})
+                  "dir-interlayer": str(d.inhibition_interlayer)})
+        if case["model"] != "5":
+            o.update({"dir-gamma-r": str(gr), "dir-gamma-g": str(gg),
+                      "dir-gamma-b": str(gb), "dir-r-to-g": str(r2g), "dir-r-to-b": str(r2b), "dir-g-to-r": str(g2r),
+                      "dir-g-to-b": str(g2b), "dir-b-to-r": str(b2r), "dir-b-to-g": str(b2g)})
+        # Film model 5: the renderer's own stock gammas (couplers.toml presets in the *_m5 tables) must match Python's.
     return o
 
 
@@ -199,10 +269,31 @@ def main() -> int:
     ap.add_argument("--case", action="append")
     ap.add_argument("--json")
     ap.add_argument("--regions", action="store_true", help="print the per-region breakdown")
+    ap.add_argument("--sweep-dir", action="store_true", help="with --sweep: DIR couplers on (non-spatial)")
+    ap.add_argument("--reference", choices=("main", "experimental"), default="main",
+                    help="experimental: the reference's experimental branch (28bf883) for film model 5")
+    ap.add_argument("--our-filters", type=Path, help="neutral_print_filters.json the renderer uses; Python prints "
+                    "with the same filters, so only the pipelines are compared")
     ap.add_argument("--sweep", metavar="MODEL", help="every film of the reference at this film model (negatives in "
                     "print on Portra Endura, slides in scan), one summary line each")
+    ap.add_argument("--method", help="spectral reconstruction for every case, the same id on both sides (with "
+                    "--reference experimental: arctic2026beta04, athanor2026beta2_1 if its table is in the reference's "
+                    "luts folder, mallett2019)")
+    ap.add_argument("--our-method", help="with --method: the renderer's id for it, when different (the experimental "
+                    "branch's mallett2019 is the renderer's mallett2019_reflectance)")
+    ap.add_argument("--auto-exposure", action="store_true", help="automatic exposure on both sides (the film model 5 "
+                    "reflectance methods expose mid grey 0.2525 log above the reference without it, by design)")
+    ap.add_argument("--reflectance-midgray", action="store_true", help="with a film model 5 reflectance --method and "
+                    "automatic exposure off: give Python the renderer's mid-grey exposure (+0.838 EV, print timed on it)")
     a = ap.parse_args()
     sys.path.insert(0, a.reference_src)
+    global EXPERIMENTAL, OUR_FILTERS, METHOD, OUR_METHOD, AUTO_EXPOSURE, REFLECTANCE_MIDGRAY
+    METHOD, OUR_METHOD, AUTO_EXPOSURE = a.method, a.our_method, a.auto_exposure
+    REFLECTANCE_MIDGRAY = a.reflectance_midgray
+    EXPERIMENTAL = a.reference == "experimental"
+    OUR_FILTERS = json.loads(a.our_filters.read_text(encoding="utf-8")) if a.our_filters else None
+    if EXPERIMENTAL:
+        patch_experimental()
     from spektrafilm.runtime.pipeline import SimulationPipeline
     from spektrafilm.runtime.topology import Tap
 
@@ -220,7 +311,7 @@ def main() -> int:
             except Exception:
                 continue  # print papers
             CASES[f"sweep-{stock}"] = dict(stock=stock, paper="kodak_portra_endura", mode="scan" if positive else "print",
-                                           model=a.sweep)
+                                           model=a.sweep, dir=a.sweep_dir)
         a.case = [name for name in CASES if name.startswith("sweep-")]
     try:
         for name in a.case or CASES:

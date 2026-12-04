@@ -370,6 +370,7 @@ internal static partial class SpektraFilmTool
             opticalPreview.SettingsChanged += OnOpticalSettingsChanged;
             opticalPreview.RecommendedInputRequested += OnRecommendedInputRequested;
             opticalPreview.FilmModelChanged += UpdateDirWarning;
+            opticalPreview.FilmModelChanged += UpdateSpectralMethodWarning;
             exposure.ToolTip = "Light on the film. With Automatic film exposure on, the source is metered first and this is an offset from that. The print is timed for 0 EV, so more film exposure gives a denser negative and a brighter print; use Print exposure to bring brightness back while keeping the film's tone and grain.";
             opticalPreview.TrackSliderDrag(exposure);
             opticalPreview.TrackSliderDrag(printExposure);
@@ -517,7 +518,15 @@ internal static partial class SpektraFilmTool
             AddStock(section, "Spectral reconstruction", spectralMethod);
             spectralMethod.ToolTip = "How the RGB image is turned into the light spectrum that exposes the film. Hanatos 2026 "
                 + "(default for new looks) matches the current Spektrafilm reference; Hanatos 2025 is the archived calibration "
-                + "looks made before 23 November 2026 use. They differ mainly in very saturated colours. Each look keeps its method.";
+                + "looks made before 23 November 2026 use. They differ mainly in very saturated colours. Film model 5 only: "
+                + "Arctic 2026 (Andrea Volpato, the default of the reference's experimental branch) and Athanor 2026 beta 2.1 "
+                + "(Paulo Cunha Martins - Alchemy Color) reconstruct a surface reflectance under daylight D65 and light it with "
+                + "the film's reference illuminant; Mallett 2019 reflectance (film model 5) is Mallett 2019 run the same way, as that "
+                + "branch does (Mallett 2019 itself is unchanged in every film model). Arctic has no spectra outside the "
+                + "visible colours, so keep Input spectral gamut compression on with it (the default), or such colours turn black, "
+                + "as in the reference. Each look keeps its method.";
+            section.Children.Add(spectralMethodWarning);
+            spectralMethod.SelectionChanged += (_, _) => UpdateSpectralMethodWarning();
             AddDevelopment(section, "dir_amount", "DIR coupler amount", 0, 2, 1, 0.05);
             AddDevelopment(section, "dir_same_layer", "Same-layer inhibition", 0, 2, 1, 0.05);
             AddDevelopment(section, "dir_interlayer", "Interlayer inhibition", 0, 2, 1, 0.05);
@@ -525,6 +534,20 @@ internal static partial class SpektraFilmTool
             foreach (var key in new[] { "dir_amount", "dir_same_layer", "dir_interlayer" })
                 development[key].Slider.ValueChanged += (_, _) => UpdateDirWarning(); // Also when a look is loaded.
             return Section("Spectral reconstruction and DIR", section);
+        }
+
+        private readonly TextBlock spectralMethodWarning = new()
+        {
+            TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 2),
+            Foreground = new SolidColorBrush(Color.FromRgb(0xFF, 0xB0, 0x60)),
+        };
+
+        // Film model 5 reflectance reconstructions: nothing is switched for the user; the warning names what is needed.
+        private void UpdateSpectralMethodWarning()
+        {
+            var text = SpectralMethodGuard.Warning(spectralMethod.SelectedItem as Stock, opticalPreview?.FilmModelNumber ?? 1);
+            spectralMethodWarning.Text = text ?? "";
+            spectralMethodWarning.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private readonly TextBlock dirWarning = new()
@@ -537,7 +560,7 @@ internal static partial class SpektraFilmTool
         {
             var text = DirToneGuard.Warning(development["dir_amount"].Slider.Value,
                 development["dir_same_layer"].Slider.Value, development["dir_interlayer"].Slider.Value,
-                opticalPreview?.FilmModelGuardsDir == true);
+                opticalPreview?.FilmModelGuardsDir == true, opticalPreview?.FilmModelLangmuirDir == true);
             dirWarning.Text = text ?? "";
             dirWarning.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
         }

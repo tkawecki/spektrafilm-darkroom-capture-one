@@ -202,16 +202,20 @@ internal sealed partial class SpatialPreview : IDisposable
         ? SourcePreparation.NeutralFilm : SourcePreparation.CaptureOne;
     // The film model is saved in each look, so an update of the model never changes a saved look. A look without the
     // key was made with model 1; new looks and Defaults use the latest model.
+    // Film model 5 (2026-12-04) is offered for manual choice only; new looks keep model 4 until it is tested in
+    // Capture One and the user decides (docs/MODEL5-PLAN-20261204.md).
     internal const string LatestFilmModel = "4";
     private static readonly Choice[] FilmModels =
     {
-        new("4", "Model 4 (current)"), new("3", "Model 3 (looks saved before model 4)"),
+        new("4", "Model 4 (current)"), new("5", "Model 5 (preview: experimental reference)"),
+        new("3", "Model 3 (looks saved before model 4)"),
         new("2", "Model 2 (looks saved on 23 November 2026)"), new("1", "Model 1 (looks saved before model 2)"),
     };
     private readonly ComboBox filmModel = new()
     {
-        DisplayMemberPath = nameof(Choice.Label), ItemsSource = FilmModels, SelectedIndex = 0,
-        ToolTip = "The version of the film simulation this look uses; each look keeps its model. Model 4 (new looks) is model 3 with three more defaults of the Python spektrafilm reference: out-of-gamut colours are brought into the output colour space in CAM16-UCS instead of OkLch (saturated colours keep their hue and lightness as in the reference), auto exposure measures the photo as the reference does, and strong DIR coupler settings can no longer fold a density curve back on itself. Model 3 is model 2 with the current film and paper profiles of the Python spektrafilm reference and neutral print filters fitted to them. Model 2 follows the reference more closely than model 1: it adapts the input colours to the film's light with CAT16 (most visible with tungsten films and deep blues), counts grain particles exactly where few develop, keeps the full grain of nearly developed emulsion layers, and makes a grain RMS setting hold for the finished, blurred grain. Model 1 keeps looks saved before model 2 existed exactly as they were.",
+        DisplayMemberPath = nameof(Choice.Label), ItemsSource = FilmModels,
+        SelectedIndex = Array.FindIndex(FilmModels, item => item.Id == LatestFilmModel),
+        ToolTip = "The version of the film simulation this look uses; each look keeps its model. Model 5 (a preview, chosen only by hand) is model 4 with look changes from the experimental branch of the Python spektrafilm reference: softer gamut compression knees, film and paper profiles and white balance of that branch with neutral print filters fitted to them, saturating (Langmuir) DIR couplers with new strengths, and grain sharpened after its blur with RMS granularity calibrated at the grain's peak. Model 4 (new looks) is model 3 with three more defaults of the Python spektrafilm reference: out-of-gamut colours are brought into the output colour space in CAM16-UCS instead of OkLch (saturated colours keep their hue and lightness as in the reference), auto exposure measures the photo as the reference does, and strong DIR coupler settings can no longer fold a density curve back on itself. Model 3 is model 2 with the current film and paper profiles of the Python spektrafilm reference and neutral print filters fitted to them. Model 2 follows the reference more closely than model 1: it adapts the input colours to the film's light with CAT16 (most visible with tungsten films and deep blues), counts grain particles exactly where few develop, keeps the full grain of nearly developed emulsion layers, and makes a grain RMS setting hold for the finished, blurred grain. Model 1 keeps looks saved before model 2 existed exactly as they were.",
     };
     private readonly ComboBox inputSpace = new()
     {
@@ -333,6 +337,11 @@ internal sealed partial class SpatialPreview : IDisposable
     internal event Action? FilmModelChanged;
     internal bool FilmModelGuardsDir =>
         int.TryParse(((Choice)filmModel.SelectedItem).Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out var model) && model >= 4;
+    // Film model 5: saturating (Langmuir) DIR couplers; the warning starts at a lower strength (DirToneGuard).
+    internal bool FilmModelLangmuirDir => FilmModelNumber >= 5;
+    // The selected film model as a number (the reflectance spectral reconstructions need model 5, SpectralMethodGuard).
+    internal int FilmModelNumber =>
+        int.TryParse(((Choice)filmModel.SelectedItem).Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out var model) ? model : 1;
     internal bool CompareSource { get => showSource.IsChecked == true; set => showSource.IsChecked = value; }
     private int DragLongEdge => ((DragSize)dragPreviewSize.SelectedItem).LongEdge;
 
@@ -1110,11 +1119,13 @@ internal sealed partial class SpatialPreview : IDisposable
             values[key].IsEnabled = scanner;
         // Input compression selects a compressed Hanatos table (SpektraFilmExposure.comp, hanatosRaw); Mallett 2019 never
         // reads it, so the switch has no effect there. The saved value is kept (after upstream 8aee5b9, Spektrafilm for
-        // Capture One, Luka Kauzlaric, GPL-3.0).
+        // Capture One, Luka Kauzlaric, GPL-3.0). The film model 5 reflectance methods (also "Mallett 2019 reflectance")
+        // use a compressed table like Hanatos.
         var inputCompression = toggles["color-input-compression"];
         inputCompression.IsEnabled = look?.SpectralMethod != MallettSpectralMethod;
         inputCompression.ToolTip = inputCompression.IsEnabled
-            ? null : "Input spectral gamut compression applies to the Hanatos reconstructions; Mallett 2019 does not use it.";
+            ? null : "Input spectral gamut compression applies to the table reconstructions (Hanatos, Arctic, Athanor, "
+              + "Mallett 2019 reflectance); Mallett 2019 does not use it.";
         ToolTipService.SetShowOnDisabled(inputCompression, true);
         scannerHint.Text = !scanner ? "Enable scanner controls to adjust scanning. Saved values are retained while disabled."
             : printMode ? "White and black points apply when their correction is enabled."

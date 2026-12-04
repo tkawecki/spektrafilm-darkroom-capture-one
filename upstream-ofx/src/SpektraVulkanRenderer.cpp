@@ -30,6 +30,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
+#include <optional>
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
@@ -549,7 +550,8 @@ std::vector<float> applyCameraBandPass(
 
 std::array<float, 9> makeMallettRawMatrix(
   const ProfileCurveSet &filmCurves,
-  const std::vector<float> &linearSensitivity
+  const std::vector<float> &linearSensitivity,
+  int32_t filmModel = 1
 ) {
   std::array<float, 9> matrix{};
   const uint32_t wavelengthCount = filmCurves.wavelengthCount;
@@ -567,6 +569,25 @@ std::array<float, 9> makeMallettRawMatrix(
     }
   }
 
+  if (filmModel >= 5 && filmCurves.referenceIlluminantSpectrum) {
+    // Spektrafilm C1 film model 5: each channel is normalized on its own mid-grey response, so a neutral input maps
+    // to grey (1, 1, 1) (reference experimental branch e301791, rgb_to_raw_mallett2019: raw / raw_midgray), with the
+    // same (camera band-passed) sensitivity the matrix uses.
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      double midgray = 0.0;
+      for (uint32_t wavelength = 0; wavelength < wavelengthCount; ++wavelength) {
+        const double sensitivity = linearSensitivity[wavelength * 3u + channel];
+        if (std::isfinite(sensitivity)) {
+          midgray += static_cast<double>(filmCurves.referenceIlluminantSpectrum[wavelength]) * 0.184 * sensitivity;
+        }
+      }
+      const float normalization = std::max(static_cast<float>(midgray), 1.0e-10f);
+      for (uint32_t inChannel = 0; inChannel < 3u; ++inChannel) {
+        matrix[channel * 3u + inChannel] /= normalization;
+      }
+    }
+    return matrix;
+  }
   const float normalization = std::max(filmCurves.mallettRawMidgrayGreen, 1.0e-10f);
   for (float &value : matrix) {
     value /= normalization;
@@ -654,12 +675,107 @@ std::vector<float> makeScanProducts(
   return products;
 }
 
+// Spektrafilm C1 film model 5: the spectrum the Hanatos table reconstructs at the film's reference illuminant, as the
+// reference's experimental branch samples it (e301791: _tri2quad(_illuminant_to_xy(...)) and apply_lut_cubic_2d, a
+// Mitchell-Netravali B = C = 1/3 kernel with clamped coordinates, mirrored indices and weight normalization).
+double mitchellWeight(double t) {
+  constexpr double b = 1.0 / 3.0;
+  constexpr double c = 1.0 / 3.0;
+  const double x = std::abs(t);
+  if (x < 1.0) {
+    return (1.0 / 6.0) * ((12.0 - 9.0 * b - 6.0 * c) * x * x * x + (-18.0 + 12.0 * b + 6.0 * c) * x * x + (6.0 - 2.0 * b));
+  }
+  if (x < 2.0) {
+    return (1.0 / 6.0) * ((-b - 6.0 * c) * x * x * x + (6.0 * b + 30.0 * c) * x * x + (-12.0 * b - 48.0 * c) * x + (8.0 * b + 24.0 * c));
+  }
+  return 0.0;
+}
+
+std::vector<double> sampleSpectraTableMitchell(
+  const std::vector<float> &spectraTable, const HanatosSpectraLutInfo &hanatos, double whiteX, double whiteY);
+
+std::vector<double> hanatosReconstructedWhite(
+  const ProfileCurveSet &filmCurves,
+  const std::vector<float> &hanatosSpectra,
+  const HanatosSpectraLutInfo &hanatos
+) {
+  const float *cmfs = standardObserverCmfs();
+  if (!filmCurves.referenceIlluminantSpectrum || !cmfs || hanatos.width < 2u || hanatos.width != hanatos.height ||
+      filmCurves.wavelengthCount != hanatos.wavelengthCount) {
+    return {};
+  }
+  double xyz[3] = {0.0, 0.0, 0.0};
+  for (uint32_t wavelength = 0; wavelength < filmCurves.wavelengthCount; ++wavelength) {
+    for (uint32_t i = 0; i < 3u; ++i) {
+      xyz[i] += static_cast<double>(filmCurves.referenceIlluminantSpectrum[wavelength]) * cmfs[wavelength * 3u + i];
+    }
+  }
+  const double sum = xyz[0] + xyz[1] + xyz[2];
+  if (!(sum > 0.0)) {
+    return {};
+  }
+  return sampleSpectraTableMitchell(hanatosSpectra, hanatos, xyz[0] / sum, xyz[1] / sum);
+}
+
+// The spectrum a (width x height x wavelengths) tc table reconstructs at the chromaticity (whiteX, whiteY), sampled as
+// apply_lut_cubic_2d does (Mitchell-Netravali B = C = 1/3, clamped coordinates, mirrored indices, weight normalization).
+std::vector<double> sampleSpectraTableMitchell(
+  const std::vector<float> &spectraTable,
+  const HanatosSpectraLutInfo &hanatos,
+  double whiteX,
+  double whiteY
+) {
+  if (hanatos.width < 2u || hanatos.width != hanatos.height ||
+      spectraTable.size() < static_cast<size_t>(hanatos.width) * hanatos.height * hanatos.wavelengthCount) {
+    return {};
+  }
+  const double tc[2] = {
+    std::clamp((1.0 - whiteX) * (1.0 - whiteX), 0.0, 1.0),
+    std::clamp(whiteY / std::max(1.0 - whiteX, 1.0e-10), 0.0, 1.0),
+  };
+  const int size = static_cast<int>(hanatos.width);
+  int base[2];
+  double weights[2][4];
+  for (int axis = 0; axis < 2; ++axis) {
+    const double coordinate = std::clamp(tc[axis] * (size - 1), 0.0, static_cast<double>(size - 1));
+    double fraction;
+    if (coordinate >= static_cast<double>(size - 1)) {
+      base[axis] = size - 2;
+      fraction = 1.0;
+    } else {
+      base[axis] = static_cast<int>(std::floor(coordinate));
+      fraction = coordinate - base[axis];
+    }
+    for (int k = 0; k < 4; ++k) weights[axis][k] = mitchellWeight(fraction + 1.0 - k);
+  }
+  const auto mirror = [size](int index) { return index < 0 ? -index : (index >= size ? 2 * (size - 1) - index : index); };
+  std::vector<double> neutral(hanatos.wavelengthCount, 0.0);
+  double weightSum = 0.0;
+  for (int i = 0; i < 4; ++i) {
+    const int xi = mirror(base[0] - 1 + i);
+    for (int j = 0; j < 4; ++j) {
+      const int yj = mirror(base[1] - 1 + j);
+      const double weight = weights[0][i] * weights[1][j];
+      weightSum += weight;
+      const size_t offset = (static_cast<size_t>(xi) * hanatos.height + static_cast<size_t>(yj)) * hanatos.wavelengthCount;
+      for (uint32_t wavelength = 0; wavelength < hanatos.wavelengthCount; ++wavelength) {
+        neutral[wavelength] += weight * spectraTable[offset + wavelength];
+      }
+    }
+  }
+  if (weightSum != 0.0) {
+    for (double &value : neutral) value /= weightSum;
+  }
+  return neutral;
+}
+
 std::vector<float> makeHanatosRawResponse(
   const ProfileCurveSet &filmCurves,
   const std::vector<float> &linearSensitivity,
   const std::vector<float> &hanatosSpectra,
   const HanatosSpectraLutInfo &hanatos,
-  RgbToRawMethod method
+  RgbToRawMethod method,
+  int32_t filmModel = 1
 ) {
   const size_t responseCount = static_cast<size_t>(hanatos.width) * static_cast<size_t>(hanatos.height) * 3u;
   std::vector<float> response(responseCount, 0.0f);
@@ -681,6 +797,11 @@ std::vector<float> makeHanatosRawResponse(
     method == RgbToRawMethod::Hanatos2026 &&
     filmCurves.hanatos2026WindowParams &&
     filmCurves.referenceIlluminantSpectrum;
+  // Spektrafilm C1 film model 5 (2026-12-04): the window is normalized on the white the table reconstructs at the
+  // reference illuminant's chromaticity (Mitchell-cubic sample of the spectra table), not on the illuminant itself,
+  // so a neutral stays exactly neutral (reference experimental branch e301791, compute_hanatos2025_tc_lut).
+  const std::vector<double> model5Neutral = useHanatos2026 && filmModel >= 5
+    ? hanatosReconstructedWhite(filmCurves, hanatosSpectra, hanatos) : std::vector<double>{};
   if (useHanatos2026) {
     constexpr float kSqrt2 = 1.4142135623730951f;
     const float cUv = filmCurves.hanatos2026WindowParams[0];
@@ -708,6 +829,21 @@ std::vector<float> makeHanatosRawResponse(
         hanatos2026Normalization[channel] =
           numerator[channel] / std::max(denominator[channel], 1.0e-10f);
         hanatos2026Normalization[channel] = std::max(hanatos2026Normalization[channel], 1.0e-10f);
+      }
+      if (model5Neutral.size() == hanatos.wavelengthCount) {
+        std::array<double, 3> neutralNumerator = {0.0, 0.0, 0.0};
+        std::array<double, 3> neutralDenominator = {0.0, 0.0, 0.0};
+        for (uint32_t wavelength = 0; wavelength < hanatos.wavelengthCount; ++wavelength) {
+          for (uint32_t channel = 0; channel < 3u; ++channel) {
+            const double response = static_cast<double>(linearSensitivity[wavelength * 3u + channel]) * model5Neutral[wavelength];
+            neutralDenominator[channel] += response;
+            neutralNumerator[channel] += response * hanatos2026Window[wavelength];
+          }
+        }
+        for (uint32_t channel = 0; channel < 3u; ++channel) {
+          hanatos2026Normalization[channel] = static_cast<float>(
+            std::max(neutralNumerator[channel] / std::max(neutralDenominator[channel], 1.0e-30), 1.0e-10));
+        }
       }
     }
   }
@@ -881,14 +1017,197 @@ std::array<float, 3> sampleHanatosResponseBilinear(
   return out;
 }
 
-std::vector<float> remapHanatosResponseForInputGamutCompression(
+// Spektrafilm C1 film model 5 (2026-12-04): input gamut compression of the reference's experimental branch
+// (spektrafilm.utils.gamut_compression at 28bf883: InputGamutCompressSpec, inscribed_locus_hull, compress_xy_radial,
+// remap_tc_lut_for_compression; commits 8e54f3b and 4260c7b; GPLv3, Andrea Volpato). The radial knee works toward a
+// smooth hull inscribed in the spectral locus (the locus reach from the centre, low-passed in Fourier modes and scaled
+// down to lie inside the locus), knee (0.815, 1, 1.2), centred on D65 instead of the film's reference illuminant.
+// Computed in double precision like the reference.
+constexpr double kModel5InputKneeThreshold = 0.815;
+constexpr double kModel5InputKneeLimit = 1.0;
+constexpr double kModel5InputKneePower = 1.2;
+constexpr double kModel5InputHullDetail = 5.0;
+constexpr uint32_t kModel5InputHullDirections = 1024u;
+// _illuminant_to_xy('D65') of the reference (D65 spectrum x CIE 1931 2 degree CMFs, 380-780 nm in 5 nm steps).
+constexpr std::array<double, 2> kModel5InputCompressionWhiteXy = {0.3127205251723142, 0.32903068500484106};
+
+using XyD = std::array<double, 2>;
+
+double reinhardKneeD(double value, double threshold, double limit, double power) {
+  if (!(value > threshold)) {
+    return value;
+  }
+  const double scale = limit - threshold;
+  const double x = (value - threshold) / scale;
+  return threshold + scale * (x / std::pow(1.0 + std::pow(x, power), 1.0 / power));
+}
+
+// _ray_polygon_distance with the experimental branch's 1e-9 tolerance on the edge parameter (a ray through a vertex).
+double rayPolygonDistanceD(const XyD &origin, const XyD &direction, const std::vector<XyD> &polygon) {
+  double tMin = INFINITY;
+  for (size_t edgeIndex = 0; edgeIndex + 1u < polygon.size(); ++edgeIndex) {
+    const double ax = polygon[edgeIndex][0];
+    const double ay = polygon[edgeIndex][1];
+    const double ex = polygon[edgeIndex + 1u][0] - ax;
+    const double ey = polygon[edgeIndex + 1u][1] - ay;
+    const double denom = direction[0] * ey - direction[1] * ex;
+    if (!(std::abs(denom) > 1.0e-12)) {
+      continue;
+    }
+    const double ox = origin[0] - ax;
+    const double oy = origin[1] - ay;
+    const double t = (-ox * ey + oy * ex) / denom;
+    const double s = (-ox * direction[1] + oy * direction[0]) / denom;
+    if (t > 1.0e-9 && s >= -1.0e-9 && s <= 1.0 + 1.0e-9 && t < tMin) {
+      tMin = t;
+    }
+  }
+  return tMin;
+}
+
+std::vector<XyD> spectralLocusXyD(const ProfileCurveSet &filmCurves) {
+  std::vector<XyD> locus;
+  const float *cmfs = standardObserverCmfs();
+  if (!filmCurves.wavelengths || !cmfs) {
+    return locus;
+  }
+  for (uint32_t wavelength = 0; wavelength < filmCurves.wavelengthCount; ++wavelength) {
+    if (filmCurves.wavelengths[wavelength] > 700.0f + 1.0e-4f) {
+      continue;
+    }
+    const uint32_t offset = wavelength * 3u;
+    const double x = cmfs[offset];
+    const double y = cmfs[offset + 1u];
+    const double sum = x + y + static_cast<double>(cmfs[offset + 2u]);
+    locus.push_back({x / std::max(sum, 1.0e-12), y / std::max(sum, 1.0e-12)});
+  }
+  if (!locus.empty()) {
+    locus.push_back(locus.front());
+  }
+  return locus;
+}
+
+// inscribed_locus_hull: reach R(theta) from the white, FFT low-pass with exp(-0.5 (k / detail)^2) per mode
+// (numpy rfft/irfft, the Nyquist term real), scaled by min(R / R_lp) so the hull lies inside the locus.
+std::vector<XyD> inscribedLocusHull(const XyD &white, const std::vector<XyD> &locus) {
+  constexpr uint32_t n = kModel5InputHullDirections;
+  constexpr double twoPi = 6.283185307179586476925286766559;
+  std::vector<double> cosTable(n), sinTable(n), reach(n);
+  for (uint32_t i = 0; i < n; ++i) {
+    const double theta = twoPi * static_cast<double>(i) / static_cast<double>(n);
+    cosTable[i] = std::cos(theta);
+    sinTable[i] = std::sin(theta);
+  }
+  std::vector<double> finiteReach;
+  for (uint32_t i = 0; i < n; ++i) {
+    reach[i] = rayPolygonDistanceD(white, {cosTable[i], sinTable[i]}, locus);
+    if (std::isfinite(reach[i])) finiteReach.push_back(reach[i]);
+  }
+  if (finiteReach.empty()) {
+    return {};
+  }
+  std::nth_element(finiteReach.begin(), finiteReach.begin() + finiteReach.size() / 2, finiteReach.end());
+  for (double &value : reach) {
+    if (!std::isfinite(value)) value = finiteReach[finiteReach.size() / 2];
+  }
+  std::vector<double> lowPassed(n, 0.0);
+  for (uint32_t k = 0; k <= n / 2u; ++k) {
+    const double gain = std::exp(-0.5 * (k / kModel5InputHullDetail) * (k / kModel5InputHullDetail));
+    if (gain == 0.0) break;
+    double re = 0.0;
+    double im = 0.0;
+    for (uint32_t j = 0; j < n; ++j) {
+      const uint32_t phase = static_cast<uint32_t>((static_cast<uint64_t>(j) * k) % n);
+      re += reach[j] * cosTable[phase];
+      im -= reach[j] * sinTable[phase];
+    }
+    const double weight = (k == 0u || k == n / 2u) ? 1.0 : 2.0;
+    for (uint32_t j = 0; j < n; ++j) {
+      const uint32_t phase = static_cast<uint32_t>((static_cast<uint64_t>(j) * k) % n);
+      lowPassed[j] += weight * gain * (k == n / 2u ? re * cosTable[phase] : re * cosTable[phase] - im * sinTable[phase]);
+    }
+  }
+  double scale = INFINITY;
+  for (uint32_t j = 0; j < n; ++j) {
+    lowPassed[j] = std::max(lowPassed[j] / static_cast<double>(n), 1.0e-12);
+    scale = std::min(scale, reach[j] / lowPassed[j]);
+  }
+  std::vector<XyD> hull;
+  hull.reserve(n + 1u);
+  for (uint32_t j = 0; j < n; ++j) {
+    const double radius = lowPassed[j] * scale;
+    hull.push_back({white[0] + radius * cosTable[j], white[1] + radius * sinTable[j]});
+  }
+  hull.push_back(hull.front());
+  return hull;
+}
+
+XyD compressXyRadialModel5(const XyD &xy, const XyD &white, const std::vector<XyD> &hull) {
+  const double dx = xy[0] - white[0];
+  const double dy = xy[1] - white[1];
+  const double distance = std::sqrt(dx * dx + dy * dy);
+  if (distance < 1.0e-9) {
+    return xy;
+  }
+  const double safeDistance = std::max(distance, 1.0e-12);
+  const XyD direction = {dx / safeDistance, dy / safeDistance};
+  const double boundary = rayPolygonDistanceD(white, direction, hull);
+  if (!std::isfinite(boundary)) {
+    return xy;
+  }
+  const double normalized = distance / std::max(boundary, 1.0e-12);
+  const double compressed =
+    reinhardKneeD(normalized, kModel5InputKneeThreshold, kModel5InputKneeLimit, kModel5InputKneePower);
+  return {white[0] + direction[0] * compressed * boundary, white[1] + direction[1] * compressed * boundary};
+}
+
+std::vector<float> remapHanatosResponseForInputGamutCompressionModel5(
   const ProfileCurveSet &filmCurves,
   const std::vector<float> &baseResponse,
   const HanatosSpectraLutInfo &hanatos
 ) {
+  const std::vector<XyD> locus = spectralLocusXyD(filmCurves);
+  const std::vector<XyD> hull = locus.size() < 4u ? std::vector<XyD>{} : inscribedLocusHull(kModel5InputCompressionWhiteXy, locus);
+  if (hull.size() < 4u) {
+    return baseResponse;
+  }
+  std::vector<float> remapped(baseResponse.size(), 0.0f);
+  for (uint32_t x = 0; x < hanatos.width; ++x) {
+    const double tx = static_cast<double>(x) / static_cast<double>(hanatos.width - 1u);
+    const double rootTx = std::sqrt(std::max(tx, 0.0));
+    for (uint32_t y = 0; y < hanatos.height; ++y) {
+      const double ty = static_cast<double>(y) / static_cast<double>(hanatos.height - 1u);
+      const XyD compressedXy = compressXyRadialModel5({1.0 - rootTx, ty * rootTx}, kModel5InputCompressionWhiteXy, hull);
+      const double oneMinusX = std::max(1.0 - compressedXy[0], 1.0e-10);
+      const double sampleTx = std::clamp(oneMinusX * oneMinusX, 0.0, 1.0);
+      const double sampleTy = std::clamp(compressedXy[1] / oneMinusX, 0.0, 1.0);
+      const std::array<float, 3> sampled = sampleHanatosResponseBilinear(
+        baseResponse,
+        hanatos,
+        static_cast<float>(sampleTx * static_cast<double>(hanatos.width - 1u)),
+        static_cast<float>(sampleTy * static_cast<double>(hanatos.height - 1u))
+      );
+      const size_t offset = (static_cast<size_t>(x) * hanatos.height + y) * 3u;
+      remapped[offset] = sampled[0];
+      remapped[offset + 1u] = sampled[1];
+      remapped[offset + 2u] = sampled[2];
+    }
+  }
+  return remapped;
+}
+
+std::vector<float> remapHanatosResponseForInputGamutCompression(
+  const ProfileCurveSet &filmCurves,
+  const std::vector<float> &baseResponse,
+  const HanatosSpectraLutInfo &hanatos,
+  bool model5 = false
+) {
   std::vector<float> remapped(baseResponse.size(), 0.0f);
   if (hanatos.width < 2u || hanatos.height < 2u || baseResponse.size() < static_cast<size_t>(hanatos.width) * hanatos.height * 3u) {
     return remapped;
+  }
+  if (model5) {
+    return remapHanatosResponseForInputGamutCompressionModel5(filmCurves, baseResponse, hanatos);
   }
   const std::array<float, 2> whiteXy = filmReferenceIlluminantXy(filmCurves);
   const std::vector<std::array<float, 2>> locus = spectralLocusXy(filmCurves);
@@ -925,10 +1244,12 @@ std::vector<float> makeHanatosRawResponsePair(
   const std::vector<float> &linearSensitivity,
   const std::vector<float> &hanatosSpectra,
   const HanatosSpectraLutInfo &hanatos,
-  RgbToRawMethod method
+  RgbToRawMethod method,
+  int32_t filmModel = 1
 ) {
-  std::vector<float> response = makeHanatosRawResponse(filmCurves, linearSensitivity, hanatosSpectra, hanatos, method);
-  std::vector<float> compressed = remapHanatosResponseForInputGamutCompression(filmCurves, response, hanatos);
+  std::vector<float> response = makeHanatosRawResponse(filmCurves, linearSensitivity, hanatosSpectra, hanatos, method, filmModel);
+  std::vector<float> compressed =
+    remapHanatosResponseForInputGamutCompression(filmCurves, response, hanatos, filmModel >= 5);
   std::vector<float> packed;
   packed.reserve((response.size() + compressed.size()) / 3u * 4u);
   const auto appendPacked = [&](const std::vector<float> &source) {
@@ -942,6 +1263,128 @@ std::vector<float> makeHanatosRawResponsePair(
   appendPacked(response);
   appendPacked(compressed);
   return packed;
+}
+
+// Spektrafilm C1 film model 5 (2026-12-04): film response of a reflectance spectral-upsampling table, as the
+// reference's experimental branch builds it (spektrafilm.utils.spectral_upsampling.compute_reflectance_tc_lut at
+// 28bf883, GPLv3, Andrea Volpato): each cell's reflectance relit by the film's reference illuminant and integrated
+// against the film sensitivity, then each channel divided by the response to the table's own neutral (its reflectance
+// at the scene illuminant D65, sampled with the runtime's Mitchell-cubic kernel), so a neutral input exposes grey
+// (1, 1, 1). Input gamut compression is baked in afterwards, centred on the scene white D65
+// (remap_tc_lut_for_compression). The table shares the Hanatos table's grid (192 x 192 tc, 81 wavelengths), so the
+// shaders sample it unchanged; the input is projected to XYZ under D65 instead of the film's reference illuminant
+// (sceneD65InputToXyzCat16Matrices, _rgb_to_tc_b with the scene illuminant). Computed in double precision.
+//
+// One deliberate difference: the reference leaves the response at unit brightness (X + Y + Z = 1), so an 18.4% grey
+// exposes the film at 0.184 / y_D65 = 0.559 (0.2525 log, 0.84 stop under its Hanatos path, whose balanced
+// sensitivities put that grey at 1). Here the table is scaled so the 18.4% grey exposes (1, 1, 1) like Hanatos and
+// Mallett in this renderer (the descriptor's "midgray = 0.184": "green channel -> 1"). With automatic exposure (the
+// panel default) the result is the same as the reference's, print timing included (the reference times the print on
+// its auto-exposed mid grey, this renderer on the 0 EV mid grey); without it the film gets 0.84 stop more than in the
+// reference, and the neutral print filters (fitted at this exposure, neutralPrintFiltersFor) keep mid grey neutral.
+constexpr double kReflectanceMidgray = 0.184;
+
+std::vector<float> makeReflectanceRawResponsePair(
+  const ProfileCurveSet &filmCurves,
+  const std::vector<float> &linearSensitivity,
+  const std::vector<float> &reflectance,
+  const HanatosSpectraLutInfo &grid
+) {
+  const uint32_t wavelengthCount = grid.wavelengthCount;
+  if (grid.width < 2u || grid.height != grid.width || wavelengthCount != filmCurves.wavelengthCount ||
+      !filmCurves.referenceIlluminantSpectrum ||
+      reflectance.size() != static_cast<size_t>(grid.width) * grid.height * wavelengthCount ||
+      linearSensitivity.size() < static_cast<size_t>(wavelengthCount) * 3u) {
+    return {};
+  }
+  // Relit sensitivity E_ref(l) * S_c(l) (non-finite sensitivity counts as 0, as np.nan_to_num in the reference).
+  std::vector<double> relitSensitivity(static_cast<size_t>(wavelengthCount) * 3u, 0.0);
+  for (uint32_t wavelength = 0; wavelength < wavelengthCount; ++wavelength) {
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      const double sensitivity = linearSensitivity[wavelength * 3u + channel];
+      relitSensitivity[wavelength * 3u + channel] = std::isfinite(sensitivity)
+        ? static_cast<double>(filmCurves.referenceIlluminantSpectrum[wavelength]) * sensitivity : 0.0;
+    }
+  }
+  const std::vector<double> neutral = sampleSpectraTableMitchell(
+    reflectance, grid, kModel5InputCompressionWhiteXy[0], kModel5InputCompressionWhiteXy[1]);
+  if (neutral.size() != wavelengthCount) {
+    return {};
+  }
+  std::array<double, 3> neutralResponse = {0.0, 0.0, 0.0};
+  for (uint32_t wavelength = 0; wavelength < wavelengthCount; ++wavelength) {
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      neutralResponse[channel] += neutral[wavelength] * relitSensitivity[wavelength * 3u + channel];
+    }
+  }
+  // Mid-grey brightness b = X + Y + Z of an 18.4% grey under D65 (Y = 0.184): 0.184 / y_D65.
+  const double midgrayBrightness = kReflectanceMidgray / kModel5InputCompressionWhiteXy[1];
+  for (double &value : neutralResponse) {
+    value *= midgrayBrightness;
+  }
+  for (const double value : neutralResponse) {
+    if (!(value > 0.0) || !std::isfinite(value)) {
+      return {};
+    }
+  }
+  std::vector<float> response(static_cast<size_t>(grid.width) * grid.height * 3u, 0.0f);
+  for (size_t cell = 0; cell < static_cast<size_t>(grid.width) * grid.height; ++cell) {
+    const float *spectrum = reflectance.data() + cell * wavelengthCount;
+    std::array<double, 3> raw = {0.0, 0.0, 0.0};
+    for (uint32_t wavelength = 0; wavelength < wavelengthCount; ++wavelength) {
+      const double value = spectrum[wavelength];
+      raw[0] += value * relitSensitivity[wavelength * 3u];
+      raw[1] += value * relitSensitivity[wavelength * 3u + 1u];
+      raw[2] += value * relitSensitivity[wavelength * 3u + 2u];
+    }
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      response[cell * 3u + channel] = static_cast<float>(raw[channel] / neutralResponse[channel]);
+    }
+  }
+  const std::vector<float> compressed = remapHanatosResponseForInputGamutCompressionModel5(filmCurves, response, grid);
+  std::vector<float> packed;
+  packed.reserve((response.size() + compressed.size()) / 3u * 4u);
+  const auto appendPacked = [&packed](const std::vector<float> &source) {
+    for (size_t offset = 0u; offset + 2u < source.size(); offset += 3u) {
+      packed.push_back(source[offset]);
+      packed.push_back(source[offset + 1u]);
+      packed.push_back(source[offset + 2u]);
+      packed.push_back(0.0f);
+    }
+  };
+  appendPacked(response);
+  appendPacked(compressed);
+  return packed;
+}
+
+// The reflectance table a look uses, or nullptr for the Hanatos tables and Mallett's matrix. The reflectance methods
+// exist only in film model 5 (prepareStaticFilmResources refuses them for models 1-4). Mallett2019Reflectance is
+// Mallett 2019 as the reference's experimental branch runs it (mallett2019_reflectance_xy_tc); Mallett2019 keeps
+// its matrix in every film model.
+const char *reflectanceTableFileName(const RenderParams &params) {
+  switch (params.rgbToRawMethod) {
+  case RgbToRawMethod::Arctic2026Beta04:
+    return "SpektraReflectanceArctic2026Beta04.f32";
+  case RgbToRawMethod::Athanor2026Beta21:
+    return "SpektraReflectanceAthanor2026Beta21.f32";
+  case RgbToRawMethod::Mallett2019Reflectance:
+    return "SpektraReflectanceMallett2019.f32";
+  default:
+    return nullptr;
+  }
+}
+
+// Neutral print filters of a look. The film model 5 reflectance methods expose an 18.4% grey at exactly (1, 1, 1), the
+// Hanatos 2026 window only nearly, so they have their own fitted table (data-model5/neutral_print_filters_reflectance.json).
+const float *neutralPrintFiltersFor(const RenderParams &params) {
+  return reflectanceTableFileName(params) ? neutralPrintFiltersModel5Reflectance()
+                                          : neutralPrintFilters(profileDataSet(params));
+}
+
+// The shaders test the method only for Mallett's matrix (1); every table method samples the response table.
+int32_t shaderRgbToRawMethod(const RenderParams &params) {
+  return reflectanceTableFileName(params) ? static_cast<int32_t>(RgbToRawMethod::Hanatos2026)
+                                          : static_cast<int32_t>(params.rgbToRawMethod);
 }
 
 std::vector<float> makeHanatosResponsePairFromWeights(
@@ -1009,7 +1452,7 @@ float filteredEnlargerIlluminantCpu(
     std::max<uint32_t>(kSpektraPaperCount, 1u) - 1u
   );
   const uint32_t neutralOffset = (paper * kSpektraFilmCount + film) * 3u;
-  const float *neutral = neutralPrintFilters(profileDataSet(params));
+  const float *neutral = neutralPrintFiltersFor(params);
   const float cc0 = std::max(neutral[neutralOffset] + cFilter, 0.0f);
   const float cc1 = std::max(neutral[neutralOffset + 1u] + mFilterShift, 0.0f);
   const float cc2 = std::max(neutral[neutralOffset + 2u] + yFilterShift, 0.0f);
@@ -1438,7 +1881,8 @@ struct VulkanDiffusionComponent {
 static_assert(sizeof(VulkanDiffusionInfo) == 16u);
 static_assert(sizeof(VulkanDiffusionComponent) == 16u);
 
-constexpr uint32_t kCoreFrameFloatCount = 132u;
+// 132-133: film model 5 grain unsharp mask sigma (px) and amount (zero for models 1-4).
+constexpr uint32_t kCoreFrameFloatCount = 134u;
 constexpr uint32_t kCoreFrameIntCount = 30u;
 constexpr uint32_t kCoreHalationSetCount = 13u;
 constexpr uint32_t kCoreDiffusionSetCount = 3u;
@@ -1451,7 +1895,15 @@ constexpr uint32_t kCoreDescriptorSetCount =
   3u + kCoreHalationSetCount + kCoreDiffusionSetCount + kCorePrintDiffusionSetCount + kCoreDirSetCount +
   kCoreScannerPostSetCount + kCoreGrainSetCount + kCoreGrainMeanSetCount;
 constexpr uint32_t kMaxVulkanDiffusionComponents = 32u;
-constexpr uint32_t kDirFloatCount = 18u;
+// 0-8 matrix (donor row, receiver column, amount included), 9-11 density maxima, 12-16 diffusion, 17 positive film.
+// Spektrafilm C1 film model 5 (2026-12-04): 18-20 donor Langmuir K, 21-23 its D_ref, 24-26 receiver Langmuir Kr,
+// 27-29 its c_ref, 30 = 1 for the nonlinear (Langmuir) DIR model; zero for models 1-4.
+constexpr uint32_t kDirFloatCount = 31u;
+constexpr uint32_t kDirDonorK = 18u;
+constexpr uint32_t kDirDonorReference = 21u;
+constexpr uint32_t kDirReceiverK = 24u;
+constexpr uint32_t kDirReceiverReference = 27u;
+constexpr uint32_t kDirNonlinear = 30u;
 enum : uint32_t {
   kHalationOpClear = 0u,
   kHalationOpBlurX = 1u,
@@ -1545,6 +1997,11 @@ enum : uint32_t {
   kGrainOpSynthesisResolveDensity = 12u,
   kGrainOpCopyDensity = 13u,
   kGrainOpMirrorDensity = 14u,
+  // Spektrafilm C1 film model 5: multiplicative unsharp mask after the final grain blur (SpektraGrain.comp).
+  kGrainOpUsmBlurX = 15u,
+  kGrainOpUsmBlurYApply = 16u,
+  kGrainOpUsmReduce = 17u,
+  kGrainOpUsmScale = 18u,
 };
 
 struct DiffusionGroup {
@@ -2706,7 +3163,49 @@ std::array<float, kDirFloatCount> makeDirFloatParams(
   out[15] = std::max(params.dirCouplersDiffusionTailUm, 0.0f) * 2.7684f / std::max(filmPixelSizeUm, 1.0e-6f);
   out[16] = std::clamp(params.dirCouplersDiffusionTailWeight, 0.0f, 1.0f);
   out[17] = filmCurves.type && std::strcmp(filmCurves.type, "positive") == 0 ? 1.0f : 0.0f;
+  if (params.filmModel >= 5) {
+    // Langmuir DIR of the reference's experimental branch (couplers.py at 28bf883, commits 2ea9724 and 67186e0;
+    // GPLv3, Andrea Volpato). Negatives saturate the donor: g(D) = D (K + D_ref) / (K + D), K = 1 x d_max, D_ref =
+    // d_max / 2 (langmuir_donor_params, langmuir_donor_k_rgb = 1). Positives keep a linear (silver) donor and saturate
+    // the arriving inhibitor: S(c) = c (Kr + c_ref) / (Kr + c), c_ref = sum_k D_ref[k] M_unit[k, m] with the unit
+    // matrix before the amount, Kr = 1 x 2 c_ref (receiver_langmuir_params, langmuir_receiver_k_rgb = 1).
+    constexpr float kDonorK = 1.0f;
+    constexpr float kReceiverK = 1.0f;
+    out[kDirNonlinear] = 1.0f;
+    const bool positive = out[17] > 0.5f;
+    std::array<float, 3> reference{};
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      reference[channel] = 0.5f * densityMaximums[channel];
+      out[kDirDonorReference + channel] = reference[channel];
+      out[kDirDonorK + channel] = positive ? 0.0f : kDonorK * densityMaximums[channel];
+    }
+    if (positive) {
+      const float unit[9] = {
+        params.dirCouplersGammaSameLayerR * sameLayer, params.dirCouplersGammaRToG * interlayer, params.dirCouplersGammaRToB * interlayer,
+        params.dirCouplersGammaGToR * interlayer, params.dirCouplersGammaSameLayerG * sameLayer, params.dirCouplersGammaGToB * interlayer,
+        params.dirCouplersGammaBToR * interlayer, params.dirCouplersGammaBToG * interlayer, params.dirCouplersGammaSameLayerB * sameLayer,
+      };
+      for (uint32_t receiver = 0; receiver < 3u; ++receiver) {
+        const float cRef = reference[0] * unit[receiver] + reference[1] * unit[3u + receiver] + reference[2] * unit[6u + receiver];
+        out[kDirReceiverReference + receiver] = cRef;
+        out[kDirReceiverK + receiver] = kReceiverK * 2.0f * cRef;
+      }
+    }
+  }
   return out;
+}
+
+bool dirNonlinear(const std::array<float, kDirFloatCount> &dirFloats) { return dirFloats[kDirNonlinear] > 0.5f; }
+
+// Donor and receiver Langmuir laws of film model 5; K or Kr <= 0 keeps the law linear (the reference's K = inf).
+float dirDonorRelease(const std::array<float, kDirFloatCount> &dirFloats, uint32_t donor, float silver) {
+  const float k = dirFloats[kDirDonorK + donor];
+  return k > 0.0f ? silver * (k + dirFloats[kDirDonorReference + donor]) / (k + silver) : silver;
+}
+
+float dirReceiverSaturation(const std::array<float, kDirFloatCount> &dirFloats, uint32_t receiver, float inhibitor) {
+  const float k = dirFloats[kDirReceiverK + receiver];
+  return k > 0.0f ? inhibitor * (k + dirFloats[kDirReceiverReference + receiver]) / (k + inhibitor) : inhibitor;
 }
 
 // Spektrafilm C1 film model 4 (2026-11-24): DIR curve guard, after darktable's spektra_sim.c sf_sim_build (d81ccfe23,
@@ -2729,7 +3228,55 @@ float dirInhibitor(const ProfileCurveSet &filmCurves, const std::array<float, kD
   return silver[0] * dirFloats[receiver] + silver[1] * dirFloats[3u + receiver] + silver[2] * dirFloats[6u + receiver];
 }
 
+// Film model 5: the arriving inhibitor of the Langmuir model for strength factor s. The donor law does not depend on
+// the strength, so for negatives the inhibitor stays linear in s; the receiver law of positives does not.
+double dirNonlinearInhibitor(const ProfileCurveSet &filmCurves, const std::array<float, kDirFloatCount> &dirFloats,
+                             uint32_t receiver, uint32_t index, double strength) {
+  const bool positive = dirFloats[17] > 0.5f;
+  double inhibitor = 0.0;
+  for (uint32_t layer = 0; layer < 3u; ++layer) {
+    const float density = filmCurves.densityCurves[index * 3u + layer];
+    const float silver = positive ? dirFloats[9u + layer] - density : density;
+    inhibitor += static_cast<double>(dirDonorRelease(dirFloats, layer, silver)) * dirFloats[layer * 3u + receiver];
+  }
+  return dirReceiverSaturation(dirFloats, receiver, static_cast<float>(inhibitor * strength));
+}
+
+// The guard of model 4 for the Langmuir model: the largest strength factor s in [0, 1] for which every step of every
+// corrected exposure axis keeps a slope of at least kDirMinAxisSlope (bisection; the slope falls as s grows).
+float dirStrengthGuardNonlinear(const ProfileCurveSet &filmCurves, const std::array<float, kDirFloatCount> &dirFloats) {
+  const auto holds = [&](double strength) {
+    for (uint32_t receiver = 0; receiver < 3u; ++receiver) {
+      double previous = dirNonlinearInhibitor(filmCurves, dirFloats, receiver, 0u, strength);
+      for (uint32_t i = 0; i + 1u < filmCurves.exposureCount; ++i) {
+        const double next = dirNonlinearInhibitor(filmCurves, dirFloats, receiver, i + 1u, strength);
+        const double exposureStep = static_cast<double>(filmCurves.logExposure[i + 1u]) - filmCurves.logExposure[i];
+        const double inhibitorStep = next - previous;
+        previous = next;
+        if (exposureStep > 0.0 && std::isfinite(inhibitorStep) && inhibitorStep > 0.0 &&
+            exposureStep - inhibitorStep < kDirMinAxisSlope * exposureStep) {
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+  if (holds(1.0)) {
+    return 1.0f;
+  }
+  double low = 0.0;
+  double high = 1.0;
+  for (int iteration = 0; iteration < 40; ++iteration) {
+    const double middle = 0.5 * (low + high);
+    (holds(middle) ? low : high) = middle;
+  }
+  return static_cast<float>(low);
+}
+
 float dirStrengthGuard(const ProfileCurveSet &filmCurves, const std::array<float, kDirFloatCount> &dirFloats) {
+  if (dirNonlinear(dirFloats)) {
+    return dirStrengthGuardNonlinear(filmCurves, dirFloats);
+  }
   double limit = 1.0;
   for (uint32_t receiver = 0; receiver < 3u; ++receiver) {
     for (uint32_t i = 0; i + 1u < filmCurves.exposureCount; ++i) {
@@ -2760,7 +3307,14 @@ std::vector<float> makeDirCorrectedDensityCurves(
       const float silver1 = positive ? dirFloats[10] - d1 : d1;
       const float silver2 = positive ? dirFloats[11] - d2 : d2;
       float amount = 0.0f;
-      if (receiver == 0u) {
+      if (dirNonlinear(dirFloats)) {
+        // Film model 5 (compute_density_curves_before_dir_couplers with the Langmuir laws).
+        const float donor0 = dirDonorRelease(dirFloats, 0u, silver0);
+        const float donor1 = dirDonorRelease(dirFloats, 1u, silver1);
+        const float donor2 = dirDonorRelease(dirFloats, 2u, silver2);
+        amount = dirReceiverSaturation(dirFloats, receiver,
+          donor0 * dirFloats[receiver] + donor1 * dirFloats[3u + receiver] + donor2 * dirFloats[6u + receiver]);
+      } else if (receiver == 0u) {
         amount = silver0 * dirFloats[0] + silver1 * dirFloats[3] + silver2 * dirFloats[6];
       } else if (receiver == 1u) {
         amount = silver0 * dirFloats[1] + silver1 * dirFloats[4] + silver2 * dirFloats[7];
@@ -3131,6 +3685,9 @@ struct VulkanRenderer::Impl {
   }
   StaticFilmResources staticFilm;
   std::vector<float> hanatosSpectraData;
+  // Film model 5 reflectance table of the current look (one at a time; SpektraReflectance*.f32).
+  std::vector<float> reflectanceSpectraData;
+  std::string reflectanceSpectraFile;
   static std::mutex transientRegistryMutex;
   static std::vector<Impl *> transientRegistry;
   static uint64_t transientUseClock;
@@ -3300,6 +3857,7 @@ struct VulkanRenderer::Impl {
   bool uploadStaticBuffer(ScratchBuffer &scratch, const void *data, VkDeviceSize size, const char *name);
   bool copyBufferImmediate(VkBuffer source, VkBuffer destination, VkDeviceSize size, const char *name);
   bool loadHanatosSpectraData();
+  bool loadReflectanceSpectraData(const char *fileName);
   bool loadOutputGamutCompressionData();
   bool loadOutputGamutCam16Data();
   bool prepareStaticFilmResources(const RenderParams &params, bool includePrintScanResources, bool includeGrainResources);
@@ -4168,6 +4726,37 @@ bool VulkanRenderer::Impl::loadHanatosSpectraData() {
   return true;
 }
 
+bool VulkanRenderer::Impl::loadReflectanceSpectraData(const char *fileName) {
+  const HanatosSpectraLutInfo &grid = hanatosSpectraLutInfo();
+  if (grid.elementCount == 0u) {
+    lastError = "Generated spectra LUT metadata is unavailable.";
+    return false;
+  }
+  if (reflectanceSpectraFile == fileName && reflectanceSpectraData.size() == grid.elementCount) {
+    return true;
+  }
+  const std::filesystem::path lutPath = findResourcePath(fileName);
+  if (lutPath.empty()) {
+    lastError = std::string("Unable to locate ") + fileName + " for the film model 5 reflectance spectral reconstruction.";
+    return false;
+  }
+  std::string resourceError;
+  std::vector<float> data = readFloatResourceFile(lutPath, grid.elementCount, resourceError);
+  if (data.empty()) {
+    lastError = resourceError;
+    return false;
+  }
+  for (const float value : data) {
+    if (!std::isfinite(value) || value < 0.0f) {
+      lastError = std::string("The reflectance table ") + fileName + " has negative or non-finite values.";
+      return false;
+    }
+  }
+  reflectanceSpectraData = std::move(data);
+  reflectanceSpectraFile = fileName;
+  return true;
+}
+
 bool VulkanRenderer::Impl::loadOutputGamutCompressionData() {
   if (outputGamutCompressionData.size() == kSpektraOutputGamutCompressionElementCount) {
     return true;
@@ -4334,8 +4923,16 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
     lastError = "Unable to locate generated paper density curves.";
     return false;
   }
+  if (isReflectanceRgbToRawMethod(params.rgbToRawMethod) && params.filmModel < 5) {
+    lastError = "The reflectance spectral reconstructions (Arctic 2026, Athanor 2026, Mallett 2019 reflectance) need "
+                "film model 5; choose Model 5 or another spectral reconstruction.";
+    return false;
+  }
+  const char *reflectanceTable = reflectanceTableFileName(params);
   // Film model 1 keeps the CAT02 input adaptation its looks were made with; model 2 uses CAT16 (Python reference).
-  const float *inputToReferenceXyz = params.filmModel >= 2 ? curves->inputToReferenceXyzCat16 : curves->inputToReferenceXyz;
+  // Reflectance tables (film model 5) project the input under their scene illuminant D65 instead.
+  const float *inputToReferenceXyz = reflectanceTable ? sceneD65InputToXyzCat16Matrices()
+    : params.filmModel >= 2 ? curves->inputToReferenceXyzCat16 : curves->inputToReferenceXyz;
   if (!inputToReferenceXyz || !curves->inputToSrgb || !colorDecodeLuts() || !colorTransferKinds()) {
     lastError = "Unable to locate generated Vulkan input color transform data.";
     return false;
@@ -4367,7 +4964,7 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
     return false;
   }
   if (includePrintScanResources &&
-      (!thKg3Illuminant() || !customEnlargerFilters() || !neutralPrintFilters(profileDataSet(params)) || !academyPrinterDensityData())) {
+      (!thKg3Illuminant() || !customEnlargerFilters() || !neutralPrintFiltersFor(params) || !academyPrinterDensityData())) {
     lastError = "Unable to locate generated Vulkan print exposure data.";
     return false;
   }
@@ -4380,8 +4977,15 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
     lastError = "Unable to locate generated Hanatos 2026 film adaptation data.";
     return false;
   }
-  const bool needsHanatos = params.rgbToRawMethod != RgbToRawMethod::Mallett2019;
+  const bool needsHanatos = params.rgbToRawMethod != RgbToRawMethod::Mallett2019 || reflectanceTable;
   if (needsHanatos && !loadHanatosSpectraData()) {
+    return false;
+  }
+  if (reflectanceTable && (!curves->referenceIlluminantSpectrum || !curves->wavelengths)) {
+    lastError = "Unable to locate generated film reference illuminant data for the reflectance spectral reconstruction.";
+    return false;
+  }
+  if (reflectanceTable && !loadReflectanceSpectraData(reflectanceTable)) {
     return false;
   }
   if (includePrintScanResources && !loadOutputGamutCompressionData()) {
@@ -4433,11 +5037,18 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
   const VkDeviceSize mallettRawMatrixBytes = 9u * sizeof(float);
   const std::vector<float> baseFilmSensitivityLinear = makeLinearSensitivity(curves->logSensitivity, curves->wavelengthCount);
   const std::vector<float> filmSensitivityLinear = applyCameraBandPass(*curves, baseFilmSensitivityLinear, params);
-  const std::array<float, 9> mallettRawMatrix = makeMallettRawMatrix(*curves, filmSensitivityLinear);
+  const std::array<float, 9> mallettRawMatrix = makeMallettRawMatrix(*curves, filmSensitivityLinear, params.filmModel);
   const HanatosSpectraLutInfo &hanatos = hanatosSpectraLutInfo();
-  std::vector<float> hanatosRawResponse = needsHanatos
-    ? makeHanatosRawResponsePair(*curves, filmSensitivityLinear, hanatosSpectraData, hanatos, params.rgbToRawMethod)
+  std::vector<float> hanatosRawResponse = reflectanceTable
+    ? makeReflectanceRawResponsePair(*curves, filmSensitivityLinear, reflectanceSpectraData, hanatos)
+    : needsHanatos
+    ? makeHanatosRawResponsePair(*curves, filmSensitivityLinear, hanatosSpectraData, hanatos, params.rgbToRawMethod,
+                                 params.filmModel)
     : std::vector<float>(8u, 0.0f);
+  if (reflectanceTable && hanatosRawResponse.empty()) {
+    lastError = "Unable to build the film response of the reflectance spectral reconstruction.";
+    return false;
+  }
   if (hanatosRawResponse.empty()) {
     hanatosRawResponse.assign(8u, 0.0f);
   }
@@ -4546,7 +5157,7 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
         !uploadStaticBuffer(staticFilm.paperLogSensitivity, paperSensitivityLinear.data(), spectralTripletBytes, "paper linear sensitivity") ||
         !uploadStaticBuffer(staticFilm.thKg3Illuminant, thKg3Illuminant(), wavelengthBytes, "TH-KG3 illuminant") ||
         !uploadStaticBuffer(staticFilm.customEnlargerFilters, customEnlargerFilters(), spectralTripletBytes, "custom enlarger filters") ||
-        !uploadStaticBuffer(staticFilm.neutralPrintFilters, neutralPrintFilters(profileDataSet(params)), neutralPrintFilterBytes, "neutral print filters") ||
+        !uploadStaticBuffer(staticFilm.neutralPrintFilters, neutralPrintFiltersFor(params), neutralPrintFilterBytes, "neutral print filters") ||
         !uploadStaticBuffer(staticFilm.paperChannelDensity, packedPaperSpectralDensity.data(), packedPaperSpectralDensity.size() * sizeof(float), "packed paper spectral density") ||
         !uploadStaticBuffer(staticFilm.paperBaseDensity, printBaseDensity, wavelengthBytes, "paper base density") ||
         !uploadStaticBuffer(staticFilm.filmScanIlluminant, scanProducts.data(), scanProducts.size() * sizeof(float), "packed scan products") ||
@@ -5257,6 +5868,14 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     (params.grainModel == GrainModel::Production || params.grainModel == GrainModel::RmsCalibrated);
   const bool grainSynthesisPath = grainSynthesisRequested;
   const bool grainPath = previewGrainPath || productionGrainPath || grainSynthesisPath;
+  // Spektrafilm C1 film model 5 (2026-12-04): the reference's experimental grain finishing (ffbee22, b3e65de): a
+  // mass-conserving multiplicative unsharp mask, amount 1.5, sigma 0.7 px against the 0.8 px grain blur it was tuned
+  // with. This renderer's final grain blur is set in film micrometres, so the mask keeps that ratio to it.
+  const bool model5GrainUsm = params.filmModel >= 5 && (productionGrainPath || grainSynthesisPath) &&
+    params.grainFinalBlurUm > 0.0f;
+  // Diagnostic: SPEKTRAFILM_VULKAN_MODEL5_GRAIN_USM=0 skips only the mask passes, with the same grain (the RMS
+  // calibration still counts the mask), so tests/GrainMeanTests/model5_usm_mean.py compares the same particles.
+  const bool model5GrainUsmPasses = model5GrainUsm && envFlagEnabledOrDefault("SPEKTRAFILM_VULKAN_MODEL5_GRAIN_USM", true);
   // The restore needs the linear print before output encoding, so it runs through the scanner-post
   // chain (Finalize encodes). Its absence leaves the original passes and pixels unchanged.
   const bool grainMeanRestorePath =
@@ -5690,7 +6309,8 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     }
     std::array<float, kDirFloatCount> dirFloats = makeDirFloatParams(*staticFilm.curves, params, filmPixelSizeUm);
     if (params.filmModel >= 4) {
-      // The same strength for the corrected curves and the spatial inhibitor in the shader.
+      // The same strength for the corrected curves and the spatial inhibitor in the shader (film model 5: the guard
+      // of the Langmuir model; the receiver laws keep their amount-independent Kr and c_ref).
       const float guard = dirStrengthGuard(*staticFilm.curves, dirFloats);
       for (uint32_t i = 0; i < 9u; ++i) {
         dirFloats[i] *= guard;
@@ -5786,16 +6406,29 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
       std::max(filmFormatLongEdgeMm(params.filmFormat) / 35.0f, 1.0e-6f),
       0.62f
     );
+    std::optional<GrainSettingsModel5> model5GrainSettings;
     if (grainFeatureEnabled && params.grainModel == GrainModel::RmsCalibrated) {
       // Film model 2: the RMS target holds for the finished grain, after the final blur SpektraGrain.comp applies
       // (densityBlurX/Y: skipped below 0.4 px without sublayers). Model 1 keeps the target before the blur.
       const float finalBlurUm = std::max(params.grainFinalBlurUm, 0.0f) * grainFormatScale;
       const float finalBlurPx = finalBlurUm / std::max(filmPixelSizeUm, 1.0e-6f);
       const bool finalBlurApplied = finalBlurPx > 0.0f && (params.grainSublayersEnabled || finalBlurPx > 0.4f);
+      if (params.filmModel >= 5) {
+        // Film model 5: calibrated at the peak of the grain variance over the curve (437c8e6), with the stock's
+        // grain preset (a9299ce) and through the final blur and the unsharp mask.
+        const GrainSettingsModel5 settings = grainSettingsModel5(params, *staticFilm.curves);
+        const auto areas = resolveGrainRmsModel5(params, *staticFilm.curves, settings,
+          finalBlurApplied ? finalBlurUm : 0.0, model5GrainUsm ? kModel5GrainUsmSigmaToBlur * finalBlurUm : 0.0,
+          model5GrainUsm ? kModel5GrainUsmAmount : 0.0);
+        frameFloats[51] = 1.0f;
+        for (unsigned ch = 0; ch < 3; ++ch) frameFloats[52 + ch] = static_cast<float>(areas[ch]);
+        model5GrainSettings = settings;
+      } else {
       const auto areas = resolveGrainRms(params, *staticFilm.curves,
                                          params.filmModel >= 2 && finalBlurApplied ? finalBlurUm : 0.0);
       frameFloats[51] = 1.0f;
       for (unsigned ch = 0; ch < 3; ++ch) frameFloats[52 + ch] = static_cast<float>(areas[ch]);
+      }
     }
     // reference aging: Production particle area *= gain, equivalently RMS target
     // *= sqrt(gain). Neutral aging gain is exactly one for saved looks.
@@ -5809,8 +6442,19 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     frameFloats[61] = params.grainUniformityR;
     frameFloats[62] = params.grainUniformityG;
     frameFloats[63] = params.grainUniformityB;
+    if (model5GrainSettings) {
+      for (unsigned i = 0; i < 3; ++i) {
+        frameFloats[55 + i] = static_cast<float>(model5GrainSettings->layerScale[i]);
+        frameFloats[58 + i] = static_cast<float>(model5GrainSettings->densityMin[i]);
+        frameFloats[61 + i] = static_cast<float>(model5GrainSettings->uniformity[i]);
+      }
+    }
     frameFloats[64] = std::max(params.grainFinalBlurUm, 0.0f) * grainFormatScale /
       std::max(filmPixelSizeUm, 1.0e-6f);
+    if (model5GrainUsm) {
+      frameFloats[132] = kModel5GrainUsmSigmaToBlur * frameFloats[64];
+      frameFloats[133] = kModel5GrainUsmAmount;
+    }
     frameFloats[65] = params.grainBlurDyeCloudsUm;
     frameFloats[66] = params.grainMicroStructureScale;
     frameFloats[67] = params.grainMicroStructureSigmaNm * 0.001f / std::max(filmPixelSizeUm, 1.0e-6f);
@@ -6800,7 +7444,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
   pushConstants.filmGamma = effectiveFilmGamma;
   pushConstants.exposureCount = staticFilm.exposureCount;
   pushConstants.inputColorSpace = static_cast<int32_t>(params.inputColorSpace);
-  pushConstants.rgbToRawMethod = static_cast<int32_t>(params.rgbToRawMethod);
+  pushConstants.rgbToRawMethod = shaderRgbToRawMethod(params);
   pushConstants.colorSpaceCount = kSpektraColorSpaceCount;
   pushConstants.transferLutSize = kSpektraColorTransferLutSize;
   pushConstants.colorDecodeMin = colorDecodeLutMin();
@@ -7160,6 +7804,25 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
     consumeSpatialRadius(dirRadius);
   }
 
+  // Film model 5: density A -> horizontal blur into B -> D' into A with per-workgroup sums in grain layer B -> one
+  // workgroup totals them -> A scaled per channel and the floor removed.
+  auto dispatchModel5GrainUsm = [&]() {
+    if (!model5GrainUsmPasses) {
+      return;
+    }
+    dispatchGrain(coreFrame.grainDescriptorSets[2], kGrainOpUsmBlurX, 1u);
+    dispatchGrain(coreFrame.grainDescriptorSets[3], kGrainOpUsmBlurYApply, 1u);
+    pushConstants._pad0 = kGrainOpUsmReduce;
+    pushConstants._pad1 = activeGroupsX() * activeGroupsY();
+    pushConstants._pad2 = 0u;
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, grainPipeline);
+    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, corePipelineLayout, 0, 1,
+                            &coreFrame.grainDescriptorSets[3], 0, nullptr);
+    vkCmdPushConstants(commandBuffer, corePipelineLayout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(pushConstants), &pushConstants);
+    vkCmdDispatch(commandBuffer, 1u, 1u, 1u);
+    insertComputeBarrier();
+    dispatchGrain(coreFrame.grainDescriptorSets[3], kGrainOpUsmScale, 1u);
+  };
   if (grainPath) {
     insertComputeBarrier();
     if (previewGrainPath) {
@@ -7174,6 +7837,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
       dispatchGrain(coreFrame.grainDescriptorSets[1], kGrainOpResolveDensity, 1u);
       dispatchGrain(coreFrame.grainDescriptorSets[2], kGrainOpDensityBlurX, 1u);
       dispatchGrain(coreFrame.grainDescriptorSets[3], kGrainOpDensityBlurY, 1u);
+      dispatchModel5GrainUsm();
       dispatchGrain(coreFrame.grainDescriptorSets[4], kGrainOpApplyControls, 1u);
       consumeSpatialRadius(grainRadius);
     } else if (grainSynthesisPath) {
@@ -7186,6 +7850,7 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
       dispatchGrain(coreFrame.grainDescriptorSets[1], kGrainOpSynthesisResolveDensity, 1u);
       dispatchGrain(coreFrame.grainDescriptorSets[2], kGrainOpDensityBlurX, 1u);
       dispatchGrain(coreFrame.grainDescriptorSets[3], kGrainOpDensityBlurY, 1u);
+      dispatchModel5GrainUsm();
       dispatchGrain(coreFrame.grainDescriptorSets[4], kGrainOpCopyDensity, 1u);
       consumeSpatialRadius(grainRadius);
     }
@@ -8013,7 +8678,7 @@ bool VulkanRenderer::Impl::computeHalationBoostMilestone(
         (params.filmPushPullMode == PushPullMode::Standard ? filmPushPullGamma(params.filmPushPullStops) : 1.0f);
       pushConstants.exposureCount = staticFilm.exposureCount;
       pushConstants.inputColorSpace = static_cast<int32_t>(params.inputColorSpace);
-      pushConstants.rgbToRawMethod = static_cast<int32_t>(params.rgbToRawMethod);
+      pushConstants.rgbToRawMethod = shaderRgbToRawMethod(params);
       pushConstants.colorSpaceCount = kSpektraColorSpaceCount;
       pushConstants.transferLutSize = kSpektraColorTransferLutSize;
       pushConstants.colorDecodeMin = colorDecodeLutMin();

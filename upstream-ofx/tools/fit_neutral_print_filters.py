@@ -19,6 +19,15 @@ upstream-ofx/Resources/data-community) and copies every other pair from <start.j
 Resources/data-community/neutral_print_filters_model2.json, fitted with --model 2). Community profiles are read from
 their own folder whatever --profiles says. Filters for community pairs derive from Negs profiles (CC BY-SA 4.0: Noah
 Haasis, Fotufilm by MUAStudio Inc., Andrea Volpato; see SOURCE.md there).
+
+Film model 5 (2026-12-04): --model 5 --profiles upstream-ofx/Resources/data-model5/profiles --fallback-profiles
+upstream-spektrafilm/src/spektrafilm/data/profiles, all pairs (community included), start table = the model 3 table;
+the renderer must have been generated with that start table as its model 5 table (--model5-neutral-filters).
+Output: upstream-ofx/Resources/data-model5/neutral_print_filters.json.
+
+Film model 5 reflectance methods (stage 5, 2026-12-04): --model 5 --spectral-method arctic2026beta04, start table =
+the model 5 table; output upstream-ofx/Resources/data-model5/neutral_print_filters_reflectance.json, one table for
+Arctic, Athanor and Mallett 2019 reflectance (each exposes an 18.4% grey at exactly (1, 1, 1)).
 """
 import argparse
 import json
@@ -59,8 +68,13 @@ def fit(worker: Worker, opts: dict, tolerance: float = 2e-5, step: float = 0.5) 
     raise RuntimeError(f"no convergence for {opts['stock']} on {opts['paper']}: {f}")
 
 
+FALLBACK_PROFILES: Path | None = None  # --fallback-profiles: stocks the --profiles folder does not ship
+
+
 def film_type(profiles: Path, film: str) -> str:
     path = community_profile_path(film) if is_community(film) else profiles / f"{film}.json"
+    if not path.is_file() and FALLBACK_PROFILES is not None:
+        path = FALLBACK_PROFILES / f"{film}.json"
     return json.loads(path.read_text(encoding="utf-8"))["info"]["type"]
 
 
@@ -73,7 +87,14 @@ def main() -> int:
     ap.add_argument("--profiles", type=Path, required=True, help="the profiles the model's tables were generated from")
     ap.add_argument("--community", action="store_true", help="fit only pairs with a community film or paper")
     ap.add_argument("--community-pairs-only", action="store_true", help="with --community: write only those pairs")
+    ap.add_argument("--spectral-method", help="film model 5 reflectance methods: fit with this method (e.g. "
+                    "arctic2026beta04); the renderer must have been generated with <start.json> as its reflectance table "
+                    "(--model5-reflectance-neutral-filters, or none: then the model 5 table stands in)")
+    ap.add_argument("--fallback-profiles", type=Path, help="film model 5: the model 3 profiles, for the six films the "
+                    "experimental branch does not ship")
     a = ap.parse_args()
+    global FALLBACK_PROFILES
+    FALLBACK_PROFILES = a.fallback_profiles
     if a.community_pairs_only and not a.community:
         ap.error("--community-pairs-only needs --community")
     start = json.loads(a.start.read_text(encoding="utf-8"))
@@ -100,6 +121,8 @@ def main() -> int:
                     table[film] = [c, m, y]  # slides are scanned, never printed
                     continue
                 opts = dict(BASE, stock=film, paper=paper, **{"film-model": a.model})
+                if a.spectral_method:
+                    opts["spectral-method"] = a.spectral_method
                 dm, dy, residual, iterations = fit(worker, opts)
                 worst = max(worst, residual)
                 if m + dm < 0.0 or y + dy < 0.0:

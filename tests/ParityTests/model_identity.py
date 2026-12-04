@@ -7,7 +7,7 @@ configuration, whether the pixels are identical; exit code 1 when any listed mod
 
 Usage:
   python model_identity.py <baseline SpektraStillRenderer.exe> <candidate SpektraStillRenderer.exe> [--models 1 2 3]
-                           [--size 1500x1000] [--tile 512]
+                           [--size 1500x1000] [--tile 512] [--candidate-model 5] [--spectral-method hanatos2025]
 """
 import argparse
 import hashlib
@@ -51,6 +51,10 @@ def main() -> int:
     parser.add_argument("--models", nargs="+", default=["1", "2", "3"])
     parser.add_argument("--size", default="1500x1000")
     parser.add_argument("--tile", type=int, default=0, help="also force tiles of this size (renderer environment)")
+    parser.add_argument("--candidate-model", help="render the candidate with this film model instead (a new model that must "
+                        "still equal the previous one before its own changes)")
+    parser.add_argument("--spectral-method", help="render both with this spectral reconstruction (renderer default: "
+                        "hanatos2026)")
     args = parser.parse_args()
     width, height = map(int, args.size.split("x"))
     image = scene(width, height)
@@ -62,9 +66,12 @@ def main() -> int:
         for model in args.models:
             for name, extra in CONFIGS.items():
                 options = {**BASE, **extra}
+                if args.spectral_method:
+                    options["spectral-method"] = args.spectral_method
                 if model != "1":
                     options["film-model"] = model
-                same = digest(baseline.render(image, options)) == digest(candidate.render(image, options))
+                candidate_options = dict(options, **{"film-model": args.candidate_model}) if args.candidate_model else options
+                same = digest(baseline.render(image, options)) == digest(candidate.render(image, candidate_options))
                 differing += not same
                 print(f"model {model}  {name:34s} {'identical' if same else 'DIFFERENT'}", flush=True)
     finally:

@@ -246,6 +246,11 @@ constexpr Option<ColorSpace> kOutputColorSpaces[] = {
 constexpr Option<RgbToRawMethod> kUpsampling[] = {
     {"hanatos2026", RgbToRawMethod::Hanatos2026}, {"hanatos2025", RgbToRawMethod::Hanatos2025},
     {"mallett2019", RgbToRawMethod::Mallett2019},
+    // Film model 5 only (the renderer refuses them for models 1-4): reflectance tables of the reference's experimental
+    // branch (Arctic 2026 beta 04 and Mallett 2019 as a reflectance table, Andrea Volpato) and Athanor 2026 beta 2.1
+    // (Paulo Cunha Martins - Alchemy Color). "mallett2019" keeps its matrix in every film model.
+    {"arctic2026beta04", RgbToRawMethod::Arctic2026Beta04}, {"athanor2026beta2_1", RgbToRawMethod::Athanor2026Beta21},
+    {"mallett2019_reflectance", RgbToRawMethod::Mallett2019Reflectance},
 };
 
 constexpr Option<DebugTap> kDebugTaps[] = {
@@ -327,7 +332,7 @@ void configure(RenderParams &p, std::string_view key, const std::string &value) 
     if (key == "input-color") p.inputColorSpace = select(value, kInputColorSpaces);
     else if (key == "output-color") p.outputColorSpace = select(value, kOutputColorSpaces);
     else if (key == "spectral-method") p.rgbToRawMethod = select(value, kUpsampling);
-    else if (key == "film-model") p.filmModel = integer(value, 1, 4);
+    else if (key == "film-model") p.filmModel = integer(value, 1, 5);
     else if (key == "debug-tap") p.debugTap = select(value, kDebugTaps);
     else if (key == "mode") {
         p.process = select(value, kProcesses);
@@ -385,8 +390,8 @@ RenderParams readParameters(const std::vector<std::string> &args) {
         const std::string_view name(args[arg]);
         if (name == "--stock") params.film = stockIndex(args[arg + 1], true);
         if (name == "--paper") params.paper = stockIndex(args[arg + 1], false);
-        // The stock defaults below come from the film model's own tables (film model 3 has its own data set).
-        if (name == "--film-model") params.filmModel = integer(args[arg + 1], 1, 4);
+        // The stock defaults below come from the film model's own tables (film models 3 and 5 have their own data sets).
+        if (name == "--film-model") params.filmModel = integer(args[arg + 1], 1, 5);
     }
     setStockCalibration(params);
     for (std::size_t arg = 0; arg < args.size(); arg += 2) {

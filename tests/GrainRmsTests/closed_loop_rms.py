@@ -17,6 +17,11 @@ blur not in the area solve). See tests/ParityTests/README.md.
 
 Usage: python closed_loop_rms.py <SpektraStillRenderer.exe> [--tolerance 0.05] [--json out.json]
 Exit code 1 when a film model 2 case misses its target by more than the tolerance.
+
+Film model 5 (--model 5, 2026-12-04): the reference's experimental branch calibrates the RMS at the PEAK of the grain
+variance over the curve (437c8e6), so the measured statistic is the largest RMS over exposure patches 0.25 EV apart
+from -6 to +8 EV (mean of three neighbouring patches) instead of the RMS at net density 1.0; "look defaults" also includes the multiplicative unsharp mask after the
+final blur, and two cases use the stock presets ("Use stock RMS granularity", experimental grain.toml).
 """
 import argparse
 import json
@@ -55,6 +60,13 @@ CASES = [
     ("kodak_ektar_100", (5.0, 5.0, 5.0)),
     ("fujifilm_c200", (9.0, 9.0, 9.0)),
 ]
+
+
+MODEL5_REGIMES = [(f"m5 {name}", dict(options, **{"film-model": "5"}), True)
+                  for name, options in (("single layer", dict(MODEL_ONLY, **{"grain-sublayers": "false"})),
+                                        ("sublayers", dict(MODEL_ONLY, **{"grain-sublayers": "true"})),
+                                        ("look defaults", {"grain-sublayers": "true"}))]
+MODEL5_STOCK_CASES = [("kodak_portra_400", (4.5, 4.5, 4.5)), ("kodak_vision3_500t", (9.0, 13.0, 30.0))]
 
 
 def patches() -> np.ndarray:
@@ -99,22 +111,42 @@ def at_density_one(density: np.ndarray, rms: np.ndarray) -> "list[float | None]"
     return out
 
 
+def peak_rms(rms: np.ndarray) -> "list[float]":
+    """Film model 5: the RMS peak over exposure. A mean over three neighbouring patches (0.75 EV, the peak is broad)
+    keeps the maximum of noisy per-patch estimates from reading high."""
+    kernel = np.ones(3) / 3.0
+    return [float(np.convolve(rms[:, ch], kernel, mode="valid").max()) for ch in range(3)]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("exe")
     ap.add_argument("--tolerance", type=float, default=0.05)
     ap.add_argument("--json")
+    ap.add_argument("--model", default="2", choices=("2", "5"))
     a = ap.parse_args()
+    global LEVELS, HEIGHT
+    model5 = a.model == "5"
+    if model5:
+        # The variance peak can lie far from net density 1.0 (a fast or slow sub-layer), so the whole curve is covered.
+        LEVELS = [0.18 * 2.0 ** k for k in np.arange(-6.0, 8.01, 0.25)]
+        HEIGHT = 800
+    regimes = MODEL5_REGIMES if model5 else REGIMES
+    cases = [(stock, target, False) for stock, target in CASES]
+    if model5:
+        cases += [(stock, target, True) for stock, target in MODEL5_STOCK_CASES]
     img = patches()
     worker = Worker(a.exe)
     report, failures = [], 0
     try:
-        for stock, target in CASES:
+        for stock, target, stock_preset in cases:
             targets = {f"grain-rms-{ch}": str(v) for ch, v in zip("rgb", target)}
-            for regime, extra, checked in REGIMES:
+            if stock_preset:
+                targets = {"grain-rms-stock": "true"}
+            for regime, extra, checked in regimes:
                 opts = dict(BASE, stock=stock, **targets, **extra)
                 density, rms = measure(worker, opts, img)
-                measured = at_density_one(density, rms)
+                measured = peak_rms(rms) if model5 else at_density_one(density, rms)
                 ratios = [None if m is None else m / t for m, t in zip(measured, target)]
                 bad = checked and any(r is None or abs(r - 1.0) > a.tolerance for r in ratios)
                 failures += bad

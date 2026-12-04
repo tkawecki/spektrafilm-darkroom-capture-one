@@ -8,7 +8,10 @@
 3. Neutral grey: a scene mid grey (0.184) printed with the panel's defaults as in fit_neutral_print_filters.py prints
    neutral; reports the worst |log(R/G)|, |log(B/G)| per film model over every pair with a community film or paper.
 
-Usage: python community_stocks.py <candidate SpektraStillRenderer.exe> [--baseline <exe>] [--models 3 4]
+Usage: python community_stocks.py <candidate SpektraStillRenderer.exe> [--baseline <exe>] [--models 3 4 5]
+
+Film model 5 (2026-12-04): included by default; the identity check (1.) covers only the models the baseline knows
+(--identity-models, default 1-4); in model 5 the ramp is also rendered with RMS grain from the stock presets.
 Exit code 1 on a failure.
 """
 from __future__ import annotations
@@ -117,7 +120,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("candidate")
     parser.add_argument("--baseline")
-    parser.add_argument("--models", nargs="+", default=["1", "2", "3", "4"])
+    parser.add_argument("--models", nargs="+", default=["1", "2", "3", "4", "5"])
+    parser.add_argument("--identity-models", nargs="+", default=["1", "2", "3", "4"])
     args = parser.parse_args()
     failures: list[str] = []
     candidate = Worker(args.candidate)
@@ -125,7 +129,7 @@ def main() -> int:
         if args.baseline:
             baseline = Worker(args.baseline)
             try:
-                if identity(baseline, candidate, args.models):
+                if identity(baseline, candidate, [m for m in args.models if m in args.identity_models]):
                     failures.append("earlier stock pairs differ")
             finally:
                 baseline.close()
@@ -138,6 +142,10 @@ def main() -> int:
                                **{"film-model": model})
                 for name, image in (("chart", chart), ("ramp", ramp)):
                     check_output(candidate.render(image, options), f"model {model} {film} {name}", failures)
+                    renders += 1
+                if model == "5":
+                    rms = dict(options, **{"grain-model": "rms", "grain-rms-stock": "true"})
+                    check_output(candidate.render(ramp, rms), f"model {model} {film} ramp, RMS grain", failures)
                     renders += 1
             for paper in stocks.COMMUNITY_PAPERS:
                 negatives = [*REFERENCE_NEGATIVES, *(f for f in stocks.COMMUNITY_FILMS if film_type(f) == "negative")]
