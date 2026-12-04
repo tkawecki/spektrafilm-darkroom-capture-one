@@ -114,6 +114,7 @@ internal static class Program
             // Film model 5 (Langmuir DIR): no warning at the default amount, the limit described from 1.1 effective strength.
             Check(DirWarning(1,1,1,true,true) is null&&DirWarning(1.1,1,1,true,true) is null&&DirWarning(1.2,1,1,true,true) is string m5&&m5.Contains("Film model 5")&&!m5.Contains("can reverse tones"),"film model 5 DIR warning must start lower and describe the limit");
             CommunityStocks();
+            CameraFilter();
             Console.WriteLine($"PASS {checks} Print/Scan capability, honest gating and preservation assertions.");return 0;
         }catch(Exception error){Console.Error.WriteLine(error.GetBaseException());return 1;}
         finally{((IDisposable)view).Dispose();}
@@ -142,6 +143,53 @@ internal static class Program
 
         // Community stocks (Negs, stocks.json "Group": "community") are listed after every other stock, each with the
         // label prefix "Community · "; the earlier stocks keep their ids and alphabetical order.
+        // Camera (taking) colour filters (2026-12-04): a per-look choice, "none" for new and older looks, every panel id
+        // known to the renderer table, unknown ids kept, active in print and scan, and the colour-only LUT keeps the
+        // filter's auto exposure compensation of a metering look.
+        void CameraFilter()
+        {
+            string[] Args()=>(string[])type.GetMethod("RendererOptions",Flags)!.Invoke(view,new object?[]{holder.Value,"prophoto","srgb",false,false})!;
+            string Arg(string[] args,string key){var index=Array.IndexOf(args,"--"+key);if(index<0||index+1>=args.Length)throw new Exception("missing renderer option --"+key);return args[index+1];}
+            Dictionary<string,string> Saved()=>JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(Call("CaptureSettings"))).GetProperty("Selections").Deserialize<Dictionary<string,string>>()!;
+            var settingsType=type.GetNestedType("Settings",Flags)!;
+            holder.Value=Look("print");
+            Call("LoadSettings",new object?[]{null});Call("UpdateCapabilities");
+            Check(Arg(Args(),"camera-filter")=="none"&&Saved()["camera-filter"]=="none","Defaults must have no camera filter");
+            foreach(var mode in new[]{"print","scan"}){holder.Value=Look(mode);Call("UpdateCapabilities");Check(Enabled("choices","camera-filter"),"camera filter inactive in "+mode);}
+            holder.Value=Look("print");
+            var old=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"quality-defaults\":\"2\",\"film-model\":\"4\"},\"Switches\":{}}",settingsType)!;
+            var warm=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"quality-defaults\":\"2\",\"film-model\":\"5\",\"camera-filter\":\"hoya_w4\"},\"Switches\":{}}",settingsType)!;
+            var future=JsonSerializer.Deserialize("{\"Numbers\":{},\"Selections\":{\"quality-defaults\":\"2\",\"camera-filter\":\"hoya_future\"},\"Switches\":{}}",settingsType)!;
+            Call("LoadSettings",warm);
+            Check(Arg(Args(),"camera-filter")=="hoya_w4"&&Saved()["camera-filter"]=="hoya_w4","a saved camera filter must render and save back unchanged");
+            // Loaded after a look with a filter, so a missing key cannot pass by keeping the previous selection.
+            Call("LoadSettings",old);
+            Check(Arg(Args(),"camera-filter")=="none"&&Saved()["camera-filter"]=="none","a look saved without the key must load with no camera filter");
+            Call("LoadSettings",future);
+            Check(Arg(Args(),"camera-filter")=="hoya_future"&&Saved()["camera-filter"]=="hoya_future","an unknown camera filter must be kept, not replaced");
+            Call("LoadSettings",warm);
+            var filterBox=(System.Windows.Controls.ComboBox)Control("choices","camera-filter");
+            Check(Arg(Args(),"camera-filter")=="hoya_w4"&&!filterBox.ItemsSource.Cast<object>().Any(item=>((string)item.GetType().GetProperty("Id")!.GetValue(item)!)=="hoya_future"),"the unknown filter of one look must not stay in the list for the next");
+            // Every panel id exists in the renderer's generated table (and the other way round).
+            var ids=(string[])type.GetProperty("CameraFilterIds",Flags)!.GetValue(null)!;
+            var repository=new DirectoryInfo(Directory.GetCurrentDirectory());
+            while(repository is not null&&!File.Exists(Path.Combine(repository.FullName,"upstream-ofx","src","SpektraCameraFilters.generated.h")))repository=repository.Parent;
+            Check(repository is not null,"run from the repository: upstream-ofx/src/SpektraCameraFilters.generated.h not found");
+            var header=File.ReadAllText(Path.Combine(repository!.FullName,"upstream-ofx","src","SpektraCameraFilters.generated.h"));
+            var idsBlock=header[header.IndexOf("kSpektraCameraFilterIds",StringComparison.Ordinal)..header.IndexOf("};",header.IndexOf("kSpektraCameraFilterIds",StringComparison.Ordinal),StringComparison.Ordinal)];
+            var rendererIds=System.Text.RegularExpressions.Regex.Matches(idsBlock,@"""(\w+)""").Select(m=>m.Groups[1].Value).ToArray();
+            Check(ids[0]=="none"&&ids.Skip(1).OrderBy(x=>x).SequenceEqual(rendererIds.OrderBy(x=>x))&&ids.Distinct().Count()==ids.Length,"panel camera filters must match the renderer table");
+            Check(ids.Skip(1).ToArray().SequenceEqual(rendererIds),"panel camera filters must keep the renderer table order");
+            // Colour-only LUT: metering is off there; a metering look keeps the filter's compensation, others send nothing new.
+            var lut=assembly.GetType("NativeColorLut",true)!.GetMethod("ColorOnlyOptions",Flags)!;
+            string[] Lut(params string[] a)=>(string[])lut.Invoke(null,new object[]{a})!;
+            var withFilter=Lut("--camera-filter","hoya_w4","--auto-exposure","true");
+            Check(Arg(withFilter,"auto-exposure")=="false"&&Arg(withFilter,"camera-filter-auto-exposure")=="true","LUT of a metering look with a filter must keep its compensation");
+            Check(Array.IndexOf(Lut("--camera-filter","hoya_w4","--auto-exposure","false"),"--camera-filter-auto-exposure")<0,"LUT without metering must not compensate the filter");
+            Check(Array.IndexOf(Lut("--camera-filter","none","--auto-exposure","true"),"--camera-filter-auto-exposure")<0,"LUT without a filter must not gain options");
+            Call("LoadSettings",new object?[]{null});holder.Value=Look("print");Call("UpdateCapabilities");
+        }
+
         void CommunityStocks()
         {
             var optionsType=assembly.GetType("LookOptions",true)!;var stockType=assembly.GetType("Stock",true)!;

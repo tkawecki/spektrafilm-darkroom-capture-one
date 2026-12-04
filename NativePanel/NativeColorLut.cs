@@ -32,6 +32,11 @@ internal static class NativeColorLut
         if (arguments.Length % 2 != 0) throw new ArgumentException("Incomplete renderer options.");
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var i = 0; i < arguments.Length; i += 2) options[arguments[i]] = arguments[i + 1];
+        // A camera filter's light loss is a fixed property of the look, not of the image: a look that meters keeps the
+        // filter's mid-grey compensation in the LUT although the LUT itself is baked without metering.
+        if (options.GetValueOrDefault("--camera-filter") is { } filter && filter != "none"
+            && options.GetValueOrDefault("--auto-exposure") == "true")
+            options["--camera-filter-auto-exposure"] = "true";
         foreach (var (key, value) in new (string, string)[]
         {
             ("input-color", "srgb"), ("output-color", "srgb"), ("auto-exposure", "false"),

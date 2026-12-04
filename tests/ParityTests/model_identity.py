@@ -8,6 +8,7 @@ configuration, whether the pixels are identical; exit code 1 when any listed mod
 Usage:
   python model_identity.py <baseline SpektraStillRenderer.exe> <candidate SpektraStillRenderer.exe> [--models 1 2 3]
                            [--size 1500x1000] [--tile 512] [--candidate-model 5] [--spectral-method hanatos2025]
+                           [--candidate-option camera-filter=none]
 """
 import argparse
 import hashlib
@@ -55,7 +56,11 @@ def main() -> int:
                         "still equal the previous one before its own changes)")
     parser.add_argument("--spectral-method", help="render both with this spectral reconstruction (renderer default: "
                         "hanatos2026)")
+    parser.add_argument("--candidate-option", action="append", default=[], metavar="KEY=VALUE",
+                        help="extra renderer option for the candidate only (e.g. camera-filter=none: a new option at its "
+                        "default must not change any render)")
     args = parser.parse_args()
+    candidate_extra = dict(option.split("=", 1) for option in args.candidate_option)
     width, height = map(int, args.size.split("x"))
     image = scene(width, height)
     env = {"SPEKTRAFILM_VULKAN_TILE_WIDTH": str(args.tile), "SPEKTRAFILM_VULKAN_TILE_HEIGHT": str(args.tile)} \
@@ -71,6 +76,7 @@ def main() -> int:
                 if model != "1":
                     options["film-model"] = model
                 candidate_options = dict(options, **{"film-model": args.candidate_model}) if args.candidate_model else options
+                candidate_options = dict(candidate_options, **candidate_extra)
                 same = digest(baseline.render(image, options)) == digest(candidate.render(image, candidate_options))
                 differing += not same
                 print(f"model {model}  {name:34s} {'identical' if same else 'DIFFERENT'}", flush=True)

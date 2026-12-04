@@ -151,6 +151,25 @@ AUTO_EXPOSURE = False  # --auto-exposure: automatic exposure on both sides (defa
 # print on that exposure, so only the pipelines are compared.
 REFLECTANCE_MIDGRAY_EV = -math.log2(0.184 / 0.32903068500484106)
 REFLECTANCE_MIDGRAY = False
+# --camera-filter: a camera (taking) colour filter on both sides (experimental b85bbfb, camera.color_filter). The
+# reference's own Hoya B&W filters load from its library; the other ids get the renderer's table
+# (upstream-ofx/tools/generate_camera_filters.py) through the reference's filter lookup.
+CAMERA_FILTER: str | None = None
+
+
+def patch_camera_filter(key: str) -> None:
+    from spektrafilm.model import color_filters
+    import spektrafilm.runtime.stages.filming as filming
+    if key in color_filters.COLOR_FILTER_SPECS or key == color_filters.NO_COLOR_FILTER:
+        return
+    tools = Path(__file__).resolve().parents[2] / "upstream-ofx" / "tools"
+    sys.path.insert(0, str(tools))
+    import generate_camera_filters as generator
+    table = {source.key: values for source, values in generator.load_all(tools.parent / "Resources" / "data-filters")}
+    if key not in table:
+        raise SystemExit(f"unknown camera filter {key}")
+    original = filming.color_filter_transmittance
+    filming.color_filter_transmittance = lambda k: table[k] if k in table and k == key else original(k)
 
 
 def patch_experimental() -> None:
@@ -175,6 +194,8 @@ def python_params(case: dict):
     from spektrafilm.runtime.params_builder import digest_params, init_params
     p = init_params(film_profile=case["stock"], print_profile=case["paper"])
     p.camera.auto_exposure = AUTO_EXPOSURE
+    if CAMERA_FILTER:
+        p.camera.color_filter = CAMERA_FILTER
     p.camera.exposure_compensation_ev = case.get("film_ev", 0.0)
     p.enlarger.print_exposure = 2.0 ** case.get("print_ev", 0.0)
     # The renderer times the print for a 0 EV mid grey (SpektraPrintScan.comp printMidgrayExposureFactor), so film
@@ -225,6 +246,8 @@ def our_options(case: dict, params) -> dict:
         o["spectral-method"] = OUR_METHOD or METHOD
     if AUTO_EXPOSURE:
         o["auto-exposure"] = "true"
+    if CAMERA_FILTER:
+        o["camera-filter"] = CAMERA_FILTER
     o.update(case.get("ours", {}))
     if case.get("scanner"):
         # The renderer takes the scanner blur as MTF50 and the unsharp radius in film um; film pixel = 35 mm / long edge.
@@ -285,15 +308,21 @@ def main() -> int:
                     "reflectance methods expose mid grey 0.2525 log above the reference without it, by design)")
     ap.add_argument("--reflectance-midgray", action="store_true", help="with a film model 5 reflectance --method and "
                     "automatic exposure off: give Python the renderer's mid-grey exposure (+0.838 EV, print timed on it)")
+    ap.add_argument("--camera-filter", help="camera (taking) colour filter on both sides (with --reference experimental)")
     a = ap.parse_args()
     sys.path.insert(0, a.reference_src)
-    global EXPERIMENTAL, OUR_FILTERS, METHOD, OUR_METHOD, AUTO_EXPOSURE, REFLECTANCE_MIDGRAY
+    global EXPERIMENTAL, OUR_FILTERS, METHOD, OUR_METHOD, AUTO_EXPOSURE, REFLECTANCE_MIDGRAY, CAMERA_FILTER
+    CAMERA_FILTER = a.camera_filter
     METHOD, OUR_METHOD, AUTO_EXPOSURE = a.method, a.our_method, a.auto_exposure
     REFLECTANCE_MIDGRAY = a.reflectance_midgray
     EXPERIMENTAL = a.reference == "experimental"
     OUR_FILTERS = json.loads(a.our_filters.read_text(encoding="utf-8")) if a.our_filters else None
     if EXPERIMENTAL:
         patch_experimental()
+    if CAMERA_FILTER:
+        if not EXPERIMENTAL:
+            raise SystemExit("--camera-filter needs --reference experimental")
+        patch_camera_filter(CAMERA_FILTER)
     from spektrafilm.runtime.pipeline import SimulationPipeline
     from spektrafilm.runtime.topology import Tap
 

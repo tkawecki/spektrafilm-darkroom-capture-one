@@ -54,6 +54,10 @@ $files += 'FOTUFILM_LICENSE.txt', 'SPEKTRAFILM_LICENSE.txt', 'SOURCE.md' |
 # CC BY-SA 4.0): source, licences and credits, packaged as licenses\model5\.
 $files += 'SOURCE.md', 'SPEKTRAFILM_LICENSE.txt', 'luts\ATHANOR_LICENSE-DATA.md', 'luts\ATHANOR_CREDITS.md' |
     ForEach-Object { "upstream-ofx\Resources\data-model5\$_" }
+# Camera (taking) colour filters: source, spektrafilm's licence of its Hoya B&W curves (GPL-3.0), and the licence notice
+# and metadata of photobiologyFilters (Pedro J. Aphalo, GPL >= 2), packaged as licenses\filters\.
+$files += 'SOURCE.md', 'spektrafilm\LICENSE', 'photobiologyFilters\LICENSE-NOTICE.md', 'photobiologyFilters\DESCRIPTION' |
+    ForEach-Object { "upstream-ofx\Resources\data-filters\$_" }
 
 try {
     foreach ($relative in $files) {
@@ -61,9 +65,10 @@ try {
         if ($source.PSIsContainer -or ($source.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected an ordinary file at $relative"
         }
-        $destination = Join-Path $package ((($relative -replace '^docs\\manual-en\\', 'manual\') -replace
+        $destination = Join-Path $package (((($relative -replace '^docs\\manual-en\\', 'manual\') -replace
             '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\') -replace
-            '^upstream-ofx\\Resources\\data-model5\\(luts\\)?', 'licenses\model5\')
+            '^upstream-ofx\\Resources\\data-model5\\(luts\\)?', 'licenses\model5\') -replace
+            '^upstream-ofx\\Resources\\data-filters\\', 'licenses\filters\')
         [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $destination))
         [IO.File]::Copy($source.FullName, $destination)
     }

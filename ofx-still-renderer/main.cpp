@@ -1,4 +1,5 @@
 #include "SpektraProfileCurves.h"
+#include "SpektraCameraFilters.generated.h"
 #include "SpektraRenderer.h"
 
 #include <algorithm>
@@ -182,6 +183,8 @@ constexpr BooleanOption kBooleanOptions[] = {
     {"uv-enabled", &RenderParams::cameraUvFilterEnabled},
     {"ir-enabled", &RenderParams::cameraIrFilterEnabled},
     {"auto-exposure", &RenderParams::autoExposure},
+    // The panel's colour-only LUT bakes without metering; a look that meters keeps its camera filter compensation.
+    {"camera-filter-auto-exposure", &RenderParams::cameraColorFilterAutoExposure},
     {"film-base-enabled", &RenderParams::filmBaseEnabled},
     {"print-base-enabled", &RenderParams::printBaseEnabled},
     {"film-aging-enabled", &RenderParams::filmAgingEnabled},
@@ -282,6 +285,14 @@ constexpr Option<ProcessMode> kProcesses[] = {
     {"scan_inverted", ProcessMode::ScanNegative}, {"process_negative", ProcessMode::ProcessNegative},
 };
 
+// Camera (taking) colour filter id -> RenderParams::cameraColorFilter (0 = none, else 1 + table index).
+int32_t cameraFilterIndex(const std::string &id) {
+    if (id == "none") return 0;
+    for (uint32_t index = 0; index < spektrafilm::kSpektraCameraFilterCount; ++index)
+        if (id == spektrafilm::kSpektraCameraFilterIds[index]) return static_cast<int32_t>(index + 1u);
+    throw std::invalid_argument("Unknown camera filter: " + id);
+}
+
 int stockIndex(const std::string &id, bool film) {
     const auto count = film ? kSpektraFilmCount : kSpektraPaperCount;
     for (uint32_t index = 0; index < count; ++index) {
@@ -333,6 +344,7 @@ void configure(RenderParams &p, std::string_view key, const std::string &value) 
     else if (key == "output-color") p.outputColorSpace = select(value, kOutputColorSpaces);
     else if (key == "spectral-method") p.rgbToRawMethod = select(value, kUpsampling);
     else if (key == "film-model") p.filmModel = integer(value, 1, 5);
+    else if (key == "camera-filter") p.cameraColorFilter = cameraFilterIndex(value);
     else if (key == "debug-tap") p.debugTap = select(value, kDebugTaps);
     else if (key == "mode") {
         p.process = select(value, kProcesses);
@@ -413,6 +425,8 @@ RenderParams readParameters(const std::vector<std::string> &args) {
         params.filmFormat = FilmFormat::Standard35;
         params.cameraUvFilterEnabled = false;
         params.cameraIrFilterEnabled = false;
+        params.cameraColorFilter = 0;
+        params.cameraColorFilterAutoExposure = false;
         params.filmExposureEv = 0;
         params.autoExposure = false;
         params.filmPushPullMode = PushPullMode::Standard;

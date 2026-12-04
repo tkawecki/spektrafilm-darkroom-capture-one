@@ -89,6 +89,8 @@ internal sealed partial class SpatialPreview : IDisposable
     private readonly Func<Guid, bool> useSelectedLook;
     private readonly Dictionary<string, NativeSlider> values = new();
     private readonly Dictionary<string, ComboBox> choices = new();
+    // The options each choice was built with; an "Unavailable filter" item added for one look is dropped for the next.
+    private readonly Dictionary<string, Choice[]> choiceOptions = new();
     private readonly Dictionary<string, CheckBox> toggles = new();
     private readonly Dictionary<string, string> curveSelections = new();
     private readonly List<Action> capabilityUpdates = new();
@@ -448,12 +450,13 @@ internal sealed partial class SpatialPreview : IDisposable
         {
             var baseline = defaults.Selections[key];
             var id = settings.Selections?.GetValueOrDefault(key) ?? baseline;
-            var options = (Choice[])chooser.ItemsSource;
-            if (key is "camera-diffusion-family" or "print-diffusion-family" && !options.Any(item => item.Id == id))
-            {
+            var options = choiceOptions[key];
+            // An id this panel does not know (a look from a newer panel) is kept and shown, never replaced; the
+            // renderer refuses it with a readable message. Only this look gets the extra item.
+            if (key is "camera-diffusion-family" or "print-diffusion-family" or CameraFilterKey && !options.Any(item => item.Id == id))
                 options = options.Append(new Choice(id, "Unavailable filter: " + id)).ToArray();
+            if (!ReferenceEquals(chooser.ItemsSource, options))
                 chooser.ItemsSource = options;
-            }
             chooser.SelectedItem = Array.Find(options, item => item.Id == id) ?? Array.Find(options, item => item.Id == baseline);
         }
         var colorId = settings.Selections?.GetValueOrDefault("input-color");
@@ -561,6 +564,7 @@ internal sealed partial class SpatialPreview : IDisposable
         halationChannels.Children.Add(halationStockHint);
         halation.Children.Add(halationChannels);
         body.Children.Add(Section("Halation and scatter", halation));
+        body.Children.Add(MakeCameraFilter());
         body.Children.Add(MakeDiffusion("camera", "Camera diffusion"));
         body.Children.Add(MakeDiffusion("print", "Print diffusion"));
 
@@ -981,6 +985,7 @@ internal sealed partial class SpatialPreview : IDisposable
         AutomationProperties.SetName(chooser, title);
         chooser.SelectionChanged += (_, _) => OnSettingsChanged();
         choices.Add(key, chooser);
+        choiceOptions.Add(key, items);
         return chooser;
     }
 
@@ -2649,7 +2654,7 @@ internal sealed partial class SpatialPreview : IDisposable
         for (var index = 0; index < arguments.Length; index += 2)
         {
             var option = arguments[index];
-            if (option is "--stock" or "--paper" or "--mode" or "--film-model" or "--input-color" or "--output-color" or "--grain-model" or "--camera-diffusion-family"
+            if (option is "--stock" or "--paper" or "--mode" or "--film-model" or "--input-color" or "--output-color" or "--grain-model" or "--camera-diffusion-family" or "--camera-filter"
                 or "--auto-exposure" or "--auto-exposure-meter" or "--film-exposure" or "--print-exposure"
                 or "--print-diffusion-family" or "--halation-amount" or "--scatter-amount" or "--scanner-enabled"
                 or "--enlarger-scale")

@@ -173,3 +173,13 @@ Both mean that a look with "RMS 10" shows less grain than the stock's RMS 10. Th
 `apertureVarianceAfterBlur` (final blur sigma in film um; checked against a blurred white-noise simulation: sigma
 11.8 um leaves RMS 0.69, the renderer's default 7.17 um 0.81, as measured). Model 2: 1.00-1.04 of the target in all
 three regimes for the five cases; model 1 unchanged.
+
+## Camera colour filters (2026-12-04)
+
+`stage_parity.py --reference experimental --camera-filter <id>` sets `camera.color_filter` in the reference (its own
+Hoya B&W filters load from its library; the other ids get the renderer's table from
+`upstream-ofx/tools/generate_camera_filters.py`) and `--camera-filter` in the renderer. `camera_filter_check.py
+<renderer>` checks every filter in film models 1-5 without a reference (finite output, warming/cooling direction and
+order on grey, neutral grey for the reflectance tables and Mallett 2019 in model 5, brightness with auto exposure).
+`model_identity.py --candidate-option camera-filter=none` proves that the new option at its default changes nothing.
+Results: `docs/LENS-FILTERS-PROGRESS.md`.

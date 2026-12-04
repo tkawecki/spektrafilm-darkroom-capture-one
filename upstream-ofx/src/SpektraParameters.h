@@ -210,6 +210,14 @@ struct RenderParams {
   float cameraUvCutNm = 410.0f;
   bool cameraIrFilterEnabled = false;
   float cameraIrCutNm = 675.0f;
+  // Spektrafilm C1 camera (taking) colour filter (2026-12-04, after the reference's experimental branch, b85bbfb):
+  // 0 = none, otherwise 1 + the index in kSpektraCameraFilterIds (SpektraCameraFilters.generated.h). Its spectral
+  // transmittance multiplies the film sensitivity of every spectral reconstruction in every film model.
+  int32_t cameraColorFilter = 0;
+  // Set when the film exposure is auto exposed although autoExposure is false: the tiled path meters once and clears
+  // autoExposure, and the panel's colour-only LUT bakes without metering a look that meters. With a camera filter,
+  // auto exposure lands the filtered mid grey at the unfiltered exposure (cameraColorFilterCompensated).
+  bool cameraColorFilterAutoExposure = false;
 
   float filmExposureEv = 0.0f;
   bool autoExposure = false;
@@ -422,6 +430,22 @@ enum ColorAdaptationFlag : uint32_t {
 // Spektrafilm C1 film model 3 (2026-11-23): the stock tables generated from the Python reference's profiles
 // (SpektraProfileCurves.h dataSet 3); models 1 and 2 keep the tables they were made with (dataSet 1).
 // Spektrafilm C1 film model 5 (2026-12-04): the tables of the reference's experimental branch (dataSet 5).
+// With auto exposure the reference meters the filtered film raw (experimental b85bbfb: the camera filter sits before
+// auto exposure), so the filter's light loss is metered away and the print is timed on the filtered, auto-exposed mid
+// grey (_midgray_autoexposure_scale). This renderer meters the input luminance, so with a filter and auto exposure
+// the film response is scaled once by 1 / mean(raw of the filtered 18.4% grey) (print timing included), and the
+// metered EV gets the change the filter makes to the reference's raw metering of the image
+// (SpektraVulkanRenderer.cpp, cameraFilterMeteringCorrectionEv). Without auto exposure the film simply gets less
+// light, as in the reference.
+// The camera filter a render uses: none in Process Negative (no camera).
+inline int32_t effectiveCameraColorFilter(const RenderParams &params) {
+  return params.process == ProcessMode::ProcessNegative ? 0 : params.cameraColorFilter;
+}
+
+inline bool cameraColorFilterCompensated(const RenderParams &params) {
+  return effectiveCameraColorFilter(params) != 0 && (params.autoExposure || params.cameraColorFilterAutoExposure);
+}
+
 inline int32_t profileDataSet(const RenderParams &params) {
   return params.filmModel >= 5 ? 5 : params.filmModel >= 3 ? 3 : 1;
 }

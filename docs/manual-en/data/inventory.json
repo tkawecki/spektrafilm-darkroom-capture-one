@@ -1,12 +1,12 @@
 {
- "note": "Generated from the deployed panel (NativePanel 9C798112) by the copy-only hook command manual-inventory, 2026-11-20 (toggle \"Blur grain as light\" added from the panel of 2026-11-20 23:59; Viewer resolution and drag preview from the panel of 2026-11-21 11:25, Selected = panel default; Preflash exposure step from the panel of 2026-11-21 13:36). Panel Defaults; Active* = enabled in Print, Scan and inverted Scan. Automatic film exposure and Metering moved to one row under Defaults and Look versions and copying moved under it, with Section paths and order from the panel DBF9B315 deployed 2026-11-21 at 16:01 (manual-inventory on the copy); export description text and \"Resume interrupted export…\" (shown only after an interrupted export) from the recipe export panel of 2026-11-22.",
+ "note": "Generated from the deployed panel (NativePanel 9C798112) by the copy-only hook command manual-inventory, 2026-11-20 (toggle \"Blur grain as light\" added from the panel of 2026-11-20 23:59; Viewer resolution and drag preview from the panel of 2026-11-21 11:25, Selected = panel default; Preflash exposure step from the panel of 2026-11-21 13:36). Panel Defaults; Active* = enabled in Print, Scan and inverted Scan. Automatic film exposure and Metering moved to one row under Defaults and Look versions and copying moved under it, with Section paths and order from the panel DBF9B315 deployed 2026-11-21 at 16:01 (manual-inventory on the copy); export description text and \"Resume interrupted export…\" (shown only after an interrupted export) from the recipe export panel of 2026-11-22. Camera filter section (choice camera-filter) added by hand from the panel source of 2026-12-04 (lens filters, not deployed).",
  "counts": {
   "toggle": 28,
   "button": 38,
-  "text": 42,
-  "choice": 19,
+  "text": 44,
+  "choice": 20,
   "slider": 199,
-  "section": 33
+  "section": 34
  },
  "controls": [
   {
@@ -1380,6 +1380,64 @@
    "Visible": false,
    "ActiveInScan": false,
    "ActiveInScanInvert": false
+  },
+  {
+   "Kind": "section",
+   "Section": "Spektrafilm optics",
+   "Label": "Camera filter",
+   "Enabled": true,
+   "Visible": true,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
+  },
+  {
+   "Kind": "text",
+   "Section": "Spektrafilm optics › Camera filter",
+   "Text": "Filter in front of the lens",
+   "Enabled": true,
+   "Visible": true,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
+  },
+  {
+   "Kind": "choice",
+   "Section": "Spektrafilm optics › Camera filter",
+   "Label": "Filter in front of the lens",
+   "Key": "camera-filter",
+   "Selected": "none",
+   "Options": [
+    "none = None",
+    "hoya_w2 = Hoya W2 warming (+2.4 decamired, ≈81B)",
+    "hoya_w4 = Hoya W4 warming (+4.1 decamired, ≈81D)",
+    "hoya_w10 = Hoya W10 warming (+9.6 decamired)",
+    "hoya_w12 = Hoya W12 warming (+11.3 decamired, ≈85)",
+    "hoya_c2 = Hoya C2 cooling (−2.0 decamired, ≈82A)",
+    "hoya_c4 = Hoya C4 cooling (−4.2 decamired, ≈82C)",
+    "hoya_c8 = Hoya C8 cooling (−7.9 decamired, ≈80C)",
+    "hoya_c12 = Hoya C12 cooling (−9.3 decamired)",
+    "hoya_82a = Hoya 82A cooling (−2.0 decamired, measured)",
+    "hoya_fl_day = Hoya FL-Day fluorescent correction (magenta)",
+    "hoya_fl_w = Hoya FL-W fluorescent correction (strong magenta)",
+    "hoya_skylight_1b = Hoya Skylight 1B (+0.9 decamired, measured)",
+    "hoya_x0 = Hoya X0 yellow-green (B&W contrast)",
+    "hoya_x1 = Hoya X1 green (B&W contrast)",
+    "hoya_y2 = Hoya Y2 yellow (B&W contrast)",
+    "hoya_ya3 = Hoya YA3 deep yellow (B&W contrast)",
+    "hoya_r1 = Hoya R1 red (B&W contrast)"
+   ],
+   "Enabled": true,
+   "Visible": true,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
+  },
+  {
+   "Kind": "text",
+   "Section": "Spektrafilm optics › Camera filter",
+   "Text": "Changes the light reaching the film. Automatic film exposure compensates its brightness, not its colour.",
+   "Enabled": true,
+   "Visible": true,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
   },
   {
    "Kind": "section",

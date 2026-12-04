@@ -577,6 +577,18 @@ window.MANUAL_INDEX = [
 "k": "Spektrafilm optics › Halation and scatter Optics"
 },
 {
+"t": "Camera filter",
+"u": "07-optics.html#camera-filter",
+"s": "Optics",
+"k": ""
+},
+{
+"t": "Filter in front of the lens",
+"u": "07-optics.html#filter-in-front-of-the-lens",
+"s": "Funkcja panelu",
+"k": "Spektrafilm optics › Camera filter Optics"
+},
+{
 "t": "Diffusion filters",
 "u": "07-optics.html#diffusion-filters",
 "s": "Optics",

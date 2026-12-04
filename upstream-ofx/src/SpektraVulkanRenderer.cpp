@@ -5,6 +5,7 @@
 #include "SpektraBaseDensity.h"
 #include "SpektraFilmAging.h"
 #include "SpektraAutoExposure.h"
+#include "SpektraCameraFilters.generated.h"
 
 #include <vulkan/vulkan.h>
 
@@ -548,6 +549,43 @@ std::vector<float> applyCameraBandPass(
   return filtered;
 }
 
+// Spektrafilm C1 camera (taking) colour filter (2026-12-04), as the reference's experimental branch applies it
+// (spektrafilm b85bbfb, runtime/stages/filming.py::_rgb_to_film_raw, GPLv3, Andrea Volpato): the filter's spectral
+// transmittance multiplies the film sensitivity before any spectral reconstruction builds its film response, with no
+// renormalization (the attenuation and colour cast are the intended effect). Methods that normalize each channel on
+// their own mid grey with this sensitivity (the reflectance tables; Mallett 2019 in film model 5) therefore keep
+// neutrals neutral, as in the reference. Not applied in Process Negative (no camera). Returns false when the filter
+// index or the film's wavelength grid does not match the generated table (380-780 nm, 5 nm).
+bool applyCameraColorFilter(
+  const ProfileCurveSet &filmCurves,
+  std::vector<float> &linearSensitivity,
+  const RenderParams &params
+) {
+  const int32_t filter = effectiveCameraColorFilter(params);
+  if (filter == 0) {
+    return true;
+  }
+  if (filter < 0 || filter > static_cast<int32_t>(kSpektraCameraFilterCount) ||
+      !filmCurves.wavelengths || filmCurves.wavelengthCount != kSpektraCameraFilterWavelengthCount ||
+      linearSensitivity.size() < static_cast<size_t>(kSpektraCameraFilterWavelengthCount) * 3u) {
+    return false;
+  }
+  for (uint32_t wavelength = 0; wavelength < kSpektraCameraFilterWavelengthCount; ++wavelength) {
+    const float expected = kSpektraCameraFilterFirstWavelengthNm +
+                           kSpektraCameraFilterWavelengthStepNm * static_cast<float>(wavelength);
+    if (std::abs(filmCurves.wavelengths[wavelength] - expected) > 1.0e-3f) {
+      return false;
+    }
+  }
+  const float *transmittance = kSpektraCameraFilterTransmittance[filter - 1];
+  for (uint32_t wavelength = 0; wavelength < kSpektraCameraFilterWavelengthCount; ++wavelength) {
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      linearSensitivity[wavelength * 3u + channel] *= transmittance[wavelength];
+    }
+  }
+  return true;
+}
+
 std::array<float, 9> makeMallettRawMatrix(
   const ProfileCurveSet &filmCurves,
   const std::vector<float> &linearSensitivity,
@@ -767,6 +805,107 @@ std::vector<double> sampleSpectraTableMitchell(
     for (double &value : neutral) value /= weightSum;
   }
   return neutral;
+}
+
+// Raw film exposure of an XYZ input through a packed film response table (4 floats per cell; `half` 0 = uncompressed,
+// 1 = with input gamut compression), with the Mitchell-cubic sampling of the shaders' hanatosRaw (B = C = 1/3,
+// clamped tc coordinates, mirrored indices, weight normalization, times b = X + Y + Z).
+std::array<double, 3> sampleFilmResponse(
+  const std::vector<float> &packedResponse,
+  const HanatosSpectraLutInfo &grid,
+  uint32_t half,
+  const double xyzInput[3]
+) {
+  std::array<double, 3> raw = {0.0, 0.0, 0.0};
+  const size_t width = grid.width;
+  const size_t height = grid.height;
+  if (width < 2u || height < 2u || packedResponse.size() < (half + 1u) * width * height * 4u) {
+    return raw;
+  }
+  const double b = xyzInput[0] + xyzInput[1] + xyzInput[2];
+  if (!std::isfinite(b) || !std::isfinite(xyzInput[0]) || !std::isfinite(xyzInput[1])) {
+    return raw;
+  }
+  const double x = std::clamp(xyzInput[0] / std::max(b, 1.0e-10), 0.0, 1.0);
+  const double y = std::clamp(xyzInput[1] / std::max(b, 1.0e-10), 0.0, 1.0);
+  const double tc[2] = {
+    std::clamp((1.0 - x) * (1.0 - x), 0.0, 1.0),
+    std::clamp(y / std::max(1.0 - x, 1.0e-10), 0.0, 1.0),
+  };
+  const size_t sizes[2] = {width, height};
+  int base[2];
+  double weights[2][4];
+  for (int axis = 0; axis < 2; ++axis) {
+    const double last = static_cast<double>(sizes[axis] - 1u);
+    const double coordinate = tc[axis] * last;
+    double fraction = 1.0;
+    if (coordinate >= last) {
+      base[axis] = static_cast<int>(sizes[axis]) - 2;
+    } else {
+      base[axis] = static_cast<int>(std::floor(coordinate));
+      fraction = coordinate - base[axis];
+    }
+    for (int k = 0; k < 4; ++k) weights[axis][k] = mitchellWeight(fraction + 1.0 - k);
+  }
+  const auto mirror = [](int index, size_t size) {
+    const int period = static_cast<int>(size) * 2 - 2;
+    int mirrored = index % period;
+    if (mirrored < 0) mirrored += period;
+    return mirrored < static_cast<int>(size) ? mirrored : period - mirrored;
+  };
+  const size_t halfOffset = static_cast<size_t>(half) * width * height;
+  double weightSum = 0.0;
+  for (int i = 0; i < 4; ++i) {
+    const size_t xi = static_cast<size_t>(mirror(base[0] - 1 + i, width));
+    for (int j = 0; j < 4; ++j) {
+      const size_t yj = static_cast<size_t>(mirror(base[1] - 1 + j, height));
+      const double weight = weights[0][i] * weights[1][j];
+      weightSum += weight;
+      const size_t offset = (halfOffset + xi * height + yj) * 4u;
+      for (uint32_t channel = 0; channel < 3u; ++channel) {
+        raw[channel] += weight * packedResponse[offset + channel];
+      }
+    }
+  }
+  for (double &value : raw) {
+    value = (weightSum != 0.0 ? value / weightSum : value) * std::max(b, 0.0);
+  }
+  return raw;
+}
+
+// Raw film exposure of an 18.4% grey (linear sRGB, as the print timing's filmLogRawLinearSrgb) through the film
+// response the shaders sample: Mallett's matrix, or the (uncompressed) response table. Input gamut compression
+// leaves this neutral unchanged (identity region of its knee).
+std::array<double, 3> filmMidgrayRaw(
+  const float *inputToReferenceXyz,
+  bool mallett,
+  const std::array<float, 9> &mallettMatrix,
+  const std::vector<float> &packedResponse,
+  const HanatosSpectraLutInfo &grid
+) {
+  constexpr double kMidgray = 0.184;
+  constexpr size_t kLinearSrgbMatrix = static_cast<size_t>(ColorSpace::Srgb) * 9u;
+  std::array<double, 3> raw = {0.0, 0.0, 0.0};
+  if (mallett) {
+    for (uint32_t channel = 0; channel < 3u; ++channel) {
+      raw[channel] = kMidgray * (static_cast<double>(mallettMatrix[channel * 3u]) + mallettMatrix[channel * 3u + 1u] +
+                                 mallettMatrix[channel * 3u + 2u]);
+    }
+    return raw;
+  }
+  if (!inputToReferenceXyz) {
+    return raw;
+  }
+  double xyz[3] = {0.0, 0.0, 0.0};
+  for (size_t row = 0; row < 3u; ++row) {
+    for (size_t column = 0; column < 3u; ++column) {
+      xyz[row] += static_cast<double>(inputToReferenceXyz[kLinearSrgbMatrix + row * 3u + column]) * kMidgray;
+    }
+  }
+  if (!(xyz[0] + xyz[1] + xyz[2] > 0.0)) {
+    return raw;
+  }
+  return sampleFilmResponse(packedResponse, grid, 0u, xyz);
 }
 
 std::vector<float> makeHanatosRawResponse(
@@ -2810,6 +2949,82 @@ float measureAutoExposureEv(
   return std::isfinite(ev) ? static_cast<float>(ev) : 0.0f;
 }
 
+// Spektrafilm C1 camera filters (2026-12-04): what the auto exposure meter depends on beyond the source, when a
+// camera filter is compensated (cameraColorFilterCompensated); all zero otherwise.
+struct CameraFilterMeterKey {
+  int32_t filter = 0;
+  int32_t film = -1;
+  int32_t filmModel = 0;
+  RgbToRawMethod method = RgbToRawMethod::Hanatos2026;
+  bool uvEnabled = false;
+  float uvCutNm = 0.0f;
+  bool irEnabled = false;
+  float irCutNm = 0.0f;
+  bool inputCompression = false;
+  int32_t inputColorSpace = -1;
+  bool operator==(const CameraFilterMeterKey &other) const {
+    return filter == other.filter && film == other.film && filmModel == other.filmModel && method == other.method &&
+           uvEnabled == other.uvEnabled && uvCutNm == other.uvCutNm && irEnabled == other.irEnabled &&
+           irCutNm == other.irCutNm && inputCompression == other.inputCompression &&
+           inputColorSpace == other.inputColorSpace;
+  }
+};
+
+CameraFilterMeterKey cameraFilterMeterKey(const RenderParams &params) {
+  if (!cameraColorFilterCompensated(params)) {
+    return {};
+  }
+  return {effectiveCameraColorFilter(params), params.film, params.filmModel, params.rgbToRawMethod,
+          params.cameraUvFilterEnabled, params.cameraUvFilterEnabled ? params.cameraUvCutNm : 0.0f,
+          params.cameraIrFilterEnabled, params.cameraIrFilterEnabled ? params.cameraIrCutNm : 0.0f,
+          (colorAdaptationFlags(params) & kColorAdaptationInputCompression) != 0u,
+          static_cast<int32_t>(params.inputColorSpace)};
+}
+
+// The film response tables of the metering depend on neither the input colour space nor the compression switch (both
+// halves are kept).
+CameraFilterMeterKey cameraFilterTableKey(const RenderParams &params) {
+  CameraFilterMeterKey key = cameraFilterMeterKey(params);
+  key.inputCompression = false;
+  key.inputColorSpace = -1;
+  return key;
+}
+
+// The pixels the auto exposure meters (measureAutoExposureEv): the reference's small preview for film models 4 and 5,
+// the earlier nearest-pixel preview for models 1-3. RGB as received (still encoded).
+autoexposure::Preview autoExposureMeteringPreview(const float *source, int32_t width, int32_t height,
+                                                   const RenderParams &params) {
+  if (params.filmModel >= 4) {
+    return autoexposure::referencePreview(source, width, height);
+  }
+  autoexposure::Preview preview;
+  autoExposurePreviewShape(width, height, preview.width, preview.height);
+  preview.rgb.reserve(static_cast<size_t>(preview.width) * static_cast<size_t>(preview.height) * 3u);
+  for (int32_t y = 0; y < preview.height; ++y) {
+    const int32_t sourceY = std::min(height - 1, static_cast<int32_t>((static_cast<int64_t>(y) * height) / preview.height));
+    for (int32_t x = 0; x < preview.width; ++x) {
+      const int32_t sourceX = std::min(width - 1, static_cast<int32_t>((static_cast<int64_t>(x) * width) / preview.width));
+      const float *pixel =
+        source + (static_cast<size_t>(sourceY) * static_cast<size_t>(width) + static_cast<size_t>(sourceX)) * 4u;
+      preview.rgb.insert(preview.rgb.end(), {static_cast<double>(pixel[0]), static_cast<double>(pixel[1]),
+                                             static_cast<double>(pixel[2])});
+    }
+  }
+  return preview;
+}
+
+// Linear RGB of an input pixel as the film exposure shader decodes it (decodeInputRgb).
+std::array<double, 3> decodeMeteredRgb(double r, double g, double b, int32_t colorSpace) {
+  const uint32_t *transferKinds = colorTransferKinds();
+  if (transferKinds && transferKinds[colorSpace] != 0u) {
+    const float *decodeLuts = colorDecodeLuts();
+    return {sampleTransferLut(static_cast<float>(r), colorSpace, decodeLuts),
+            sampleTransferLut(static_cast<float>(g), colorSpace, decodeLuts),
+            sampleTransferLut(static_cast<float>(b), colorSpace, decodeLuts)};
+  }
+  return {r, g, b};
+}
+
 bool isDefaultHalationStrength(const RenderParams &params) {
   return std::abs(params.halationStrengthR - 0.05f) <= 1.0e-6f &&
          std::abs(params.halationStrengthG - 0.015f) <= 1.0e-6f &&
@@ -3487,6 +3702,8 @@ struct VulkanRenderer::Impl {
     float cameraUvCutNm = 0.0f;
     bool cameraIrFilterEnabled = false;
     float cameraIrCutNm = 0.0f;
+    int32_t cameraColorFilter = 0;
+    bool cameraColorFilterCompensated = false;
     PrintTimingMode processNegativePrintTiming = PrintTimingMode::FilteredEnlarger;
     float processNegativeFilterC = 0.0f;
     float processNegativeFilterMShift = 0.0f;
@@ -3665,24 +3882,46 @@ struct VulkanRenderer::Impl {
     int32_t inputColorSpace = -1;
     bool referenceMetering = false;
     float ev = 0.0f;
+    // Camera filter metering (cameraFilterMeteringCorrectionEv): 0 without a filter.
+    CameraFilterMeterKey filterKey;
   } autoExposureCache;
   float meteredAutoExposureEv(const float *source, int32_t width, int32_t height, const RenderParams &params,
                               uint64_t revision) {
     const AutoExposureCache key{revision, width, height, params.autoExposureMethod,
-                                static_cast<int32_t>(params.inputColorSpace), params.filmModel >= 4, 0.0f};
+                                static_cast<int32_t>(params.inputColorSpace), params.filmModel >= 4, 0.0f,
+                                cameraFilterMeterKey(params)};
     if (revision != 0u && autoExposureCache.revision == key.revision && autoExposureCache.width == key.width &&
         autoExposureCache.height == key.height && autoExposureCache.method == key.method &&
         autoExposureCache.inputColorSpace == key.inputColorSpace &&
-        autoExposureCache.referenceMetering == key.referenceMetering) {
+        autoExposureCache.referenceMetering == key.referenceMetering && autoExposureCache.filterKey == key.filterKey) {
       return autoExposureCache.ev;
     }
-    const float ev = measureAutoExposureEv(source, width, height, params);
+    const float ev = measureAutoExposureEv(source, width, height, params) +
+                     cameraFilterMeteringCorrectionEv(source, width, height, params);
     if (revision != 0u) {
       autoExposureCache = key;
       autoExposureCache.ev = ev;
     }
     return ev;
   }
+  // Film raw response with and without the camera filter, for metering (cameraFilterMeteringCorrectionEv).
+  struct CameraFilterMeterTables {
+    CameraFilterMeterKey key;
+    bool valid = false;
+    // The key of the last failed build, so a failure is not rebuilt on every metering.
+    std::optional<CameraFilterMeterKey> failedKey;
+    bool mallett = false;
+    HanatosSpectraLutInfo grid;
+    std::vector<float> filtered;
+    std::vector<float> unfiltered;
+    std::array<float, 9> mallettFiltered{};
+    std::array<float, 9> mallettUnfiltered{};
+    const float *inputToReferenceXyz = nullptr;
+    const float *inputToSrgb = nullptr;
+    double midgrayMeanFiltered = 1.0;
+  } cameraFilterMeter;
+  bool prepareCameraFilterMeterTables(const RenderParams &params);
+  float cameraFilterMeteringCorrectionEv(const float *source, int32_t width, int32_t height, const RenderParams &params);
   StaticFilmResources staticFilm;
   std::vector<float> hanatosSpectraData;
   // Film model 5 reflectance table of the current look (one at a time; SpektraReflectance*.f32).
@@ -4323,6 +4562,8 @@ void VulkanRenderer::Impl::destroyStaticFilmResources() {
   staticFilm.cameraUvCutNm = 0.0f;
   staticFilm.cameraIrFilterEnabled = false;
   staticFilm.cameraIrCutNm = 0.0f;
+  staticFilm.cameraColorFilter = 0;
+  staticFilm.cameraColorFilterCompensated = false;
   staticFilm.processNegativePrintTiming = PrintTimingMode::FilteredEnlarger;
   staticFilm.processNegativeFilterC = 0.0f;
   staticFilm.processNegativeFilterMShift = 0.0f;
@@ -4757,6 +4998,143 @@ bool VulkanRenderer::Impl::loadReflectanceSpectraData(const char *fileName) {
   return true;
 }
 
+// Spektrafilm C1 camera filters (2026-12-04): the reference meters the filtered film raw (experimental b85bbfb,
+// measure_raw_autoexposure_ev: the mean of the raw channels, target 1), this renderer the input luminance. With a
+// compensated filter the response is scaled by 1 / mean(raw of the filtered 18.4% grey) (prepareStaticFilmResources),
+// and the metered EV gets the change the filter makes to the reference's raw metering of this image:
+//   (EV metering the filtered raw) - (EV metering the unfiltered raw) + log2(mean raw of the filtered grey).
+// For a neutral scene that is 0; for a coloured scene it adds what the filter changes in the reference's metering,
+// so a filter moves the exposure as it does there (the difference between luminance and raw metering of the
+// unfiltered image, already present without a filter, stays as it is).
+bool VulkanRenderer::Impl::prepareCameraFilterMeterTables(const RenderParams &params) {
+  const CameraFilterMeterKey key = cameraFilterTableKey(params);
+  if (cameraFilterMeter.valid && cameraFilterMeter.key == key) {
+    return true;
+  }
+  if (cameraFilterMeter.failedKey && *cameraFilterMeter.failedKey == key) {
+    return false;
+  }
+  cameraFilterMeter.valid = false;
+  cameraFilterMeter.failedKey = key;
+  if (isReflectanceRgbToRawMethod(params.rgbToRawMethod) && params.filmModel < 5) {
+    return false;
+  }
+  const ProfileCurveSet *curves = filmProfileCurves(params.film, profileDataSet(params));
+  if (!curves) {
+    curves = filmProfileCurves(static_cast<int32_t>(kSpektraDefaultFilmIndex), profileDataSet(params));
+  }
+  if (!curves || !curves->logSensitivity) {
+    return false;
+  }
+  const char *reflectanceTable = reflectanceTableFileName(params);
+  const std::vector<float> unfiltered =
+    applyCameraBandPass(*curves, makeLinearSensitivity(curves->logSensitivity, curves->wavelengthCount), params);
+  std::vector<float> filtered = unfiltered;
+  if (!applyCameraColorFilter(*curves, filtered, params)) {
+    return false;
+  }
+  CameraFilterMeterTables tables;
+  tables.key = key;
+  tables.inputToReferenceXyz = reflectanceTable ? sceneD65InputToXyzCat16Matrices()
+    : params.filmModel >= 2 ? curves->inputToReferenceXyzCat16 : curves->inputToReferenceXyz;
+  tables.inputToSrgb = curves->inputToSrgb;
+  tables.mallett = shaderRgbToRawMethod(params) == static_cast<int32_t>(RgbToRawMethod::Mallett2019);
+  if (tables.mallett) {
+    tables.mallettFiltered = makeMallettRawMatrix(*curves, filtered, params.filmModel);
+    tables.mallettUnfiltered = makeMallettRawMatrix(*curves, unfiltered, params.filmModel);
+  } else {
+    if (!loadHanatosSpectraData() || (reflectanceTable && !loadReflectanceSpectraData(reflectanceTable))) {
+      return false;
+    }
+    tables.grid = hanatosSpectraLutInfo();
+    const auto build = [&](const std::vector<float> &sensitivity) {
+      return reflectanceTable
+        ? makeReflectanceRawResponsePair(*curves, sensitivity, reflectanceSpectraData, tables.grid)
+        : makeHanatosRawResponsePair(*curves, sensitivity, hanatosSpectraData, tables.grid, params.rgbToRawMethod,
+                                     params.filmModel);
+    };
+    tables.filtered = build(filtered);
+    tables.unfiltered = build(unfiltered);
+  }
+  if (!tables.inputToReferenceXyz || !tables.inputToSrgb ||
+      (!tables.mallett && (tables.filtered.empty() || tables.unfiltered.empty()))) {
+    return false;
+  }
+  const std::array<double, 3> midgray = filmMidgrayRaw(tables.inputToReferenceXyz, tables.mallett,
+                                                       tables.mallettFiltered, tables.filtered, tables.grid);
+  tables.midgrayMeanFiltered = (midgray[0] + midgray[1] + midgray[2]) / 3.0;
+  if (!(tables.midgrayMeanFiltered > 0.0) || !std::isfinite(tables.midgrayMeanFiltered)) {
+    return false;
+  }
+  tables.valid = true;
+  cameraFilterMeter = std::move(tables);
+  cameraFilterMeter.failedKey.reset();
+  return true;
+}
+
+float VulkanRenderer::Impl::cameraFilterMeteringCorrectionEv(
+  const float *source,
+  int32_t width,
+  int32_t height,
+  const RenderParams &params
+) {
+  if (!cameraColorFilterCompensated(params) || !source || width <= 0 || height <= 0 ||
+      !prepareCameraFilterMeterTables(params)) {
+    return 0.0f;
+  }
+  const CameraFilterMeterTables &tables = cameraFilterMeter;
+  const int32_t colorSpace =
+    std::clamp(static_cast<int32_t>(params.inputColorSpace), 0, static_cast<int32_t>(kSpektraColorSpaceCount - 1u));
+  const float *toXyz = tables.inputToReferenceXyz + static_cast<size_t>(colorSpace) * 9u;
+  const float *toSrgb = tables.inputToSrgb + static_cast<size_t>(colorSpace) * 9u;
+  const uint32_t half = (colorAdaptationFlags(params) & kColorAdaptationInputCompression) != 0u ? 1u : 0u;
+  const autoexposure::Preview preview = autoExposureMeteringPreview(source, width, height, params);
+  const size_t count = static_cast<size_t>(preview.width) * static_cast<size_t>(preview.height);
+  if (count == 0u || preview.rgb.size() < count * 3u) {
+    return 0.0f;
+  }
+  std::vector<double> fieldFiltered(count);
+  std::vector<double> fieldUnfiltered(count);
+  const auto channelMean = [](const std::array<double, 3> &raw) {
+    return (std::max(raw[0], 0.0) + std::max(raw[1], 0.0) + std::max(raw[2], 0.0)) / 3.0;
+  };
+  for (size_t i = 0; i < count; ++i) {
+    const std::array<double, 3> rgb =
+      decodeMeteredRgb(preview.rgb[i * 3u], preview.rgb[i * 3u + 1u], preview.rgb[i * 3u + 2u], colorSpace);
+    if (tables.mallett) {
+      std::array<double, 3> srgb{};
+      for (size_t row = 0; row < 3u; ++row) {
+        srgb[row] = std::max(toSrgb[row * 3u] * rgb[0] + toSrgb[row * 3u + 1u] * rgb[1] + toSrgb[row * 3u + 2u] * rgb[2], 0.0);
+      }
+      const auto apply = [&srgb](const std::array<float, 9> &m) {
+        return std::array<double, 3>{m[0] * srgb[0] + m[1] * srgb[1] + m[2] * srgb[2],
+                                     m[3] * srgb[0] + m[4] * srgb[1] + m[5] * srgb[2],
+                                     m[6] * srgb[0] + m[7] * srgb[1] + m[8] * srgb[2]};
+      };
+      fieldFiltered[i] = channelMean(apply(tables.mallettFiltered));
+      fieldUnfiltered[i] = channelMean(apply(tables.mallettUnfiltered));
+    } else {
+      double xyz[3];
+      for (size_t row = 0; row < 3u; ++row) {
+        xyz[row] = toXyz[row * 3u] * rgb[0] + toXyz[row * 3u + 1u] * rgb[1] + toXyz[row * 3u + 2u] * rgb[2];
+      }
+      fieldFiltered[i] = channelMean(sampleFilmResponse(tables.filtered, tables.grid, half, xyz));
+      fieldUnfiltered[i] = channelMean(sampleFilmResponse(tables.unfiltered, tables.grid, half, xyz));
+    }
+  }
+  const double meteredFiltered =
+    autoexposure::meterLuminance(fieldFiltered, preview.width, preview.height, params.autoExposureMethod);
+  const double meteredUnfiltered =
+    autoexposure::meterLuminance(fieldUnfiltered, preview.width, preview.height, params.autoExposureMethod);
+  if (!(meteredFiltered > 0.0) || !(meteredUnfiltered > 0.0) || !std::isfinite(meteredFiltered) ||
+      !std::isfinite(meteredUnfiltered)) {
+    return 0.0f;
+  }
+  const double correction =
+    std::log2(meteredUnfiltered) - std::log2(meteredFiltered) + std::log2(tables.midgrayMeanFiltered);
+  return std::isfinite(correction) ? static_cast<float>(correction) : 0.0f;
+}
+
 bool VulkanRenderer::Impl::loadOutputGamutCompressionData() {
   if (outputGamutCompressionData.size() == kSpektraOutputGamutCompressionElementCount) {
     return true;
@@ -4833,6 +5211,8 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
     staticFilm.cameraUvCutNm == params.cameraUvCutNm &&
     staticFilm.cameraIrFilterEnabled == params.cameraIrFilterEnabled &&
     staticFilm.cameraIrCutNm == params.cameraIrCutNm &&
+    staticFilm.cameraColorFilter == effectiveCameraColorFilter(params) &&
+    staticFilm.cameraColorFilterCompensated == cameraColorFilterCompensated(params) &&
     processNegativeResponseCached &&
     staticFilm.curves &&
     staticFilm.exposureCount > 0u &&
@@ -5036,8 +5416,12 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
   const VkDeviceSize transferKindBytes = static_cast<VkDeviceSize>(kSpektraColorSpaceCount) * sizeof(uint32_t);
   const VkDeviceSize mallettRawMatrixBytes = 9u * sizeof(float);
   const std::vector<float> baseFilmSensitivityLinear = makeLinearSensitivity(curves->logSensitivity, curves->wavelengthCount);
-  const std::vector<float> filmSensitivityLinear = applyCameraBandPass(*curves, baseFilmSensitivityLinear, params);
-  const std::array<float, 9> mallettRawMatrix = makeMallettRawMatrix(*curves, filmSensitivityLinear, params.filmModel);
+  std::vector<float> filmSensitivityLinear = applyCameraBandPass(*curves, baseFilmSensitivityLinear, params);
+  if (!applyCameraColorFilter(*curves, filmSensitivityLinear, params)) {
+    lastError = "Unknown camera filter, or the film's wavelength grid does not match the camera filter table.";
+    return false;
+  }
+  std::array<float, 9> mallettRawMatrix = makeMallettRawMatrix(*curves, filmSensitivityLinear, params.filmModel);
   const HanatosSpectraLutInfo &hanatos = hanatosSpectraLutInfo();
   std::vector<float> hanatosRawResponse = reflectanceTable
     ? makeReflectanceRawResponsePair(*curves, filmSensitivityLinear, reflectanceSpectraData, hanatos)
@@ -5051,6 +5435,21 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
   }
   if (hanatosRawResponse.empty()) {
     hanatosRawResponse.assign(8u, 0.0f);
+  }
+  if (cameraColorFilterCompensated(params)) {
+    // Auto exposure through a camera filter (cameraColorFilterCompensated): the filtered mid grey lands where the
+    // reference's raw metering puts it, mean raw 1 (measure_raw_autoexposure_ev, target 1).
+    const std::array<double, 3> midgray = filmMidgrayRaw(
+      inputToReferenceXyz, shaderRgbToRawMethod(params) == static_cast<int32_t>(RgbToRawMethod::Mallett2019),
+      mallettRawMatrix, hanatosRawResponse, hanatos);
+    const double mean = (midgray[0] + midgray[1] + midgray[2]) / 3.0;
+    if (!(mean > 0.0) || !std::isfinite(mean)) {
+      lastError = "Unable to measure the film exposure of mid grey through the camera filter.";
+      return false;
+    }
+    const float scale = static_cast<float>(1.0 / mean);
+    for (float &value : mallettRawMatrix) value *= scale;
+    for (float &value : hanatosRawResponse) value *= scale;
   }
   std::vector<float> paperHanatosResponse(8u, 0.0f);
   std::vector<float> preflashPaperHanatosResponse(8u, 0.0f);
@@ -5208,6 +5607,8 @@ bool VulkanRenderer::Impl::prepareStaticFilmResources(
   staticFilm.cameraUvCutNm = params.cameraUvCutNm;
   staticFilm.cameraIrFilterEnabled = params.cameraIrFilterEnabled;
   staticFilm.cameraIrCutNm = params.cameraIrCutNm;
+  staticFilm.cameraColorFilter = effectiveCameraColorFilter(params);
+  staticFilm.cameraColorFilterCompensated = cameraColorFilterCompensated(params);
   staticFilm.processNegativePrintTiming = params.printTiming;
   staticFilm.processNegativeFilterC = params.filterC;
   staticFilm.processNegativeFilterMShift = params.filterMShift;
@@ -6262,7 +6663,8 @@ bool VulkanRenderer::Impl::renderCoreBootstrap(
         lastError = "The requested render window does not fit inside the Vulkan source image view.";
         return false;
       }
-      autoExposureEv = measureAutoExposureEv(sourcePixels.data(), width, height, params);
+      autoExposureEv = measureAutoExposureEv(sourcePixels.data(), width, height, params) +
+                       cameraFilterMeteringCorrectionEv(sourcePixels.data(), width, height, params);
       std::memcpy(coreFrame.sourceStaging.mapped, sourcePixels.data(), static_cast<size_t>(byteCount));
     } else if (!copySourceToFloatStaging(
                  source,
@@ -8927,6 +9329,8 @@ bool VulkanRenderer::Impl::renderTiledBootstrap(
     }
     tileParams.filmExposureEv += meteredAutoExposureEv(meterSource, fullWidth, fullHeight, params, sourceRevision);
     tileParams.autoExposure = false;
+    // The tiles are still auto exposed: keep the camera filter's mid-grey compensation (cameraColorFilterCompensated).
+    tileParams.cameraColorFilterAutoExposure = true;
   }
 
   uint32_t centerTileWidth = std::min<uint32_t>(

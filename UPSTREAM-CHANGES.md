@@ -10,6 +10,14 @@ Spektrafilm Darkroom for Capture One is a **modified version** of three GPL-3.0 
 
 The changes below were made between 2026-11-15 and 2026-12-04 by tkawecki. Two sets of fixes were ported from the original panel's commit `285f0aa` ("Harden saved looks, rendering, exports and installer upgrades"); the files concerned say so in their headers. On 2026-11-22 further fixes were ported from the original panel's v0.2.0 (commits after `285f0aa` up to `e7dd26f`), with the author's invitation; each changed place names the upstream commit, and they are listed in the section below. On 2026-12-03 more were ported from the original panel's 1.0 (commits from 2026-11-28 to 11-30).
 
+## Camera colour filters (2026-12-04)
+
+- A new per-look choice, "Filter in front of the lens" (Spektrafilm optics › Camera filter, default None): a taking filter whose spectral transmittance multiplies the film's spectral sensitivity before any spectral reconstruction, in every film model, as the Python reference's `experimental` branch does it (commit `b85bbfb`). Looks saved without it have no filter and render exactly as before.
+- Filters: Hoya B&W contrast filters X0, X1, Y2, YA3, R1 (the curves of the reference's branch); Hoya warming W2, W4, W10, W12, cooling C2, C4, C8, C12 and fluorescent FL-Day, FL-W filters digitized by Pedro J. Aphalo from Hoya's catalogue, and the Hoya 82A and Skylight 1B filters he measured, from [photobiologyFilters](https://github.com/aphalo/photobiologyfilters) (GPL ≥ 2). Labels give the mired shift in decamired and name a Wratten equivalent only where the curve matches it.
+- With automatic exposure the filter sits before the meter, as in the reference: the print is timed on the filtered, metered mid grey, and the change the filter makes to the reference's raw metering is applied on top of the panel's luminance metering. Without automatic exposure the film gets less light.
+- As in the reference, the reflectance reconstructions and Mallett 2019 in film model 5 balance each film layer on its own filtered grey, so there a filter changes colours but not neutral greys.
+- Checks: renders without a filter identical to the previous renderer; against the Python branch with its filters, the largest output difference stays at the level without a filter.
+
 ## Film model 5 and reflectance spectral reconstructions (2026-12-04)
 
 - Film model 5 follows selected changes of the Python reference's unreleased `experimental` branch at commit `28bf883` (2026-07-08). It is a manual choice ("Model 5 (preview: experimental reference)"); new looks stay on model 4, and looks saved with models 1-4 render bit for bit as before.
