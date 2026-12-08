@@ -36,14 +36,14 @@ The panel keeps its settings, looks and log in `%LOCALAPPDATA%\FilmToolsForCaptu
 
 ## User manual
 
-[![The start page of the Spektrafilm Darkroom user manual](assets/manual-screenshot.jpg)](docs/manual-en/index.html)
+[![The start page of the Spektrafilm Darkroom user manual](assets/manual-screenshot.jpg)](https://tkawecki.github.io/spektrafilm-darkroom-capture-one/docs/manual-en/)
 
-A full user manual describes every control, with example images, in two editions with the same content and illustrations:
+A full user manual describes every control, with example images, in two editions with the same content and illustrations. Read it online:
 
-- English: [docs/manual-en](docs/manual-en/index.html),
-- Polish (*polski*): [docs/manual](docs/manual/index.html).
+- **English: [user manual](https://tkawecki.github.io/spektrafilm-darkroom-capture-one/docs/manual-en/)**
+- **Polish (*polski*): [instrukcja obsługi](https://tkawecki.github.io/spektrafilm-darkroom-capture-one/docs/manual/)**
 
-Each page links to the same page in the other language. It is plain HTML that works offline; open `index.html` in a browser after downloading the repository, or open `manual\index.html` (English) or `manual\pl\index.html` (Polish) in the installation folder (the release package includes both). Its example photos are the author's own photo of a village and CC0 images from discuss.pixls.us, listed in the manual's chapter "Sources and licences".
+Each page links to the same page in the other language. The sources are in [docs/manual-en](docs/manual-en/index.html) and [docs/manual](docs/manual/index.html). It is plain HTML that also works offline; open `index.html` in a browser after downloading the repository, or open `manual\index.html` (English) or `manual\pl\index.html` (Polish) in the installation folder (the release package includes both). Its example photos are the author's own photo of a village and CC0 images from discuss.pixls.us, listed in the manual's chapter "Sources and licences".
 
 ## Recommended Capture One preparation
 
