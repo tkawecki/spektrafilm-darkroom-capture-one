@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekspozycja i kontrast | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/05-exposure-and-contrast.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Ekspozycja i kontrast</h1>
+      <p class="lede">Jasność i kontrast odbitki ustawiasz jak w ciemni: ile światła dostała klisza, jak ją wywołano, ile światła dostał papier i jak go wywołano. Każde z tych pokręteł działa inaczej na światła i cienie.</p>
+
+      <figure class="compare">
+        <img data-local src="../manual-en/img/heath-source.webp" alt="Wrzosowisko z drzewami pod światło we mgle: obraz z Capture One przed symulacją" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/heath-default.webp" alt="Ta sama scena po symulacji Portra 400 na Portra Endura" loading="lazy"></div>
+        <span class="label before">Obraz z C1 (neutralne wejście)</span>
+        <span class="label after-label">Portra 400 + Portra Endura</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać obraz z C1 i odbitkę">
+        <div class="handle"></div>
+        <figcaption>Przykład do całego rozdziału: jasna luka w niebie, drzewa pod światło we mgle i ciemny pierwszy plan. Wszystkie zdjęcia poniżej to ten kadr z jedną zmienioną wartością.</figcaption>
+      </figure>
+
+      <h2>Kolejność pracy</h2>
+      <ol class="steps">
+        <li><strong>Film exposure</strong> ustawia, gdzie scena leży na krzywej kliszy: ile rysunku mają cienie i światła.</li>
+        <li><strong>Print exposure</strong> ustawia jasność odbitki.</li>
+        <li><strong>Print gamma</strong> ustawia ogólny kontrast odbitki.</li>
+        <li><strong>Print highlight shape</strong> i <strong>Print shadow shape</strong> dopracowują same końce skali.</li>
+        <li><strong>Preflash</strong>, w bardzo małej dawce, łagodzi światła, gdy nic innego nie wystarcza.</li>
+      </ol>
+      <p>Zmiany kliszy (gamma negatywu, push/pull) zostaw na koniec albo na świadome eksperymenty: zmieniają też kolor.</p>
+
+      <h2>Naświetlenie kliszy i odbitki</h2>
+      <div class="control">
+        <h3>Film exposure</h3>
+        <p class="path">Góra panelu</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−8 do +8 EV</dd></div>
+          <div><dt>Domyślnie</dt><dd>0 EV</dd></div>
+          <div><dt>Krok</dt><dd>0,1 EV</dd></div>
+        </dl>
+        <p>Ilość światła na kliszy. Odbitka jest „naświetlona” dla 0 EV, więc więcej światła na kliszy daje gęstszy negatyw i <strong>jaśniejszą</strong> odbitkę. Przy włączonym automatycznym pomiarze to przesunięcie względem pomiaru.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-film-exp-m1.webp"><img data-local src="../manual-en/img/heath-film-exp-m1.webp" alt="Film exposure −1 EV" loading="lazy"></a><figcaption><strong>−1 EV</strong>Ciemniej, światła z większym rysunkiem.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-film-exp-m05.webp"><img data-local src="../manual-en/img/heath-film-exp-m05.webp" alt="Film exposure −0,5 EV" loading="lazy"></a><figcaption><strong>−0,5 EV</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Film exposure 0 EV" loading="lazy"></a><figcaption><strong>0 EV</strong>Pomiar automatyczny.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-film-exp-p1.webp"><img data-local src="../manual-en/img/heath-film-exp-p1.webp" alt="Film exposure +1 EV" loading="lazy"></a><figcaption><strong>+1 EV</strong>Jaśniej; światła tracą rysunek.</figcaption></figure></li>
+        </ul>
+        <h5>Kiedy używać</h5>
+        <p>Pierwsze pokrętło przy każdym zdjęciu. Ciemne sceny z jasnym fragmentem (wnętrza, kontra, zmierzch) zwykle potrzebują −0,3 do −1 EV, bo pomiar ciągnie je w stronę szarości i przepala jasne partie.</p>
+        <h5>Pułapki</h5>
+        <p>Kierunek jest odwrotny niż w <span class="ui">Print exposure</span>. Przy dużych wartościach zmienia się też kolor i ziarno, bo scena przesuwa się po krzywych kliszy.</p>
+      </div>
+
+      <div class="control">
+        <h3>Print exposure</h3>
+        <p class="path">Góra panelu, tylko Print Simulation</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−5 do +5 EV</dd></div>
+          <div><dt>Domyślnie</dt><dd>0 EV</dd></div>
+          <div><dt>Krok</dt><dd>0,1 EV</dd></div>
+        </dl>
+        <p>Czas naświetlania papieru. Więcej światła na papierze daje <strong>ciemniejszą</strong> odbitkę. Działa mocniej na cienie niż <span class="ui">Film exposure</span>.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-print-exp-m05.webp"><img data-local src="../manual-en/img/heath-print-exp-m05.webp" alt="Print exposure −0,5 EV" loading="lazy"></a><figcaption><strong>−0,5 EV</strong>Jaśniejsza odbitka.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Print exposure 0 EV" loading="lazy"></a><figcaption><strong>0 EV</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-print-exp-p05.webp"><img data-local src="../manual-en/img/heath-print-exp-p05.webp" alt="Print exposure +0,5 EV" loading="lazy"></a><figcaption><strong>+0,5 EV</strong>Ciemniejsza, gęstsze cienie.</figcaption></figure></li>
+        </ul>
+        <h5>Kiedy używać</h5>
+        <p>Do ustawienia jasności, gdy rozkład tonów na kliszy już Ci odpowiada. Typowo ±0,1–0,5 EV.</p>
+        <aside class="note darkroom">
+          <span class="note-title">W ciemni</span>
+          <p>To dokładnie czas naświetlania pod powiększalnikiem. Dłużej to ciemniej, bo papier negatywowy ciemnieje od światła.</p>
+        </aside>
+      </div>
+
+      <div class="control">
+        <h3>Look strength</h3>
+        <p class="path">Góra panelu</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>0–100%</dd></div>
+          <div><dt>Domyślnie</dt><dd>100%</dd></div>
+        </dl>
+        <p>Miesza gotową odbitkę z obrazem z C1 sprzed symulacji. Niższe wartości mogą przyciemnić obraz i pogłębić cienie, bo wracają cienie obrazu cyfrowego.</p>
+        <h5>Kiedy używać</h5>
+        <p>Na koniec, gdy wygląd jest już ustawiony materiałami i naświetleniem, a chcesz go tylko złagodzić.</p>
+        <h5>Pułapki</h5>
+        <p>To nie jest regulacja kontrastu. Rozcieńcza też kolor i ziarno kliszy. Gdy obniżasz Strength, bo odbitka jest za twarda, lepiej użyj <span class="ui">Print gamma</span> i <span class="ui">Print highlight shape</span>.</p>
+      </div>
+
+      <h2>Pomiar ekspozycji</h2>
+      <div class="control">
+        <h3>Automatic film exposure</h3>
+        <p class="path">Pod przyciskiem Defaults, w jednym wierszu z Metering</p>
+        <dl class="facts"><div><dt>Nowy wygląd</dt><dd>włączone</dd></div></dl>
+        <p>Przed naświetleniem kliszy panel mierzy obraz jak światłomierz i ustawia tony średnie na szarości 18%. <span class="ui">Film exposure</span> staje się przesunięciem względem tego pomiaru. Zmiany jasności zrobione w C1 są przez pomiar w dużej mierze wyrównywane.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Pomiar automatyczny centralnie ważony" loading="lazy"></a><figcaption><strong>Włączony, Center weighted</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-meter-median.webp"><img data-local src="../manual-en/img/heath-meter-median.webp" alt="Pomiar automatyczny, mediana" loading="lazy"></a><figcaption><strong>Włączony, Median</strong>Jasność może się trochę różnić od Center weighted.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-auto-off.webp"><img data-local src="../manual-en/img/heath-auto-off.webp" alt="Bez automatycznego pomiaru" loading="lazy"></a><figcaption><strong>Wyłączony</strong>Klisza naświetlona wprost obrazem z C1.</figcaption></figure></li>
+        </ul>
+        <h5>Kiedy wyłączyć</h5>
+        <p>Gdy chcesz, żeby seria zdjęć z tego samego światła miała identyczne naświetlenie, albo gdy jasność ustawiasz świadomie w C1. Pomiar działa osobno dla każdego zdjęcia, więc w serii jasności mogą się lekko różnić.</p>
+        <h5>Pułapki</h5>
+        <p>Pomiar nie trafia do eksportu LUT: LUT nie zna konkretnego zdjęcia (<a href="11-eksport.html">rozdział 11</a>).</p>
+      </div>
+
+      <div class="control">
+        <h3>Metering</h3>
+        <p class="path">Pod przyciskiem Defaults, obok Automatic film exposure</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>Center weighted, Median, Average, Partial (center circle), Matrix (5 × 5 zones), Multi-zone (center rings), Highlight weighted</dd></div>
+          <div><dt>Domyślnie</dt><dd>Center weighted</dd></div>
+        </dl>
+        <p>Lista jest nieaktywna, gdy <span class="ui">Automatic film exposure</span> jest wyłączone. <span class="ui">Center weighted</span> mierzy z naciskiem na środek kadru, jak klasyczny światłomierz w aparacie. <span class="ui">Median</span> bierze środkową jasność całego kadru, bez względu na kompozycję. <span class="ui">Average</span> traktuje cały kadr jednakowo. <span class="ui">Partial</span> mierzy tylko koło pośrodku (promień 15% dłuższego boku). <span class="ui">Matrix</span> dzieli kadr na 5 × 5 stref i daje narożnikom mniejszą wagę. <span class="ui">Multi-zone</span> waży mały punkt w środku, pierścień środkowy i zewnętrzny w proporcji 50 / 30 / 20. <span class="ui">Highlight weighted</span> daje największą wagę jasnym partiom, więc zachowują one rysunek, a reszta zdjęcia ciemnieje. To metody referencji Spektrafilm w Pythonie; w modelu filmu 4 zdjęcie jest zmniejszane i mierzone dokładnie tak jak tam.</p>
+        <h5>Kiedy używać</h5>
+        <p>Median przy scenach, gdzie środek kadru jest wyjątkowo jasny albo ciemny, a reszta typowa, na przykład postać w kontrze pośrodku. Highlight weighted, gdy jasne chmury albo oświetlone płaszczyzny nie mogą się przepalić. Partial, gdy liczy się tylko motyw pośrodku.</p>
+      </div>
+
+      <h2>Kontrast odbitki</h2>
+      <div class="control">
+        <h3>Print gamma</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>0,1–2</dd></div>
+          <div><dt>Domyślnie</dt><dd>1</dd></div>
+          <div><dt>Krok</dt><dd>0,05</dd></div>
+        </dl>
+        <p>Kontrast papieru. Zmienia nachylenie krzywej papieru; przy okazji przesuwa też czerń i biel odbitki. Poniżej 1 odbitka jest miękka, powyżej twarda.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-print-gamma-080.webp"><img data-local src="../manual-en/img/heath-print-gamma-080.webp" alt="Print gamma 0,8" loading="lazy"></a><figcaption><strong>0,8</strong>Jaśniejsza czerń, ciemniejsza biel.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-print-gamma-090.webp"><img data-local src="../manual-en/img/heath-print-gamma-090.webp" alt="Print gamma 0,9" loading="lazy"></a><figcaption><strong>0,9</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Print gamma 1" loading="lazy"></a><figcaption><strong>1</strong>Profil papieru bez zmian.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-print-gamma-125.webp"><img data-local src="../manual-en/img/heath-print-gamma-125.webp" alt="Print gamma 1,25" loading="lazy"></a><figcaption><strong>1,25</strong>Głębsza czerń, mocniejsze kolory.</figcaption></figure></li>
+        </ul>
+        <h5>Typowe wartości</h5>
+        <p>0,8–0,9 przy ostrym słońcu i scenach o dużym kontraście. 1,1–1,5 przy płaskim świetle, mgle, pochmurnym dniu. Rady z forum Spektrafilm (1,3–1,5) dotyczą zwykle właśnie płaskich zdjęć.</p>
+        <aside class="note darkroom">
+          <span class="note-title">W ciemni</span>
+          <p>W ciemni czarno-białej odpowiada temu gradacja papieru albo filtry multigrade. Papier barwny ma jedną gradację, więc w prawdziwej ciemni barwnej kontrast zmienia się tylko wyborem papieru. Tutaj masz go pod suwakiem.</p>
+        </aside>
+      </div>
+
+      <div class="control">
+        <h3>Print highlight shape</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−1 do 1</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Kształt jasnego końca krzywej papieru. Biel i czerń papieru zostają na miejscu, zmienia się tylko przejście do bieli.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-hl-shape-m1.webp"><img data-local src="../manual-en/img/heath-hl-shape-m1.webp" alt="Print highlight shape −1" loading="lazy"></a><figcaption><strong>−1</strong>Łagodniejsze światła z większym rysunkiem.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Print highlight shape 0" loading="lazy"></a><figcaption><strong>0</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-hl-shape-p1.webp"><img data-local src="../manual-en/img/heath-hl-shape-p1.webp" alt="Print highlight shape +1" loading="lazy"></a><figcaption><strong>+1</strong>Jaśniejsze, spłaszczone światła.</figcaption></figure></li>
+        </ul>
+        <p>W najjaśniejszej części kadru −1 przyciemnia światła i daje im większą rozpiętość tonów (więcej rysunku). Przy +1 rozpiętość maleje, a światła zbliżają się do bieli papieru.</p>
+        <h5>Kiedy używać</h5>
+        <p>Wartości ujemne (−0,3 do −0,6), gdy chmury, białe ściany albo skóra w słońcu tracą rysunek. Dodatnie, gdy chcesz jasnego, „high-key” wyglądu.</p>
+      </div>
+
+      <div class="control">
+        <h3>Print shadow shape</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−1 do 1</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Kształt ciemnego końca krzywej papieru. Wartości dodatnie otwierają cienie, ujemne je pogłębiają. Czerń papieru zostaje na miejscu.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-sh-shape-m1.webp"><img data-local src="../manual-en/img/heath-sh-shape-m1.webp" alt="Print shadow shape −1" loading="lazy"></a><figcaption><strong>−1</strong>Głębsze cienie.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Print shadow shape 0" loading="lazy"></a><figcaption><strong>0</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-sh-shape-p1.webp"><img data-local src="../manual-en/img/heath-sh-shape-p1.webp" alt="Print shadow shape +1" loading="lazy"></a><figcaption><strong>+1</strong>Otwarte cienie.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <div class="control">
+        <h3>Print push / pull</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−2 do 2 EV</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Dłuższe albo krótsze wywoływanie papieru. Kontrast zmienia się o współczynnik 2<sup>0,25·EV</sup>, czyli przy ±2 EV ok. ×1,41 albo ×0,71. Działa podobnie do <span class="ui">Print gamma</span>.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-print-push-m1.webp"><img data-local src="../manual-en/img/heath-print-push-m1.webp" alt="Print push/pull −1" loading="lazy"></a><figcaption><strong>−1</strong>Miękko.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-print-push-p1.webp"><img data-local src="../manual-en/img/heath-print-push-p1.webp" alt="Print push/pull +1" loading="lazy"></a><figcaption><strong>+1</strong>Twardo.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <div class="control">
+        <h3>Preflash exposure</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>0–1, krok 0,001</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Krótkie, równomierne naświetlenie papieru przed właściwym naświetleniem. Dodaje gęstości tam, gdzie papier dostałby mało światła, czyli w światłach odbitki. Biel papieru szarzeje, a światła zyskują rysunek. Użyteczne wartości to 0,005–0,03, dlatego pole przyjmuje trzy miejsca po przecinku; wartość najwygodniej wpisać z klawiatury.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Bez preflashu" loading="lazy"></a><figcaption><strong>0</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-preflash-001.webp"><img data-local src="../manual-en/img/heath-preflash-001.webp" alt="Preflash 0,01" loading="lazy"></a><figcaption><strong>0,01</strong>Ledwie widoczne złagodzenie świateł.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-preflash-002.webp"><img data-local src="../manual-en/img/heath-preflash-002.webp" alt="Preflash 0,02" loading="lazy"></a><figcaption><strong>0,02</strong>Wyraźnie ciemniejsze światła.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-preflash-002-comp.webp"><img data-local src="../manual-en/img/heath-preflash-002-comp.webp" alt="Preflash 0,02 i Print exposure −0,3" loading="lazy"></a><figcaption><strong>0,02 i Print exposure −0,3</strong>Jasność wyrównana, kontrast łagodniejszy.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-preflash-005.webp"><img data-local src="../manual-en/img/heath-preflash-005.webp" alt="Preflash 0,05" loading="lazy"></a><figcaption><strong>0,05</strong>Już za dużo: szara, przygaszona odbitka.</figcaption></figure></li>
+        </ul>
+        <p class="measure-note">Wraz ze wzrostem preflashu najjaśniejsza część kadru ciemnieje i zyskuje rysunek, a cienie prawie się nie zmieniają. Powyżej małych dawek rysunku prawie nie przybywa, a odbitka tylko szarzeje.</p>
+        <h5>Typowe wartości</h5>
+        <p>0,01–0,02. Zawsze z obniżeniem <span class="ui">Print exposure</span> o 0,2–0,4 EV, żeby wrócić z jasnością.</p>
+        <h5>Pułapki</h5>
+        <p>Suwak jest bardzo czuły: 0,05 to już mocny efekt, a 0,4 daje prawie czarny obraz. Pole przyjmuje trzy miejsca po przecinku (krok 0,001), więc małe dawki, np. 0,005, ustawisz dokładnie. Wpisuj ją w polu liczby zamiast przeciągać suwak.</p>
+        <aside class="note darkroom">
+          <span class="note-title">W ciemni</span>
+          <p>Klasyczny sposób na zbyt kontrastowy negatyw: krótki błysk światła na papier bez negatywu, tuż przed właściwym naświetleniem.</p>
+        </aside>
+      </div>
+
+      <div class="control">
+        <h3>Preflash magenta, Preflash yellow</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−60 do 60 CC</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Filtracja światła preflashu. Barwi głównie światła odbitki, na przykład chłodne światła przy ciepłych cieniach. Działają tylko przy niezerowym <span class="ui">Preflash exposure</span>. Kierunek jest taki jak przy filtracji powiększalnika (<a href="06-kolor.html">rozdział 6</a>): więcej magenty daje bardziej zielone światła, więcej żółtego bardziej niebieskie.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/village-pfc-005.webp"><img data-local src="../manual-en/img/village-pfc-005.webp" alt="Preflash 0,05 bez filtracji" loading="lazy"></a><figcaption><strong>Preflash 0,05</strong>Bez filtracji preflashu.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-pfc-m-plus40.webp"><img data-local src="../manual-en/img/village-pfc-m-plus40.webp" alt="Preflash magenta +40" loading="lazy"></a><figcaption><strong>Magenta +40</strong>Światła w zieleń.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-pfc-m-minus40.webp"><img data-local src="../manual-en/img/village-pfc-m-minus40.webp" alt="Preflash magenta −40" loading="lazy"></a><figcaption><strong>Magenta −40</strong>Światła w purpurę.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-pfc-y-plus40.webp"><img data-local src="../manual-en/img/village-pfc-y-plus40.webp" alt="Preflash yellow +40" loading="lazy"></a><figcaption><strong>Yellow +40</strong>Światła w niebieski.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-pfc-y-minus40.webp"><img data-local src="../manual-en/img/village-pfc-y-minus40.webp" alt="Preflash yellow −40" loading="lazy"></a><figcaption><strong>Yellow −40</strong>Światła w żółć.</figcaption></figure></li>
+        </ul>
+        <p class="measure-note">Te przykłady mają <span class="ui">Preflash exposure</span> 0,05 (celowo mocny, żeby barwa była widoczna; sam ściemnia światła). W najjaśniejszej części kadru magenta +40 podnosi zieleń, a −40 ją obniża; yellow +40 podnosi niebieski, a −40 go obniża. Barwią się też tony średnie, najgłębsze cienie zostają bez zmian.</p>
+      </div>
+
+      <div class="control">
+        <h3>Developer exhaustion</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>0–100%</dd></div>
+          <div><dt>Domyślnie</dt><dd>0</dd></div>
+        </dl>
+        <p>Zużyty wywoływacz papieru. Zmiękcza ciemną część krzywej papieru przy zachowaniu szarości średniej: mniej kontrastu i gęstości tam, gdzie papier dostał dużo światła. Zero zachowuje oryginalny profil papieru.</p>
+      </div>
+
+      <h2>Kontrast kliszy</h2>
+      <div class="control">
+        <h3>Negative gamma</h3>
+        <p class="path">Film development</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>0,1–2</dd></div>
+          <div><dt>Domyślnie</dt><dd>1</dd></div>
+        </dl>
+        <p>Mnożnik nachylenia krzywych negatywu. Poniżej 1 negatyw jest miękki, powyżej twardy.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-neg-gamma-080.webp"><img data-local src="../manual-en/img/heath-neg-gamma-080.webp" alt="Negative gamma 0,8" loading="lazy"></a><figcaption><strong>0,8</strong>Wyraźnie jaśniej, kolory trochę słabsze.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Negative gamma 1" loading="lazy"></a><figcaption><strong>1</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-neg-gamma-120.webp"><img data-local src="../manual-en/img/heath-neg-gamma-120.webp" alt="Negative gamma 1,2" loading="lazy"></a><figcaption><strong>1,2</strong>Wyraźnie ciemniej, kolory prawie bez zmian.</figcaption></figure></li>
+        </ul>
+        <h5>Pułapki</h5>
+        <p>W symulacji zmienia przede wszystkim jasność odbitki (0,8 wyraźnie ją rozjaśnia, a 1,2 przyciemnia), a kontrast tylko trochę. Do kontrastu lepsza jest <span class="ui">Print gamma</span>. Autor wersji OFX uważa gammę negatywu za mniej fizyczną niż push/pull.</p>
+      </div>
+
+      <div class="control">
+        <h3>Film push / pull i Push / pull model</h3>
+        <p class="path">Film development</p>
+        <dl class="facts">
+          <div><dt>Zakres</dt><dd>−2 do 2 EV</dd></div>
+          <div><dt>Domyślnie</dt><dd>0, model Standard</dd></div>
+        </dl>
+        <p>Wydłużone albo skrócone wywoływanie negatywu. W modelu <span class="ui">Standard</span> przekłada się na mnożnik kontrastu negatywu wyznaczony z czasów wywołania Kodaka: ok. ×0,83 przy −1, ×1,22 przy +1 i ×1,56 przy +2. Model <span class="ui">Experimental</span> zmienia wywołanie osobno dla każdej warstwy i zakresu tonów.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/heath-pull-m1.webp"><img data-local src="../manual-en/img/heath-pull-m1.webp" alt="Pull −1" loading="lazy"></a><figcaption><strong>Pull −1</strong>Jaśniej, kolory trochę słabsze.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/heath-push-p1.webp"><img data-local src="../manual-en/img/heath-push-p1.webp" alt="Push +1" loading="lazy"></a><figcaption><strong>Push +1</strong>Ciemniej, więcej rysunku w światłach.</figcaption></figure></li>
+        </ul>
+        <h5>Pułapki</h5>
+        <p>Nie dodaje mgły ani mocniejszego ziarna, jakie daje prawdziwe forsowanie. Po prawdziwy wygląd forsowanej kliszy sięgnij po profile Portra 800 (Push 1) i (Push 2), które pochodzą z krzywych opublikowanych przez Kodaka.</p>
+      </div>
+
+      <h2>Biel i czerń odbitki</h2>
+      <p>Odbitka na papierze nie dochodzi do czystej bieli ani czerni ekranu: najjaśniejsze miejsca zostają poniżej bieli ekranu, a najciemniejsze powyżej czerni ekranu. Tak wygląda prawdziwa odbitka. Gdy chcesz pełnej skali ekranu, włącz w <span class="ui">Spektrafilm optics › Scanning</span> najpierw <span class="ui">Enable scanner controls</span>, a potem <span class="ui">Correct white level</span> i <span class="ui">Correct black level</span>. Działają w Print Simulation i w odwróconym skanie negatywu. Szczegóły w <a href="09-wykonczenie.html">rozdziale 9</a>.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Odbitka bez korekty bieli i czerni" loading="lazy"></a><figcaption><strong>Bez korekty</strong>Biel i czerń papieru.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/heath-white-level.webp"><img data-local src="../manual-en/img/heath-white-level.webp" alt="Korekta bieli" loading="lazy"></a><figcaption><strong>Correct white level</strong>Jaśniejsza biel.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/heath-white-black-level.webp"><img data-local src="../manual-en/img/heath-white-black-level.webp" alt="Korekta bieli i czerni" loading="lazy"></a><figcaption><strong>Biel i czerń</strong>Czerń blisko czerni ekranu.</figcaption></figure></li>
+      </ul>
+
+      <h2>Miękka odbitka krok po kroku</h2>
+      <p>Przepis na zdjęcia o ostrym kontraście, który działa na większości scen. Wartości są punktem startowym.</p>
+      <ol class="steps">
+        <li><span class="ui">Film exposure</span> −0,3 do −0,5 EV.</li>
+        <li><span class="ui">Print gamma</span> 0,85.</li>
+        <li><span class="ui">Print highlight shape</span> −0,3 do −0,5.</li>
+        <li>Jeśli światła nadal są za jasne: <span class="ui">Preflash exposure</span> 0,01 i <span class="ui">Print exposure</span> −0,2 EV.</li>
+        <li>Na koniec ustaw jasność samym <span class="ui">Print exposure</span>.</li>
+      </ol>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/heath-default.webp"><img data-local src="../manual-en/img/heath-default.webp" alt="Odbitka domyślna" loading="lazy"></a><figcaption><strong>Domyślnie</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/heath-soft-b.webp"><img data-local src="../manual-en/img/heath-soft-b.webp" alt="Miękka odbitka" loading="lazy"></a><figcaption><strong>Miękka odbitka</strong>Film −0,5 EV, Print gamma 0,85, preflash 0,01, Print −0,2 EV.</figcaption></figure></li>
+      </ul>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

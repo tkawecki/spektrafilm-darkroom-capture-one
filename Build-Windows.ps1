@@ -8,6 +8,8 @@ param(
     [switch] $BuildPanel,
     # Application folders of further Capture One builds (installed, or extracted from the official installer). A panel is
     # built against each and staged as panel\<build>\NativePanel.dll; Start-Spektrafilm.ps1 lists the builds it uses.
+    # NativePanel.csproj targets the .NET of that Capture One (net6.0-windows for Capture One 22 / 15.4, whose .NET 6
+    # reference packs NuGet restores once; net10.0-windows for 16.x).
     [string[]] $ExtraCaptureOneDirectories = @(),
     [switch] $StageRuntime,
     [switch] $SkipSmoke

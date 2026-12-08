@@ -1,10 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <CaptureOneDirectory Condition="'$(CaptureOneDirectory)' == ''">C:\Program Files\Capture One\Capture One</CaptureOneDirectory>
+    <!-- The panel runs inside Capture One, so it targets the .NET that Capture One runs on: Capture One 16.x
+         (CaptureOne.runtimeconfig.json "net10.0") gets net10.0-windows as before; Capture One 22 / 15.4
+         ("net6.0") gets net6.0-windows and the CAPTURE_ONE_15 symbol for its few API differences.
+         -p:CaptureOneTargetFramework=... overrides the choice. -->
+    <CaptureOneRuntimeConfig>$(CaptureOneDirectory)\CaptureOne.runtimeconfig.json</CaptureOneRuntimeConfig>
+    <CaptureOneTargetFramework Condition="'$(CaptureOneTargetFramework)' == '' and Exists('$(CaptureOneRuntimeConfig)') and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('$(CaptureOneRuntimeConfig)')), '&quot;tfm&quot;\s*:\s*&quot;net6\.0&quot;'))">net6.0-windows</CaptureOneTargetFramework>
+    <CaptureOneTargetFramework Condition="'$(CaptureOneTargetFramework)' == ''">net10.0-windows</CaptureOneTargetFramework>
+    <TargetFramework>$(CaptureOneTargetFramework)</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <CaptureOneDirectory Condition="'$(CaptureOneDirectory)' == ''">C:\Program Files\Capture One\Capture One</CaptureOneDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net6.0-windows'">
+    <!-- The same C# as the net10 build (compile-time features only; nothing that needs a newer runtime). -->
+    <LangVersion>14.0</LangVersion>
+    <DefineConstants>$(DefineConstants);CAPTURE_ONE_15</DefineConstants>
+    <!-- .NET 6 is out of support, but Capture One 22 runs on it. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- Restore only the .NET 6 and Windows Desktop 6 reference packs the panel compiles against. -->
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>none</DebugType>

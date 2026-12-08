@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ściąga | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/17-cheat-sheet.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Ściąga</h1>
+      <p class="lede">Najczęstsze potrzeby i kontrolki, które je załatwiają, z kierunkiem działania. Na końcu mapa panelu: gdzie leży która sekcja.</p>
+
+      <h2>Kolejność pracy</h2>
+      <ol class="steps">
+        <li>C1: balans bieli, kadr, obiektyw, odszumianie. Bez krzywych i stylów.</li>
+        <li>Klisza i papier.</li>
+        <li><span class="ui">Film exposure</span>, potem <span class="ui">Print exposure</span>.</li>
+        <li><span class="ui">Print gamma</span> i kształt świateł oraz cieni.</li>
+        <li>Kolor: filtracja, ewentualnie DIR.</li>
+        <li>Optyka: halacja, dyfuzja.</li>
+        <li>Ziarno, potem ostrość.</li>
+        <li>Wersja albo preset, eksport.</li>
+      </ol>
+
+      <h2>Chcę, żeby…</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cel</th><th>Kontrolka i kierunek</th><th>Gdzie</th></tr></thead>
+          <tbody>
+            <tr><td>było jaśniej</td><td><span class="ui">Film exposure</span> w górę albo <span class="ui">Print exposure</span> w dół</td><td>góra panelu</td></tr>
+            <tr><td>było ciemniej</td><td><span class="ui">Film exposure</span> w dół albo <span class="ui">Print exposure</span> w górę</td><td>góra panelu</td></tr>
+            <tr><td>kontrast był miększy</td><td><span class="ui">Print gamma</span> 0,8–0,9</td><td>Enlarger and print</td></tr>
+            <tr><td>kontrast był twardszy</td><td><span class="ui">Print gamma</span> 1,1–1,3 albo twardszy papier (Ultra Endura, Endura Premier)</td><td>Enlarger and print, Print stock</td></tr>
+            <tr><td>światła miały rysunek</td><td><span class="ui">Film exposure</span> w dół; <span class="ui">Print highlight shape</span> ujemnie; <span class="ui">Preflash exposure</span> 0,01–0,02 z <span class="ui">Print exposure</span> −0,3</td><td>góra panelu, Enlarger and print</td></tr>
+            <tr><td>cienie się otworzyły</td><td><span class="ui">Print shadow shape</span> dodatnio</td><td>Enlarger and print</td></tr>
+            <tr><td>czerń była głębsza</td><td>papier Ultra Endura albo taśma 2383; <span class="ui">Correct black level</span></td><td>Print stock; Spektrafilm optics › Scanning</td></tr>
+            <tr><td>biel była czysta</td><td><span class="ui">Enable scanner controls</span> i <span class="ui">Correct white level</span></td><td>Spektrafilm optics › Scanning</td></tr>
+            <tr><td>było cieplej</td><td><span class="ui">Yellow filter shift</span> w dół (−5 do −10)</td><td>Enlarger and print</td></tr>
+            <tr><td>było chłodniej</td><td><span class="ui">Yellow filter shift</span> w górę</td><td>Enlarger and print</td></tr>
+            <tr><td>zniknęła zielona dominanta</td><td><span class="ui">Magenta filter shift</span> w dół</td><td>Enlarger and print</td></tr>
+            <tr><td>zniknęła purpurowa dominanta</td><td><span class="ui">Magenta filter shift</span> w górę</td><td>Enlarger and print</td></tr>
+            <tr><td>kolory były mocniejsze</td><td><span class="ui">DIR coupler amount</span> 1,2; klisza Ektar albo X-Tra; papier Endura Premier</td><td>Spectral reconstruction and DIR</td></tr>
+            <tr><td>kolory były spokojniejsze</td><td><span class="ui">DIR coupler amount</span> 0,8; klisze Vision3</td><td>Spectral reconstruction and DIR</td></tr>
+            <tr><td>światła świeciły</td><td><span class="ui">Halation amount</span> 1–2 i <span class="ui">Highlight boost (EV)</span> 3–6</td><td>Spektrafilm optics › Halation and scatter</td></tr>
+            <tr><td>obraz miał mgiełkę</td><td>Camera diffusion: <span class="ui">Filter</span> i <span class="ui">Filter strength</span> 0,25–0,5</td><td>Spektrafilm optics › Camera diffusion</td></tr>
+            <tr><td>było ziarno</td><td><span class="ui">Grain model</span> = Production, <span class="ui">Grain amount</span></td><td>Spektrafilm optics › Spektrafilm grain</td></tr>
+            <tr><td>obraz był ostrzejszy</td><td><span class="ui">Enable scanner controls</span>, <span class="ui">Scanner MTF50 (lp/mm)</span> 0, <span class="ui">Unsharp amount</span> 0,7–2; <span class="ui">Micro contrast</span> +0,1 do +0,3</td><td>Spektrafilm optics › Scanning; Post-scan finishing</td></tr>
+            <tr><td>wygląd był subtelniejszy</td><td><span class="ui">Look strength</span> poniżej 100%, na samym końcu</td><td>góra panelu</td></tr>
+            <tr><td>wrócić do poprzedniego stanu</td><td><span class="ui">Undo</span>, <kbd>Ctrl</kbd>+<kbd>Z</kbd> w panelu, <span class="ui">Restore look version…</span></td><td>góra panelu; Look versions and copying pod Defaults</td></tr>
+            <tr><td>przenieść wygląd na inne zdjęcia</td><td><span class="ui">Copy look</span>, <span class="ui">Apply copied look to selected</span></td><td>Look versions and copying</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Pułapki w pigułce</h2>
+      <ul>
+        <li>Film exposure i Print exposure działają w przeciwnych kierunkach.</li>
+        <li>Filtracja działa odwrotnie niż suwak koloru: dodajesz filtr w kolorze dominanty, którą chcesz usunąć.</li>
+        <li>Preflash jest bardzo czuły: 0,01–0,02 wystarcza.</li>
+        <li>Spektrafilm jest domyślnie włączony także na nietkniętych wariantach.</li>
+        <li>Neutralne wejście pomija wyostrzanie C1, więc ostrość ustawiasz w panelu.</li>
+        <li>Ctrl+Z i Copy/Apply z C1 nie obejmują Spektrafilm.</li>
+        <li>Dwukrotne kliknięcie suwaka przywraca jego wartość domyślną.</li>
+      </ul>
+
+      <h2 id="mapa-panelu">Mapa panelu</h2>
+      <p>Sekcje w kolejności, w jakiej są w panelu. Wcięcie oznacza sekcję zagnieżdżoną.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sekcja</th><th>Co zawiera</th><th>Rozdział</th></tr></thead>
+          <tbody>
+            <tr><td>Góra panelu</td><td>Enable Spektrafilm, Undo i Redo, tryb, klisza, papier, ekspozycje, Look strength, podgląd i porównania, Defaults, Automatic film exposure z Metering</td><td><a href="04-klisze-papiery.html">4</a>, <a href="05-ekspozycja-kontrast.html">5</a>, <a href="10-narzedzia.html">10</a></td></tr>
+            <tr><td>Look versions and copying</td><td>Wersje i kopiowanie wyglądu</td><td><a href="10-narzedzia.html">10</a></td></tr>
+            <tr><td>Film development</td><td>Negative gamma, push/pull, bleach bypass, UV i IR</td><td><a href="05-ekspozycja-kontrast.html">5</a>, <a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Enlarger and print</td><td>Print gamma, kształt cieni i świateł, filtracja, preflash</td><td><a href="05-ekspozycja-kontrast.html">5</a>, <a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Spectral reconstruction and DIR</td><td>Metoda rekonstrukcji widma, siła sprzęgaczy DIR</td><td><a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Capture One Grain</td><td>Ziarno samego C1</td><td><a href="08-ziarno.html">8</a></td></tr>
+            <tr><td>Spektrafilm optics</td><td>Sekcja zbiorcza dla dziesięciu poniższych</td><td></td></tr>
+            <tr><td>— Color management</td><td>Model filmu, wejście, profil i format eksportu</td><td><a href="03-przygotowanie-c1.html">3</a>, <a href="11-eksport.html">11</a></td></tr>
+            <tr><td>— Halation and scatter</td><td>Halacja, rozproszenie, Highlight boost</td><td><a href="07-optyka.html">7</a></td></tr>
+            <tr><td>— Camera filter</td><td>Filtr barwny na obiektywie</td><td><a href="07-optyka.html">7</a></td></tr>
+            <tr><td>— Camera diffusion, Print diffusion</td><td>Filtry dyfuzyjne</td><td><a href="07-optyka.html">7</a></td></tr>
+            <tr><td>— Spektrafilm grain</td><td>Model ziarna, RMS, Particle grain, Grain synthesis, Film format</td><td><a href="08-ziarno.html">8</a></td></tr>
+            <tr><td>— Scanning</td><td>Biel i czerń skanu, odblask, <strong>ostrość i wyostrzanie skanera</strong></td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>— Enlarger positioning</td><td>Powiększenie fragmentu negatywu</td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>— Coupler diffusion</td><td>Zasięg sprzęgaczy, efekt krawędziowy</td><td><a href="06-kolor.html">6</a></td></tr>
+            <tr><td>— Color adaptation</td><td>Adaptacja i kompresja barw</td><td><a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Film base, Print base</td><td>Baza kliszy i papieru</td><td><a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Emulsion aging</td><td>Starzenie kliszy</td><td><a href="06-kolor.html">6</a></td></tr>
+            <tr><td>Post-scan finishing</td><td>Ekspozycja, kontrast, Micro contrast, nasycenie</td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>— Levels and channel balance, Hue saturation, Split toning, Point curves</td><td>Poziomy, kanały, tonowanie, krzywe</td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>— Scan geometry</td><td>Kadr, obrót i desqueeze skanu. Nie ma tu wyostrzania.</td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>Paper textures and border</td><td>Faktura papieru i brzeg</td><td><a href="09-wykonczenie.html">9</a></td></tr>
+            <tr><td>Presets and LUT export</td><td>Presety, paski próbne, eksport, LUT</td><td><a href="10-narzedzia.html">10</a>, <a href="11-eksport.html">11</a></td></tr>
+            <tr><td>Przyciski eksportu wsadowego</td><td>Export selected TIFFs… i pozostałe</td><td><a href="11-eksport.html">11</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

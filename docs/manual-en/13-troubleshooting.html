@@ -12,6 +12,7 @@
   <div class="sidebar"><noscript><a href="index.html">Table of contents</a></noscript></div>
   <div class="content-wrap">
     <main id="content">
+      <p class="lang-switch"><a href="../manual/13-problemy.html" hreflang="pl" lang="pl">Wersja polska</a></p>
       <div class="test-strip"></div>
 
       <h1>Troubleshooting and limitations</h1>
@@ -29,7 +30,7 @@
             <tr><td>All films look similar</td><td>The “Capture One development” input; the same soft paper.</td><td>Neutral input. Film changes mainly colour, and paper changes contrast and black, so try a different paper too.</td></tr>
             <tr><td>No visible halation</td><td>C1 clips the highlights at sensor white.</td><td><span class="ui">Highlight boost (EV)</span> 3–6.</td></tr>
             <tr><td>Colours “drift” after changing the base</td><td>The film base shifts the colour balance.</td><td>Go back to 1 or compensate with filtration.</td></tr>
-            <tr><td>Dark areas print lighter than greys</td><td>DIR couplers above a strength of 1.5.</td><td>Lower <span class="ui">DIR coupler amount</span> or Interlayer inhibition.</td></tr>
+            <tr><td>Dark areas print lighter than greys</td><td>DIR couplers above a strength of 1.5, in film models 1–3 (models 4 and 5 hold each film before its tones reverse).</td><td>Lower <span class="ui">DIR coupler amount</span> or Interlayer inhibition.</td></tr>
             <tr><td>Shadows merge into black</td><td>2383/2393 print film or strong paper contrast.</td><td>Positive <span class="ui">Print shadow shape</span>, higher <span class="ui">Film exposure</span>.</td></tr>
             <tr><td>Grain very strong and colourful</td><td>Grain synthesis at a large Viewer size.</td><td>Production model; with Synthesis, lower <span class="ui">Amount</span>.</td></tr>
             <tr><td>Looks disappeared after moving the catalog</td><td>Looks are tied to the path of the catalog or session.</td><td>Restore the old path; in future, save important looks as presets.</td></tr>
@@ -53,6 +54,8 @@
             <tr><td>Enable and select one Export Recipe to use Spektrafilm.</td><td>Only in a C1 version where the recipe export is unavailable: the panel then falls back to saving with a dialog and needs exactly one recipe that is both enabled and selected.</td></tr>
             <tr><td>… Capture One has no export recipe for this image.</td><td>C1 would use no recipe for this photo (none is active, or it skipped them all, for example for a photo that is too small). Turn on a recipe in the C1 export window.</td></tr>
             <tr><td>… the recipe format … is not a processed image</td><td>The recipe copies the original or writes for Affinity; Spektrafilm does not write it. The other recipes work as usual.</td></tr>
+            <tr><td>… the recipe asks for Content Credentials, which Spektrafilm cannot sign…</td><td>Spektrafilm cannot sign a file with Content Credentials, so it does not write an unsigned one. Turn off Include Content Credentials in the recipe, or turn off Spektrafilm for this photo and let C1 sign its own export.</td></tr>
+            <tr><td>… needs film model 5; this look uses film model … and cannot be rendered with it.</td><td>The look uses a reflectance spectral reconstruction (Arctic 2026, Athanor 2026, Mallett 2019 reflectance) with an older film model. Choose Model 5 under <span class="ui">Film model</span> or another <span class="ui">Spectral reconstruction</span> (<a href="06-colour.html">chapter 6</a>); the panel does not switch either for you.</td></tr>
           <tr><td>… this document has no output location. Choose a folder or the image folder as the recipe's destination.</td><td>A catalog has no output folder, so a recipe that writes to the output location has nowhere to write. In the recipe choose a folder or the image folder as the destination. The other recipes work as usual.</td></tr>
             <tr><td>Export cancelled · … can be resumed.</td><td>The export was stopped. <span class="ui">Resume interrupted export…</span> writes the missing files (<a href="11-export.html#receptury">chapter 11</a>).</td></tr>
             <tr><td>A matching Capture One Linear Response curve is unavailable…</td><td>C1 has no Linear Response curve for this camera. Choose <span class="ui">Capture One development</span> in <span class="ui">Input preparation</span> for this photo.</td></tr>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolor | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/06-colour.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Kolor</h1>
+      <p class="lede">Kolor odbitki wynika z pary klisza–papier. Ten rozdział opisuje narzędzia, którymi go korygujesz albo świadomie zmieniasz: filtrację powiększalnika, sprzęgacze DIR, rekonstrukcję widma, bazy materiałów, wybielanie i starzenie emulsji.</p>
+
+      <h2>Filtracja powiększalnika</h2>
+      <p>Głowica barwna powiększalnika ma filtry cyjan, magenta i żółty. Panel startuje od filtracji „neutralnej”, dobranej tak, aby szarość 18% wyszła szara dla danej pary klisza–papier. Suwaki przesuwają filtrację względem tego punktu.</p>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka: odwrotny kierunek</span>
+        <p>Filtr w powiększalniku zabiera światło swojej barwy dopełniającej, a papier negatywowy reaguje odwrotnie. Więcej magenty daje odbitkę <strong>bardziej zieloną</strong>, więcej żółtego <strong>bardziej niebieską</strong>, więcej cyjanu <strong>cieplejszą i czerwieńszą</strong>. Aby usunąć dominantę, dodaj filtr w jej kolorze.</p>
+      </aside>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/village-col-magenta-m20.webp"><img data-local src="../manual-en/img/village-col-magenta-m20.webp" alt="Magenta filter shift −20" loading="lazy"></a><figcaption><strong>Magenta −20 CC</strong>Odbitka bardziej purpurowa.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-magenta-p20.webp"><img data-local src="../manual-en/img/village-col-magenta-p20.webp" alt="Magenta filter shift +20" loading="lazy"></a><figcaption><strong>Magenta +20 CC</strong>Odbitka bardziej zielona.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-yellow-m20.webp"><img data-local src="../manual-en/img/village-col-yellow-m20.webp" alt="Yellow filter shift −20" loading="lazy"></a><figcaption><strong>Żółty −20 CC</strong>Odbitka cieplejsza, żółta.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-yellow-p20.webp"><img data-local src="../manual-en/img/village-col-yellow-p20.webp" alt="Yellow filter shift +20" loading="lazy"></a><figcaption><strong>Żółty +20 CC</strong>Odbitka chłodniejsza, niebieska.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-cyan-30.webp"><img data-local src="../manual-en/img/village-col-cyan-30.webp" alt="Cyan filtration 30" loading="lazy"></a><figcaption><strong>Cyjan 30 CC</strong>Odbitka czerwona i ciepła.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-default.webp"><img data-local src="../manual-en/img/village-default.webp" alt="Filtracja neutralna" loading="lazy"></a><figcaption><strong>Neutralnie</strong>Wszystkie przesunięcia 0.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>Magenta filter shift</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>−60 do 60 CC</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div><div><dt>Krok</dt><dd>1 CC</dd></div></dl>
+        <p>Oś zieleń–purpura. Więcej magenty daje bardziej zieloną odbitkę.</p>
+        <h5>Typowe wartości</h5>
+        <p>Korekta dominanty: 2–10 CC. 20 CC to już silny efekt.</p>
+      </div>
+
+      <div class="control">
+        <h3>Yellow filter shift</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>−60 do 60 CC</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div><div><dt>Krok</dt><dd>1 CC</dd></div></dl>
+        <p>Oś ciepło–zimno. Więcej żółtego daje bardziej niebieską odbitkę, mniej żółtego cieplejszą.</p>
+        <h5>Typowe wartości</h5>
+        <p>Ocieplenie: −5 do −10 CC. Ochłodzenie: +5 do +10 CC. To odpowiednik balansu bieli, ale wykonany „na papierze”, więc działa trochę inaczej w światłach i cieniach.</p>
+      </div>
+
+      <div class="control">
+        <h3>Cyan filtration</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–120 CC</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Dodaje filtr cyjan, który zmniejsza naświetlenie czerwienią. Odbitka robi się czerwieńsza i cieplejsza, a zieleń słabnie. W ciemni filtr cyjan jest rzadko używany, bo większość korekt robi się żółtym i magentą.</p>
+        <h5>Typowe wartości</h5>
+        <p>Do 5–10 CC dla ciepłego, „zachodniego” tonu. 30 CC to bardzo mocny efekt.</p>
+      </div>
+
+      <h2>Sprzęgacze DIR</h2>
+      <p>Sprzęgacze DIR uwalniają przy wywoływaniu inhibitor, który hamuje wywołanie w tej samej warstwie i w sąsiednich warstwach. Dają czystsze kolory, lepszą separację barw i lokalny kontrast. Każda klisza ma w profilu własne wartości.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/romewarm-dir-0.webp"><img data-local src="../manual-en/img/romewarm-dir-0.webp" alt="DIR coupler amount 0" loading="lazy"></a><figcaption><strong>Amount 0</strong>Bez sprzęgaczy: dużo mniejsze nasycenie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-default.webp"><img data-local src="../manual-en/img/romewarm-default.webp" alt="DIR coupler amount 1" loading="lazy"></a><figcaption><strong>Amount 1</strong>Profil kliszy.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-dir-120.webp"><img data-local src="../manual-en/img/romewarm-dir-120.webp" alt="DIR coupler amount 1,2" loading="lazy"></a><figcaption><strong>Amount 1,2</strong>Większe nasycenie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-dir-160.webp"><img data-local src="../manual-en/img/romewarm-dir-160.webp" alt="DIR coupler amount 1,6" loading="lazy"></a><figcaption><strong>Amount 1,6</strong>Dużo większe nasycenie, panel ostrzega.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>DIR coupler amount</h3>
+        <p class="path">Spectral reconstruction and DIR</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Ogólna siła sprzęgaczy. Poniżej 1 kolory są spokojniejsze, powyżej mocniejsze.</p>
+        <h5>Typowe wartości</h5>
+        <p>0,8–1,2. Przy slajdach i scenach o wielu zieleniach warto spróbować niższych wartości.</p>
+        <h5>Pułapki</h5>
+        <p>Gdy siła efektywna, czyli Amount × (0,4 × Same-layer + 0,6 × Interlayer), przekroczy 1,5, model zaczyna odwracać tony: ciemniejsze partie drukują się jaśniej. Dzieje się tak w 15 z 26 klisz w zakresie 1,6–2,0. Panel pokazuje wtedy ostrzeżenie pod suwakami, ale wartości nie blokuje. W modelu filmu 4 renderer zatrzymuje każdy film na sile, przy której jego tony zaczęłyby się odwracać, więc tony zostają w porządku, a suwaki powyżej tego punktu zmieniają niewiele albo nic; ostrzeżenie mówi wtedy właśnie to. Model filmu 5 ma sprzęgacze, które się nasycają, i silniejsze ustawienia dla każdej kliszy, więc tony dochodzą do tego punktu wcześniej: ostrzeżenie pojawia się od siły efektywnej 1,1, a renderer zatrzymuje kliszę, zależnie od niej, przy sile od ok. 1,15 do 1,75 (kilka slajdów i Harman Phoenix 200 już przy domyślnym 1).</p>
+      </div>
+
+      <div class="control">
+        <h3>Same-layer inhibition</h3>
+        <p class="path">Spectral reconstruction and DIR</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Hamowanie w tej samej warstwie. Działa głównie na kontrast i ostrość krawędzi w obrębie każdego koloru.</p>
+      </div>
+
+      <div class="control">
+        <h3>Interlayer inhibition</h3>
+        <p class="path">Spectral reconstruction and DIR</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Hamowanie między warstwami. Działa głównie na nasycenie i separację barw. Ma większą wagę w ostrzeżeniu DIR niż Same-layer.</p>
+      </div>
+
+      <div class="control">
+        <h3>Coupler diffusion</h3>
+        <p class="path">Spektrafilm optics › Coupler diffusion</p>
+        <dl class="facts">
+          <div><dt><span class="ui">Diffusion width (µm)</span></dt><dd>0–100, domyślnie 0</dd></div>
+          <div><dt><span class="ui">Tail width (µm)</span></dt><dd>0–1000, domyślnie 200</dd></div>
+          <div><dt><span class="ui">Tail weight</span></dt><dd>0–1, domyślnie 0,06</dd></div>
+        </dl>
+        <p>Przestrzenny zasięg działania sprzęgaczy. Szerokość powyżej zera daje efekt krawędziowy: lokalny kontrast i wrażenie ostrości, jak w prawdziwej kliszy. Ogon (Tail) dodaje słaby, szeroki efekt na dużej odległości.</p>
+        <h5>Kiedy używać</h5>
+        <p>Nowe wyglądy mają zero; sam chemiczny efekt DIR działa wtedy dalej. Oryginalny Spektrafilm podaje 5–20 µm jako typowy zakres. Szerokość 30 µm lekko podnosi kontrast.</p>
+        <h5>Pułapki</h5>
+        <p>Przy szerokości 0 suwaki ogona są nieaktywne. Zasięg skaluje się z <span class="ui">Film format</span> (<a href="08-ziarno.html">rozdział 8</a>).</p>
+      </div>
+
+      <div class="control">
+        <h3>Override stock coupler channels</h3>
+        <p class="path">Spektrafilm optics › Coupler diffusion</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>wyłączone</dd></div></dl>
+        <p>Zastępuje wartości sprzęgaczy z profilu kliszy dziewięcioma suwakami: <span class="ui">Same-layer gamma</span> R, G, B oraz sprzężenia między warstwami: <span class="ui">R → G coupling</span>, <span class="ui">R → B coupling</span>, <span class="ui">G → R coupling</span>, <span class="ui">G → B coupling</span>, <span class="ui">B → R coupling</span>, <span class="ui">B → G coupling</span> (0–1). Domyślne wartości suwaków są ogólne, a nie wartościami wybranej kliszy.</p>
+        <h5>Kiedy używać</h5>
+        <p>Tylko do eksperymentów z kolorem. Sprzężenia działają jak macierz barw 3×3: na przykład większe G → R wzmacnia oddzielenie zieleni od czerwieni.</p>
+        <h5>Pułapki</h5>
+        <p>Po włączeniu tracisz charakter DIR wybranej kliszy, a zmiana kliszy nie zmieni już sprzęgaczy.</p>
+      </div>
+
+      <h2>Rekonstrukcja widma</h2>
+      <div class="control">
+        <h3>Spectral reconstruction</h3>
+        <p class="path">Spectral reconstruction and DIR</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>Hanatos 2025, Hanatos 2026, Mallett 2019; w modelu filmu 5 także Arctic 2026, Athanor 2026 beta 2.1, Mallett 2019 reflectance</dd></div>
+          <div><dt>Domyślnie</dt><dd>Hanatos 2026 dla nowych looków (looki zapisane przed 23 listopada 2026 zachowują Hanatos 2025)</dd></div>
+        </dl>
+        <p>Obraz z C1 ma trzy kanały RGB, a klisza reaguje na całe widmo światła. Metoda rekonstrukcji odtwarza z RGB gładkie widmo, które „pada” na kliszę.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/village-default.webp"><img data-local src="../manual-en/img/village-default.webp" alt="Hanatos 2025" loading="lazy"></a><figcaption><strong>Hanatos 2025</strong>Pełny zakres barw widzialnych.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-col-method-hanatos2026.webp"><img data-local src="../manual-en/img/village-col-method-hanatos2026.webp" alt="Hanatos 2026" loading="lazy"></a><figcaption><strong>Hanatos 2026</strong>Odrobinę cieplej.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-col-method-mallett2019.webp"><img data-local src="../manual-en/img/village-col-method-mallett2019.webp" alt="Mallett 2019" loading="lazy"></a><figcaption><strong>Mallett 2019</strong>Tylko gamut sRGB.</figcaption></figure></li>
+        </ul>
+        <h5>Kiedy używać</h5>
+        <p>Hanatos 2026 na co dzień: odpowiada aktualnej referencji Spektrafilm. Hanatos 2025 to archiwalna kalibracja, której panel domyślnie używał przed 23 listopada 2026; looki z nią zapisane ją zachowują, więc się nie zmieniają. Metody różnią się głównie w bardzo nasyconych kolorach (fiolety, neony, kwiaty, światła LED). W scenach bez takich barw różnice są minimalne.</p>
+        <h5>Tablice odbiciowe (model filmu 5)</h5>
+        <p>Arctic 2026, Athanor 2026 i Mallett 2019 reflectance traktują każdy piksel jak powierzchnię przedmiotu oświetloną światłem dziennym. Dla każdego koloru wybierają widmo prawdziwej powierzchni zamiast gładkiej krzywej. Klisza widzi wtedy kolory bliżej tego, jak widziałaby prawdziwą scenę, głównie w odcieniach skóry, czerwieniach (mniej uciekają w stronę magenty), zieleni roślin i barwach nasyconych. Szarości zostają neutralne. Arctic 2026 to domyślna metoda eksperymentalnej gałęzi referencji; przygotował ją Andrea Volpato. Athanor 2026 (autor: Paulo Cunha Martins – Alchemy Color) powstał z pomiarów tablic barwnych, skóry i roślin i dobrze radzi sobie także z bardzo nasyconym światłem, na przykład LED i neonami. Te metody wymagają modelu filmu 5. Przy starszym modelu panel pokazuje uwagę pod listą, a zdjęcie nie jest renderowane, dopóki nie wybierzesz modelu 5 albo innej metody. Panel nigdy nie przełącza za ciebie ani modelu, ani metody.</p>
+        <h5>Pułapki</h5>
+        <p>Mallett 2019 obcina kolory spoza sRGB, więc nie łącz jej z szerokim wejściem ProPhoto, jeśli scena ma bardzo nasycone barwy. Arctic 2026 nie ma widm dla kolorów spoza zakresu widzialnego: używaj jej z włączonym <span class="ui">Input spectral gamut compression</span>, inaczej takie kolory zrobią się czarne.</p>
+      </div>
+
+      <h2>Adaptacja barw</h2>
+      <div class="control">
+        <h3>Color adaptation</h3>
+        <p class="path">Spektrafilm optics › Color adaptation</p>
+        <dl class="facts"><div><dt>Nowy wygląd</dt><dd>włączone, z czterema opcjami szczegółowymi</dd></div></dl>
+        <p>Nowszy tor koloru, w wersji OFX oznaczony jako eksperymentalny. Łagodnie kompresuje barwy, zamiast je obcinać. Składa się z czterech opcji:</p>
+        <ul>
+          <li><span class="ui">Input spectral gamut compression</span>: ściąga barwy spoza zakresu widzialnego do jego wnętrza przed rekonstrukcją widma. Działa przy rekonstrukcjach z tablic (Hanatos, a w modelu filmu 5 także Arctic, Athanor i Mallett 2019 reflectance); przy <span class="ui">Mallett 2019</span> nic nie zmienia, więc panel ją wyszarza i zachowuje jej wartość.</li>
+          <li><span class="ui">Density curve smoothing</span>: gładsza interpolacja krzywych gęstości.</li>
+          <li><span class="ui">Output lightness compression</span>: miękkie kolano jasności na wyjściu.</li>
+          <li><span class="ui">Output chroma compression</span>: miękka kompresja nasycenia na wyjściu. W modelu filmu 4 obie kompresje wyjściowe działają w CAM16-UCS, jak w referencji w Pythonie; starsze modele używają OkLch.</li>
+        </ul>
+        <p>Po wyłączeniu nasycenie trochę rośnie, a obraz robi się odrobinę chłodniejszy. Nasycone barwy mogą się wtedy obcinać.</p>
+        <h5>Kiedy używać</h5>
+        <p>Zostaw włączone. Wyłącz tylko, gdy porównujesz z wyglądem sprzed wprowadzenia adaptacji.</p>
+      </div>
+
+      <h2>Filtry UV i IR</h2>
+      <div class="control">
+        <h3>UV cutoff, IR cutoff</h3>
+        <p class="path">Film development</p>
+        <dl class="facts">
+          <div><dt>UV cutoff</dt><dd>380–450 nm, domyślnie 380 (bez filtra)</dd></div>
+          <div><dt>IR cutoff</dt><dd>600–780 nm, domyślnie 780 (bez filtra)</dd></div>
+        </dl>
+        <p>Filtry przed obiektywem, które obcinają krótkie albo długie fale. Zmieniają to, jak klisza widzi fiolety i głębokie czerwienie.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/village-col-uv-420.webp"><img data-local src="../manual-en/img/village-col-uv-420.webp" alt="UV cutoff 420 nm" loading="lazy"></a><figcaption><strong>UV 420 nm</strong>Chłodniej.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-col-ir-650.webp"><img data-local src="../manual-en/img/village-col-ir-650.webp" alt="IR cutoff 650 nm" loading="lazy"></a><figcaption><strong>IR 650 nm</strong>Cieplej, nieco mniejsze nasycenie.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <h2>Wybielanie i srebro</h2>
+      <div class="control">
+        <h3>Negative bleach bypass</h3>
+        <p class="path">Film development</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–100%</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Pominięcie wybielania negatywu: w kliszy zostaje metaliczne srebro obok barwników. Odbitka ma mniejsze nasycenie i bardziej „srebrny”, surowy charakter. Przy 50% nasycenie spada, a odbitka lekko jaśnieje.</p>
+      </div>
+      <div class="control">
+        <h3>Negative leuco cyan</h3>
+        <p class="path">Film development</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Utrata barwnika cyjan w pominiętym wybielaniu (1 = wartość fizyczna). Działa tylko razem z <span class="ui">Negative bleach bypass</span>. Bez niego nie zmienia obrazu.</p>
+      </div>
+      <div class="control">
+        <h3>Print bleach bypass</h3>
+        <p class="path">Enlarger and print</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–100%</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Srebro zostaje w odbitce. Odbitka jest ciemniejsza i mniej nasycona, z głębszą czernią. To klasyczny „bleach bypass” znany z kina: twardy, odbarwiony obraz z gęstą czernią.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/village-col-neg-bleach-50.webp"><img data-local src="../manual-en/img/village-col-neg-bleach-50.webp" alt="Negative bleach bypass 50%" loading="lazy"></a><figcaption><strong>Negatyw 50%</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/village-col-print-bleach-50.webp"><img data-local src="../manual-en/img/village-col-print-bleach-50.webp" alt="Print bleach bypass 50%" loading="lazy"></a><figcaption><strong>Odbitka 50%</strong>Ciemniej.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <h2>Bazy materiałów</h2>
+      <p>Baza to gęstość nienaświetlonego, wywołanego materiału: pomarańczowa maska negatywu i odcień papieru. Odbitka jest kalibrowana do bazy, więc jej zmiana przesuwa całą równowagę barw.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/village-col-filmbase-0.webp"><img data-local src="../manual-en/img/village-col-filmbase-0.webp" alt="Base density scale 0" loading="lazy"></a><figcaption><strong>Baza kliszy 0</strong>Bez maski: mocna czerwona dominanta.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-default.webp"><img data-local src="../manual-en/img/village-default.webp" alt="Base density scale 1" loading="lazy"></a><figcaption><strong>Baza kliszy 1</strong>Profil.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-filmbase-2.webp"><img data-local src="../manual-en/img/village-col-filmbase-2.webp" alt="Base density scale 2" loading="lazy"></a><figcaption><strong>Baza kliszy 2</strong>Turkusowa dominanta, ciemniej.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-col-printbase-2.webp"><img data-local src="../manual-en/img/village-col-printbase-2.webp" alt="Print base scale 2" loading="lazy"></a><figcaption><strong>Baza papieru 2</strong>Ciemniejsza, przybrudzona biel.</figcaption></figure></li>
+      </ul>
+      <div class="control">
+        <h3>Film base</h3>
+        <p class="path">Film base</p>
+        <dl class="facts">
+          <div><dt>Enable base tuning</dt><dd>domyślnie włączone</dd></div>
+          <div><dt>Base density scale</dt><dd>0–5, domyślnie 1</dd></div>
+          <div><dt>Spectral tilt</dt><dd>−2 do 2, domyślnie 0</dd></div>
+          <div><dt><span class="ui">cyan base</span>, <span class="ui">magenta base</span>, <span class="ui">yellow base</span></dt><dd>0–5, domyślnie 1</dd></div>
+        </dl>
+        <p>Skala maski negatywu, jej nachylenie widmowe wokół 555 nm i mnożniki dla każdego barwnika.</p>
+        <h5>Kiedy używać</h5>
+        <p>Rzadko. Małe zmiany składowych (0,9–1,1) dają subtelne przesunięcia barw w cieniach i światłach. Duże wartości dają silne dominanty, które trzeba wyrównać filtracją.</p>
+        <h5>Pułapki</h5>
+        <p>Wartość 0 albo 2 to już skrajny efekt. Po każdej większej zmianie popraw filtrację powiększalnika.</p>
+      </div>
+      <div class="control">
+        <h3>Print base</h3>
+        <p class="path">Print base, tylko Print Simulation</p>
+        <dl class="facts">
+          <div><dt>Enable base tuning</dt><dd>domyślnie włączone</dd></div>
+          <div><dt>Base density scale</dt><dd>0–5, domyślnie 1</dd></div>
+          <div><dt><span class="ui">cyan base</span>, <span class="ui">magenta base</span>, <span class="ui">yellow base</span></dt><dd>0–5, domyślnie 1</dd></div>
+        </dl>
+        <p>Gęstość i odcień bieli papieru. Wyższe wartości dają ciemniejszą, „starą” biel. Przydaje się w wyglądzie odbitki z epoki (<a href="12-przepisy.html#odbitka-z-epoki">przepis</a>).</p>
+      </div>
+
+      <h2>Starzenie emulsji</h2>
+      <p>Model przeterminowanej albo źle przechowywanej kliszy. To model twórczy: opiera się na przybliżeniach, a nie na pomiarach konkretnej rolki. Efekty narastają coraz wolniej: po ok. 12 latach „efektywnych” osiągają ok. 2/3 pełnego efektu, a po ok. 36 latach prawie całość.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/romewarm-default.webp"><img data-local src="../manual-en/img/romewarm-default.webp" alt="Bez starzenia" loading="lazy"></a><figcaption><strong>Świeża klisza</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-aging-10.webp"><img data-local src="../manual-en/img/romewarm-aging-10.webp" alt="Klisza 10 lat w temperaturze pokojowej" loading="lazy"></a><figcaption><strong>10 lat</strong>Mniejsze nasycenie, podniesiona czerń, chłodniej.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-aging-hot.webp"><img data-local src="../manual-en/img/romewarm-aging-hot.webp" alt="Klisza 10 lat w cieple i wilgoci" loading="lazy"></a><figcaption><strong>10 lat, ciepło i wilgoć</strong>Dużo mniejsze nasycenie, czerń podniesiona jeszcze bardziej.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-aging-40.webp"><img data-local src="../manual-en/img/romewarm-aging-40.webp" alt="Klisza 40 lat" loading="lazy"></a><figcaption><strong>40 lat</strong>Dużo mniejsze nasycenie, szara czerń: płasko i sinawo.</figcaption></figure></li>
+      </ul>
+      <div class="control">
+        <h3>Emulsion aging</h3>
+        <p class="path">Emulsion aging</p>
+        <dl class="facts">
+          <div><dt>Enable emulsion aging</dt><dd>domyślnie wyłączone</dd></div>
+          <div><dt>Age (years)</dt><dd>0–100</dd></div>
+          <div><dt>Storage</dt><dd>Room temperature, Refrigerated, Frozen, Hot and humid</dd></div>
+        </dl>
+        <p>Wiek i warunki przechowywania. Mrożenie spowalnia starzenie ok. 20 razy, lodówka ok. 3 razy, ciepło i wilgoć przyspieszają je 2,5 raza. Starzenie dodaje mgłę (najmocniej w warstwie niebieskiej), obniża kontrast i maksymalną gęstość, zwiększa ziarno i obniża czułość.</p>
+        <p>Suwaki szczegółowe dodają się do modelu: <span class="ui">Gamma scale</span>, <span class="ui">Dye density scale</span>, <span class="ui">Grain gain</span>, <span class="ui">Speed loss (EV)</span> oraz osobno dla kanałów: <span class="ui">R fog density</span>, <span class="ui">R gamma scale</span>, <span class="ui">G fog density</span>, <span class="ui">G gamma scale</span>, <span class="ui">B fog density</span>, <span class="ui">B gamma scale</span> (mgła 0–1, domyślnie 0; gamma 0,05–2, domyślnie 1).</p>
+        <h5>Kiedy używać</h5>
+        <p>Do wyglądu znalezionej, przeterminowanej rolki: 5–15 lat w temperaturze pokojowej to umiarkowany efekt. Chłodną dominantę starzenia możesz zrównoważyć <span class="ui">Yellow filter shift</span> −5 do −10.</p>
+        <h5>Pułapki</h5>
+        <p><span class="ui">Grain gain</span> zmienia ziarno modeli Preview, Production i RMS. Grain synthesis ma własne suwaki promienia.</p>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

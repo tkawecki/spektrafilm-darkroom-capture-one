@@ -27,6 +27,13 @@ function Get-CaptureOneExecutable {
                 if ($candidate) { $candidates += $candidate }
             }
         }
+        # Capture One 22 installs into its own folder and records it under its major version (15), not in App Paths.
+        $candidates += Join-Path $env:ProgramFiles 'Capture One\Capture One 22\CaptureOne.exe'
+        $legacyKey = 'HKLM:\Software\Capture One\Capture One\15'
+        if (Test-Path -LiteralPath $legacyKey) {
+            $folder = (Get-Item -LiteralPath $legacyKey).GetValue('ApplicationPath')
+            if ($folder) { $candidates += Join-Path $folder 'CaptureOne.exe' }
+        }
     }
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
@@ -267,6 +274,9 @@ try {
     $panels = [ordered]@{
         '16.9.0.3894' = @{ Path = 'panel\NativePanel.dll'; Tested = $true }
         '16.9.2.3976' = @{ Path = 'panel\16.9.2.3976\NativePanel.dll'; Tested = $false }
+        # Capture One 22 runs on .NET 6; its panel is built for net6.0-windows (NativePanel.csproj chooses it).
+        '15.4.2.10' = @{ Path = 'panel\15.4.2.10\NativePanel.dll'; Tested = $false; Name = 'Capture One 22 (15.4.2.10)'
+            Note = ' Export saves files with a save dialog there; writing through export recipes needs Capture One 16.9.' }
     }
     $foundVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($app).FileVersion
     $versionWarning = $null
@@ -274,7 +284,10 @@ try {
     $match = $panels[$foundVersion]
     if ($match -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot $match.Path) -PathType Leaf)) {
         $hook = Join-Path $PSScriptRoot $match.Path
-        if (!$match.Tested) {
+        if (!$match.Tested -and $match.Name) {
+            $versionWarning = "$appName has an experimental panel for $($match.Name). It is built for this version but " +
+                "not tested in Capture One 22; the tested version is $testedVersion. Try it on a copy of a catalog first." + $match.Note
+        } elseif (!$match.Tested) {
             $versionWarning = "$appName has an experimental panel for Capture One $foundVersion. It is built for this " +
                 "version but not yet tested in it; the tested version is $testedVersion. Try it on a copy of a catalog first."
         }

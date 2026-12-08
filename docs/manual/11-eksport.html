@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksport | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/11-export.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Eksport</h1>
+      <p class="lede">Eksport z efektem Spektrafilm renderuje każde zdjęcie od nowa, w pełnej jakości, z ustawieniami zapisanymi dla jego wariantu. Podgląd w Viewerze używa tych samych ustawień; ziarno i efekty liczone w pikselach (Micro contrast, Glare blur) oceniaj przy powiększeniu 100% albo przy Native resolution.</p>
+
+      <h2>Trzy drogi eksportu</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Droga</th><th>Rozmiar</th><th>Gdzie zapisuje</th><th>Kiedy</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Export with Spektrafilm…</span></td><td>Pełny rozmiar zdjęcia po kadrze C1</td><td>Okno zapisu pliku</td><td>Jedno zdjęcie w pełnej rozdzielczości.</td></tr>
+            <tr><td><span class="ui">Export selected TIFFs…</span> i pozostałe</td><td>Pełny rozmiar</td><td>Wybrany folder</td><td>Seria zaznaczonych zdjęć.</td></tr>
+            <tr><td>Zwykły eksport C1 (File › Export, Export with previous)</td><td>Rozmiar z receptury C1</td><td>Tam, gdzie wskazuje receptura: folder, podfolder i nazwa z tokenów</td><td>Seria do sieci, druku albo archiwum; kilka receptur naraz, z metadanymi i znakiem wodnym.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Przy neutralnym wejściu obraz nie zawiera wyostrzania C1 z narzędzia Sharpening. Ostrość ustawiasz w panelu (<a href="09-wykonczenie.html#ostrosc">rozdział 9, Ostrość</a>). Zwykły eksport C1 dodaje jeszcze wyostrzanie wyjściowe receptury (tryby Screen i Print), tak jak bez Spektrafilm; przyciski eksportu w panelu go nie dodają.</p>
+
+      <div class="control">
+        <h3>Export with Spektrafilm…</h3>
+        <p class="path">Presets and LUT export</p>
+        <p>Eksportuje bieżące zdjęcie w pełnym rozmiarze. Proponuje nazwę <code>nazwa-Spektrafilm</code> i format z <span class="ui">Export file format</span>. Przy kilku zaznaczonych zdjęciach przechodzi w eksport wsadowy.</p>
+      </div>
+
+      <div class="control">
+        <h3>Export selected TIFFs…, Export selected PNGs…, Export selected JPEGs…, Export selected DNGs…, Cancel export</h3>
+        <p class="path">Pod listą sekcji panelu</p>
+        <p>Eksport wsadowy zaznaczonych wariantów do wybranego folderu. Każdy wariant używa własnych zapisanych ustawień Spektrafilm. Warianty z wyłączonym Spektrafilm eksportują się z samym wywołaniem C1. Pliki dostają nazwy <code>nazwa-Spektrafilm</code>; gdy taki plik już istnieje, panel wybiera wolną nazwę, więc nic nie zostanie nadpisane. <span class="ui">Cancel export</span> przerywa wsad, a gotowe pliki zostają.</p>
+      </div>
+
+      <div class="control" id="receptury">
+        <h3>Zwykły eksport Capture One</h3>
+        <p class="path">File › Export, Export with previous</p>
+        <p>Gdy zaznaczone zdjęcie ma włączony Spektrafilm, eksport C1 zapisuje obraz Spektrafilm przez receptury eksportu C1. Okno eksportu C1 ma dopisek „Spektrafilm” w tytule. Po kliknięciu Export panel pokazuje listę plików, a po potwierdzeniu renderuje zdjęcia i oddaje je C1 do zapisu.</p>
+        <h5>Co pochodzi z receptury</h5>
+        <ul>
+          <li><strong>Receptury:</strong> te same, których użyłby C1, także kilka naraz. Każda daje osobny plik.</li>
+          <li><strong>Miejsce i nazwa:</strong> folder, podfolder i nazwa pliku z tokenami (np. <code>[Image Name]</code>, data, nazwa receptury), liczone tą samą funkcją co w C1. Licznik w nazwie daje wszystkim plikom jednego zdjęcia ten sam numer, jak w C1; anulowana lista nie zużywa numerów. Wspólna nazwa zadania (Job Name) i wspólny podfolder, które okno eksportu C1 ustawia raz dla wszystkich receptur, trafiają do nazwy pliku i folderu tak jak w C1.</li>
+          <li><strong>Format:</strong> JPEG, TIFF 8 lub 16 bit, PNG, PSD i PSB, z kompresją i jakością z receptury. Liniowy DNG zapisuje panel (bez metadanych i znaku wodnego receptury).</li>
+          <li><strong>Profil ICC</strong> z receptury. Przy sRGB i Adobe RGB C1 tylko zapisuje piksele panelu; przy innym profilu (np. drukarki, eciRGB) panel renderuje w ProPhoto RGB 16 bit, a C1 konwertuje do profilu receptury.</li>
+          <li><strong>Rozmiar</strong> (skala, dłuższy bok itd.) i <strong>rozdzielczość</strong> (dpi).</li>
+          <li><strong>Metadane</strong> zdjęcia według przełączników receptury: dane aparatu, prawa autorskie, ocena, GPS, słowa kluczowe.</li>
+          <li><strong>Znak wodny</strong> tekstowy (z tokenami) albo obrazkowy, w tym samym miejscu i rozmiarze co w zwykłym eksporcie C1.</li>
+          <li><strong>Wyostrzanie wyjściowe</strong> (Screen, Print).</li>
+          <li><strong>Kadr jako ścieżka</strong> (<span class="ui">Crop › As path</span>): plik ma całe zdjęcie i ścieżkę kadru, np. w PSD. Gdy geometria skanu albo ramka papieru zmieniają kształt obrazu, panel stosuje kadr zamiast ścieżki i pisze o tym w liście.</li>
+        </ul>
+        <p>Zdjęcie jest renderowane raz dla każdej grupy receptur o tym samym rozmiarze, kadrze i przestrzeni barw, więc kilka receptur nie wydłuża eksportu kilkukrotnie.</p>
+        <h5>Lista przed startem</h5>
+        <p>Okno <span class="ui">Export with recipes</span> pokazuje każdy plik: zdjęcie, recepturę, nazwę, folder i co się stanie: <em>New file</em>, <em>Renamed</em> (nazwa była zajęta), <em>Replaces the existing file</em> albo <em>Skipped</em>. Eksport rusza dopiero przyciskiem <span class="ui">Export</span>. Pole <span class="ui">Show this list before every export</span> wyłącza listę przy kolejnych eksportach; pojawia się ona i tak, gdy trzeba zdecydować o przerwanym eksporcie.</p>
+        <h5>Gdy plik już istnieje</h5>
+        <p>Decyduje ustawienie receptury: zmiana nazwy (<code>nazwa_1</code>, <code>nazwa_2</code>, jak w C1), zastąpienie albo pominięcie. Panel nigdy nie zastępuje oryginalnego zdjęcia ani pliku zapisanego wcześniej w tym samym eksporcie; w takim wypadku nadaje wolną nazwę. Każdy plik powstaje pod tymczasową nazwą i dostaje właściwą dopiero, gdy jest kompletny.</p>
+        <h5>Przerwany eksport</h5>
+        <p>Postęp eksportu jest zapisywany na bieżąco. Gdy eksport przerwiesz (<span class="ui">Cancel export</span>), gdy któryś plik się nie zapisze albo C1 zostanie zamknięty, pod sekcjami panelu pojawia się przycisk <span class="ui">Resume interrupted export (N files)…</span>. Wznowienie zapisuje tylko brakujące pliki pod zaplanowanymi nazwami, z bieżącymi ustawieniami Spektrafilm tych zdjęć. W oknie wznowienia możesz też porzucić przerwany eksport (<span class="ui">Discard interrupted export</span>). Zdjęcia muszą być w kolekcji widocznej w przeglądarce C1.</p>
+        <h5>Opis wyglądu w metadanych</h5>
+        <p>Gdy receptura zapisuje pozostałe metadane (<span class="ui">Metadata › Other</span>), plik dostaje też opis wyglądu Spektrafilm: kliszę, papier, tryb, ekspozycje i <span class="ui">Look strength</span>, we własnych polach XMP (<code>spektrafilm:</code>). Programy czytające XMP pokażą je obok danych z C1.</p>
+        <h5>Pułapki</h5>
+        <ul>
+          <li>Podgląd w oknie eksportu C1 nie pokazuje efektu Spektrafilm; efekt jest w pliku.</li>
+          <li>Receptury <span class="ui">Original</span> (kopia oryginału) i do Affinity nie są obrazem po obróbce, więc panel ich nie zapisuje i zaznacza to na liście.</li>
+          <li>Nie zapisuje też plików z receptury z włączonym Include Content Credentials: Spektrafilm nie umie podpisać pliku, więc lista podaje powód, zamiast zapisać plik bez podpisu. Wyłącz tę opcję w recepturze albo wyłącz Spektrafilm dla tego zdjęcia i pozwól C1 podpisać jego własny eksport.</li>
+          <li>C1 16.9 zapisuje 16-bitowy PNG z odwróconą kolejnością bajtów; panel to wykrywa i poprawia plik.</li>
+          <li>Gdy żadne zaznaczone zdjęcie nie ma włączonego Spektrafilm, działa zwykły eksport C1. W zaznaczeniu mieszanym warianty z wyłączonym Spektrafilm są zapisywane z samym wywołaniem C1, przez te same receptury.</li>
+          <li>W innej wersji C1 niż 16.9.0.3894, gdy brakuje potrzebnych funkcji, panel wraca do starego sposobu: pyta o miejsce zapisu i wymaga jednej zaznaczonej receptury.</li>
+          <li>Gdy panel nie zdoła przejąć eksportu C1, pokaże pomarańczowy komunikat u góry panelu. Wtedy eksport C1 zapisałby pliki bez filmu, więc używaj przycisków eksportu w panelu.</li>
+        </ul>
+      </div>
+
+      <div class="control">
+        <h3>Resume interrupted export…</h3>
+        <p class="path">Pod listą sekcji panelu (tylko gdy jest przerwany eksport)</p>
+        <p>Wznawia przerwany eksport przez receptury bieżącego katalogu albo sesji; patrz <a href="#receptury">Przerwany eksport</a>.</p>
+      </div>
+
+      <h2>Format i kolor</h2>
+      <div class="control">
+        <h3>Export file format</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>Use C1 recipe format (TIFF if unavailable), TIFF 16-bit, PNG 16-bit, JPEG 8-bit, Linear DNG 16-bit Rec.2020</dd></div><div><dt>Domyślnie</dt><dd>Use C1 recipe format</dd></div></dl>
+        <p>Dotyczy przycisków eksportu w panelu. Zwykły eksport C1 bierze format z receptury.</p>
+        <ul>
+          <li><strong>TIFF i PNG</strong> zachowują pełną precyzję 16 bitów. TIFF do dalszej obróbki i druku.</li>
+          <li><strong>JPEG</strong> jest 8-bitowy i stratny. Do sieci i podglądu.</li>
+          <li><strong>Linear DNG</strong> zapisuje liniowe dane Rec.2020 z zapasem świateł, niezależnie od wybranego profilu. Do dalszej obróbki w programie, który czyta DNG.</li>
+        </ul>
+      </div>
+      <div class="control">
+        <h3>JPEG quality</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>60–100</dd></div><div><dt>Domyślnie</dt><dd>92</dd></div></dl>
+        <p>Jakość kompresji JPEG. 90–95 to dobry kompromis; ziarno filmowe kompresuje się gorzej niż gładki obraz, więc nie schodź nisko.</p>
+      </div>
+      <div class="control">
+        <h3>Export profile / compression target</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>sRGB</dd></div><div><dt>Opcje</dt><dd>17 przestrzeni, m.in. sRGB, Adobe RGB, ProPhoto, Display P3, Rec.2020, ACES2065-1, DaVinci Wide Gamut, V-Gamut oraz ich wersje liniowe</dd></div></dl>
+        <p>Profil pliku z przycisków eksportu w panelu; zwykły eksport C1 używa profilu z receptury. Podgląd w Viewerze jest zawsze w sRGB (przed korektą monitora), więc to nie jest pełny podgląd szerokiego gamutu.</p>
+        <h5>Kiedy używać</h5>
+        <ul>
+          <li><strong>sRGB</strong>: sieć, ekran, większość laboratoriów.</li>
+          <li><strong>Adobe RGB, ProPhoto RGB, Display P3</strong>: druk i dalsza obróbka w szerokim gamucie.</li>
+          <li><strong>DaVinci Wide Gamut, V-Gamut, ACES</strong>: wideo i grading. Wersje logarytmiczne DaVinci i V-Log zapisują się bez osadzonego profilu, więc przestrzeń trzeba wskazać w programie docelowym.</li>
+        </ul>
+        <h5>Pułapki</h5>
+        <p>Kompresja wyjściowa w sekcji <span class="ui">Color adaptation</span> (<span class="ui">Output lightness compression</span> i <span class="ui">Output chroma compression</span>) mieści obraz w sRGB, także przy eksporcie do szerszego profilu. Pomiar na nasyconej tablicy barw (Ektar 100 na Endura Premier): z włączoną kompresją żaden piksel nie wychodzi poza sRGB, więc plik Adobe RGB albo ProPhoto zawiera tylko barwy sRGB. Po wyłączeniu obu przełączników 55% tablicy ma barwy spoza sRGB i szerszy profil je zachowuje. Wyłączaj oba naraz: z samym <span class="ui">Output chroma compression</span> wyłączonym barwy są twardo przycinane do granicy sRGB. Przy eksporcie do sRGB zostaw oba włączone.</p>
+      </div>
+
+      <h2 id="rozmiar-wyniku">Co zależy od rozmiaru wyniku</h2>
+      <p>Większość symulacji jest liczona w mikrometrach na kliszy, więc wygląda tak samo w każdym rozmiarze. Kilka rzeczy zależy jednak od liczby pikseli wyniku.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Element</th><th>Zachowanie w mniejszym pliku</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Micro contrast</span></td><td>Ma stały promień w pikselach, więc w małym pliku działa na większe struktury i wygląda mocniej.</td></tr>
+            <tr><td><span class="ui">Glare blur (px)</span></td><td>Także w pikselach: ta sama wartość jest szersza w małym pliku.</td></tr>
+            <tr><td>Ziarno Preview, Production, RMS</td><td>Pomniejszenie uśrednia ziarno, więc jest słabsze. <span class="ui">Keep average colour under grain</span> pilnuje, żeby kolor się nie zmienił.</td></tr>
+            <tr><td>Grain synthesis</td><td>Z opcjami <span class="ui">Match grain to output size</span>, <span class="ui">Remove sampling noise</span> i <span class="ui">Blur grain as light</span> mniejszy wynik ma kolor i siłę ziarna jak pomniejszona pełna rozdzielczość (różnica siły do ok. 10%).</td></tr>
+            <tr><td>Wyostrzanie skanera, halacja, dyfuzja</td><td>Liczone w mikrometrach, więc proporcjonalne do kadru. W małym pliku drobne efekty stają się mniejsze niż piksel i znikają.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Wygląd pod konkretny rozmiar oceniaj w tym rozmiarze: ustaw <span class="ui">Viewer resolution</span> blisko docelowej szerokości albo zrób próbny eksport przez recepturę C1 o tym rozmiarze.</p>
+
+      <h2>Limity</h2>
+      <ul>
+        <li>Do 100 MP i 16 384 px na bok. Większy eksport kończy się komunikatem z prośbą o mniejszy rozmiar.</li>
+        <li>Grain synthesis do 32 MP. Przy większym eksporcie zmień model ziarna na Production albo zmniejsz rozmiar.</li>
+        <li>Jeden kadr C1 na wariant. Kadr wychodzący poza obraz trzeba przesunąć do środka zdjęcia.</li>
+      </ul>
+
+      <h2>Eksport LUT</h2>
+      <div class="control">
+        <h3>Export color-only 33-point LUT…, Export color-only 65-point LUT…</h3>
+        <p class="path">Presets and LUT export</p>
+        <p>Zapisuje wygląd jako tablicę LUT 3D (<code>.cube</code> albo <code>.3dl</code>), z wejściem i wyjściem sRGB. 33 punkty wystarczą w większości programów, 65 jest dokładniejszy. Przyciski LUT działają tylko, gdy Spektrafilm jest włączony dla bieżącego zdjęcia; inaczej nic nie robią.</p>
+      </div>
+      <div class="control">
+        <h3>Export Hald CLUT…, Export OCIO bundle…</h3>
+        <p class="path">Presets and LUT export</p>
+        <p>Ten sam wygląd jako obraz Hald CLUT (PNG, poziom 8) dla programów, które go czytają, albo jako paczka OpenColorIO (folder z konfiguracją i LUT-em).</p>
+      </div>
+      <aside class="note pitfall">
+        <span class="note-title">Czego LUT nie zawiera</span>
+        <p>LUT zawiera symulację kliszy i papieru, kolor i ton z wykończenia oraz <span class="ui">Look strength</span>. Nie zawiera mikrokontrastu, automatycznego pomiaru ekspozycji, ziarna, efektów przestrzennych (halacja, dyfuzja, odblask), geometrii ani przygotowania wejścia w C1. LUT nie odtworzy więc pełnego wyglądu z Viewera; działa najlepiej na obrazach przygotowanych podobnie jak w C1.</p>
+      </aside>
+
+      <h2>Lista kontrolna przed eksportem</h2>
+      <ol class="steps">
+        <li>Wygląd sprawdzony w podglądzie, dla ziarna i ostrości przy powiększeniu 100% (<span class="ui">Viewer resolution</span> = Auto albo Native resolution).</li>
+        <li>Format i profil ustawione w recepturze C1 (zwykły eksport) albo w <span class="ui">Color management</span> (przyciski panelu).</li>
+        <li>Dla serii: wygląd skopiowany na wszystkie zdjęcia (<span class="ui">Copy look</span>), jasność sprawdzona na kilku z nich.</li>
+        <li>Eksport zwykłym eksportem C1 (lista przed startem pokaże pliki i kolizje nazw) albo przyciskiem panelu.</li>
+      </ol>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

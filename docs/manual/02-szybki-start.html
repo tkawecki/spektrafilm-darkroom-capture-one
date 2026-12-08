@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Szybki start | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/02-quick-start.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Szybki start</h1>
+      <p class="lede">Pierwsze zdjęcie od RAW-a do pliku w dziesięciu krokach. Każdy krok odsyła do rozdziału, który opisuje go dokładnie.</p>
+
+      <figure class="shot">
+        <img data-local src="../manual-en/img/02-panel-overview.webp" alt="Panel Spektrafilm Darkroom w Capture One: włącznik, tryb, klisza, papier, ekspozycje i lista sekcji." width="1800" height="957" loading="lazy">
+        <figcaption>Panel Spektrafilm w zakładce narzędzi C1. Na górze najważniejsze kontrolki, niżej zwijane sekcje.</figcaption>
+      </figure>
+
+      <h2>Dziesięć kroków</h2>
+      <ol class="steps">
+        <li>
+          <strong>Zrób wariant roboczy.</strong> W C1 utwórz klon wariantu zdjęcia (<span class="ui">Image › Clone Variant</span>). Ustawienia Spektrafilm są osobne dla każdego wariantu. Uwaga: Spektrafilm jest domyślnie włączony dla każdego wariantu bez zapisanego wyglądu, także dla oryginału. Na oryginale, który ma zostać bez filmu, odznacz <span class="ui">Enable Spektrafilm</span>.
+        </li>
+        <li>
+          <strong>Popraw w C1 tylko to, co techniczne.</strong> Balans bieli, ekspozycja, kadr, prostowanie, korekcja obiektywu, odszumianie, retusz. Krzywe, Levels, color grading i style zostaw neutralne. Szczegóły w <a href="03-przygotowanie-c1.html">rozdziale 3</a>.
+        </li>
+        <li>
+          <strong>Sprawdź, czy Spektrafilm działa.</strong> Otwórz zakładkę <span class="ui">SPEKTR…</span>. <span class="ui">Enable Spektrafilm</span> jest zaznaczone domyślnie dla wariantu bez zapisanego wyglądu. Pierwszy pełny podgląd pojawia się po kilku sekundach, kolejne zmiany są szybsze.
+        </li>
+        <li>
+          <strong>Sprawdź wejście.</strong> Nowy wygląd używa przygotowania <span class="ui">Neutral for film</span> i przestrzeni <span class="ui">ProPhoto RGB</span>. Jeśli pod suwakiem <span class="ui">Look strength</span> widzisz uwagę, że wygląd używa „Capture One development” albo wejścia sRGB, kliknij <span class="ui">Use recommended input</span>. Poprzedni wygląd zapisze się jako wersja.
+        </li>
+        <li>
+          <strong>Wybierz proces i materiały.</strong> <span class="ui">Processing mode</span>: <span class="ui">Print Simulation</span>. <span class="ui">Film stock</span>: na start Kodak Portra 400. <span class="ui">Print stock</span>: Kodak Professional Portra Endura. To łagodna, uniwersalna para. Inne pary w <a href="04-klisze-papiery.html">rozdziale 4</a>.
+        </li>
+        <li>
+          <strong>Ustaw naświetlenie kliszy.</strong> Panel sam mierzy zdjęcie, a <span class="ui">Film exposure</span> przesuwa wynik pomiaru. Gdy światła się przepalają, zmniejsz o 0,3–1 EV. Gdy cienie są puste i zaszumione, zwiększ.
+        </li>
+        <li>
+          <strong>Ustaw jasność odbitki.</strong> <span class="ui">Print exposure</span> działa jak czas naświetlania papieru: więcej to ciemniej. Zmieniaj o 0,1–0,3 EV.
+        </li>
+        <li>
+          <strong>Dopracuj kontrast odbitki.</strong> Gdy obraz jest za twardy, w sekcji <span class="ui">Enlarger and print</span> obniż <span class="ui">Print gamma</span> do 0,8–0,9. Gdy światłom brakuje rysunku, ustaw <span class="ui">Print highlight shape</span> na wartość ujemną, np. −0,5, albo dodaj bardzo mało <span class="ui">Preflash exposure</span> (0,01–0,02) i wyrównaj jasność, obniżając <span class="ui">Print exposure</span> o ok. 0,3. Gdy jest za miękki, podnieś <span class="ui">Print gamma</span>. Więcej w <a href="05-ekspozycja-kontrast.html">rozdziale 5</a>.
+        </li>
+        <li>
+          <strong>Dodaj charakter, jeśli chcesz.</strong> Halacja i dyfuzja w <span class="ui">Spektrafilm optics</span> (<a href="07-optyka.html">rozdział 7</a>), ziarno w <span class="ui">Spektrafilm grain</span> (<a href="08-ziarno.html">rozdział 8</a>). Na początek wystarczą małe wartości.
+        </li>
+        <li>
+          <strong>Porównaj i wyeksportuj.</strong> <span class="ui">Pin reference</span> zapamiętuje bieżący wygląd do porównania z kolejnymi próbami. Gotowe zdjęcie zapisz przyciskiem <span class="ui">Export with Spektrafilm…</span> albo zwykłym eksportem C1 z jedną włączoną recepturą (<a href="11-eksport.html">rozdział 11</a>).
+        </li>
+      </ol>
+
+      <aside class="note tip">
+        <span class="note-title">Wskazówka</span>
+        <p>Pomyłkę cofniesz przyciskiem <span class="ui">Undo</span> pod włącznikiem albo skrótem <kbd>Ctrl</kbd>+<kbd>Z</kbd> po kliknięciu w panel. Zwykłe cofanie C1 nie obejmuje ustawień Spektrafilm.</p>
+      </aside>
+
+      <h2>Co obserwować na podglądzie</h2>
+      <ul>
+        <li><strong>Światła.</strong> Białe ściany, niebo, skóra w słońcu. Powinny mieć rysunek, a nie płaską biel.</li>
+        <li><strong>Tony średnie i skóra.</strong> To one mówią najwięcej o parze klisza–papier.</li>
+        <li><strong>Cienie.</strong> Na odbitce głębokie cienie bywają ciemniejsze niż w C1. To normalne, ale nie powinny zlewać się w jedną plamę.</li>
+        <li><strong>Kolor neutralnych powierzchni.</strong> Szary beton i białe ściany pokazują, czy filtracja jest dobrana.</li>
+      </ul>
+      <p>Podgląd w Viewerze używa tych samych ustawień co eksport. Ziarno i efekty liczone w pikselach (Micro contrast, Glare blur) oceniaj przy powiększeniu 100% (przy <span class="ui">Viewer resolution</span> = Auto panel liczy wtedy pełną rozdzielczość) albo przy Native resolution. Panel renderuje podgląd w rozdzielczości ustawionej w <span class="ui">Viewer resolution</span>, a podczas przeciągania suwaków pokazuje szybszą klatkę o rozmiarze <span class="ui">Drag preview resolution</span>.</p>
+
+      <h2>Gdy coś pójdzie nie tak</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Objaw</th><th>Najczęstsza przyczyna</th><th>Co zrobić</th></tr></thead>
+          <tbody>
+            <tr><td>Za duży kontrast, przepalone światła</td><td>Wejście z krzywą C1 albo zbyt mocne naświetlenie kliszy</td><td><span class="ui">Use recommended input</span>, niższe <span class="ui">Film exposure</span>, niższa <span class="ui">Print gamma</span></td></tr>
+            <tr><td>Obraz bardziej miękki niż w C1</td><td>Neutralne wejście pomija wyostrzanie, Clarity i Structure z C1</td><td>Wyostrzanie skanera albo <span class="ui">Micro contrast</span> (<a href="09-wykonczenie.html#ostrosc">rozdział 9</a>)</td></tr>
+            <tr><td>Kontrolki są szare</td><td>Spektrafilm wyłączony albo funkcja nie działa w danym trybie</td><td>Sprawdź <span class="ui">Enable Spektrafilm</span> i <span class="ui">Processing mode</span></td></tr>
+            <tr><td>Napis o błędzie renderowania</td><td>Ustawienie, którego renderer nie przyjmuje</td><td>Przeczytaj komunikat i zobacz <a href="13-problemy.html">rozdział 13</a></td></tr>
+            <tr><td>Wygląd zniknął po kopiowaniu ustawień C1</td><td>Copy/Apply C1 nie przenosi Spektrafilm</td><td>Użyj <span class="ui">Copy look</span> w panelu (<a href="10-narzedzia.html">rozdział 10</a>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

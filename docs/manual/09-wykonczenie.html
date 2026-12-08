@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wykończenie | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/09-finishing.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Wykończenie</h1>
+      <p class="lede">Po odbitce przychodzi skan: skaner ma własną biel, czerń, ostrość i odblaski, a potem obraz można jeszcze wykończyć krzywymi, poziomami i kadrem. Ten rozdział opisuje wszystko, co dzieje się po symulacji papieru.</p>
+
+      <h2>Kolejność w torze</h2>
+      <ol class="steps">
+        <li><strong>Enlarger positioning</strong>: powiększenie fragmentu negatywu, jeszcze przed odbitką.</li>
+        <li><strong>Scanning</strong>: biel i czerń skanu, odblask, ostrość skanera.</li>
+        <li><strong>Post-scan finishing</strong>: ekspozycja, kontrast, krzywe, poziomy, nasycenie, tonowanie.</li>
+        <li><strong>Scan geometry</strong>: kadr, obrót i desqueeze, po kadrze z C1.</li>
+        <li><strong>Paper textures and border</strong>: faktura papieru i wypalony brzeg, na samym końcu.</li>
+      </ol>
+
+      <h2 id="ostrosc">Ostrość</h2>
+      <p>Przy ustawieniach domyślnych odbitka jest bardziej miękka niż ten sam obraz w Capture One. To nie symulacja rozmywa zdjęcie: przy Defaults halacja, rozproszenie, filtry dyfuzyjne, ziarno i skaner są wyłączone. Miękkość bierze się z wejścia. Przygotowanie <span class="ui">Neutral for film</span> podaje symulacji obraz bez wyostrzania C1, bez Clarity i Structure (także na warstwach) i bez wyostrzania wyjściowego (<a href="03-przygotowanie-c1.html">rozdział 3</a>).</p>
+      <aside class="note darkroom">
+        <span class="note-title">W ciemni</span>
+        <p>Klisza i odbitka nie mają cyfrowego wyostrzania. Ostrość filmu to ostrość obiektywu, efekt krawędziowy przy wywoływaniu i ewentualnie wyostrzanie w skanerze. Wyostrzony obraz na wejściu dawałby też obwódki wokół halacji i twardsze ziarno.</p>
+      </aside>
+      <p>Ostrość przywracasz narzędziami, które mają odpowiednik w procesie filmowym, w tej kolejności:</p>
+      <ol class="steps">
+        <li><strong>Wyostrzanie skanera.</strong> Sekcja <span class="ui">Scanning</span> jest wewnątrz <span class="ui">Spektrafilm optics</span>, pod sekcjami ziarna; nie myl jej ze <span class="ui">Scan geometry</span> w Post-scan finishing. W <span class="ui">Spektrafilm optics › Scanning</span> włącz <span class="ui">Enable scanner controls</span>. Ustaw <span class="ui">Scanner MTF50 (lp/mm)</span> na 0, co wyłącza rozmycie optyki skanera, a <span class="ui">Scanner glare</span> na 0, jeśli nie chcesz odblasku. Potem dobierz <span class="ui">Unsharp amount</span>: 0,7 daje ostrość zbliżoną do obrazu w C1, 1–1,5 wyraźnie większą. <span class="ui">Unsharp radius (µm)</span> 5 odpowiada ok. 1 pikselowi przy 40–50 MP.</li>
+        <li><strong>Mikrokontrast.</strong> <span class="ui">Micro contrast</span> w Post-scan finishing, +0,1 do +0,3. Działa jak Clarity: podkreśla fakturę, nie krawędzie. Sam nie zastąpi wyostrzania: +0,2 podnosi drobny detal tylko umiarkowanie.</li>
+        <li><strong>Efekt krawędziowy kliszy.</strong> <span class="ui">Diffusion width (µm)</span> w Coupler diffusion, 5–20 µm. Daje ostrość konturów typową dla filmu (<a href="06-kolor.html">rozdział 6</a>).</li>
+      </ol>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka: samo włączenie skanera nie wyostrza</span>
+        <p><span class="ui">Enable scanner controls</span> od razu stosuje wartości domyślne: rozmycie optyki (MTF50 60 lp/mm, czyli ok. 0,5–0,7 piksela przy 24–50 MP), wyostrzanie 0,7 i w Print Simulation odblask 0,03. Razem osłabiają one najdrobniejszy detal, a lekko wzmacniają średni. Dlatego dla czystego wyostrzenia ustaw MTF50 na 0.</p>
+      </aside>
+      <ul>
+        <li>Ostrość i ziarno oceniaj przy powiększeniu 100% i <span class="ui">Viewer resolution</span> = Auto albo Native resolution; w Auto przy widoku całego zdjęcia klatka ma rozmiar ekranu. Przy 400% podgląd Spektrafilm jest dodatkowo wygładzany przy skalowaniu.</li>
+        <li>Wyostrzanie skanera podkreśla też ziarno. Najpierw ustaw ziarno, potem ostrość.</li>
+        <li>Eksport z neutralnym wejściem nie dostaje wyostrzania wyjściowego C1 z receptury. Ostrość ustawiasz w panelu albo później w innym programie.</li>
+        <li>Przełączenie wejścia na <span class="ui">Capture One development</span> przywraca wyostrzanie C1, ale razem z krzywą C1, czyli z podwójnym kontrastem. Nie polecamy.</li>
+      </ul>
+      <p>Ile to daje w liczbach i na wycinku 100%:</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/rome-sh-c1-crop.webp"><img data-local src="../manual-en/img/rome-sh-c1-crop.webp" alt="Obraz w Capture One z wyostrzaniem C1" loading="lazy"></a><figcaption><strong>Obraz w C1</strong>Wycinek 100%, z wyostrzaniem C1.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-sh-defaults-crop.webp"><img data-local src="../manual-en/img/rome-sh-defaults-crop.webp" alt="Odbitka przy ustawieniach domyślnych" loading="lazy"></a><figcaption><strong>Defaults</strong>Neutralne wejście, bez wyostrzania.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-sh-scan-default-crop.webp"><img data-local src="../manual-en/img/rome-sh-scan-default-crop.webp" alt="Skaner z wartościami domyślnymi" loading="lazy"></a><figcaption><strong>Enable scanner controls</strong>Wartości domyślne: drobny detal słabszy.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-sh-mtf0-u07-crop.webp"><img data-local src="../manual-en/img/rome-sh-mtf0-u07-crop.webp" alt="MTF50 0 i Unsharp amount 0,7" loading="lazy"></a><figcaption><strong>MTF50 0, Unsharp 0,7</strong>Ostrość jak w C1.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-sh-mtf0-u15-crop.webp"><img data-local src="../manual-en/img/rome-sh-mtf0-u15-crop.webp" alt="MTF50 0 i Unsharp amount 1,5" loading="lazy"></a><figcaption><strong>MTF50 0, Unsharp 1,5</strong>Wyraźnie ostrzej niż w C1.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-sh-mtf0-u15-micro02-crop.webp"><img data-local src="../manual-en/img/rome-sh-mtf0-u15-micro02-crop.webp" alt="Unsharp amount 1,5 i Micro contrast 0,2" loading="lazy"></a><figcaption><strong>Unsharp 1,5, Micro contrast 0,2</strong>Najmocniejsze z porównywanych.</figcaption></figure></li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ustawienie</th><th>Drobny detal</th><th>Średni detal</th></tr></thead>
+          <tbody>
+            <tr><td>Obraz w C1 (z wyostrzaniem C1)</td><td>odniesienie</td><td>odniesienie</td></tr>
+            <tr><td>Defaults</td><td>dużo niższy</td><td>niższy</td></tr>
+            <tr><td><span class="ui">Enable scanner controls</span>, wartości domyślne</td><td>najniższy</td><td>niższy</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 0,7</td><td>prawie taki sam</td><td>prawie taki sam</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 1,0</td><td>trochę wyższy</td><td>prawie taki sam</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 1,5</td><td>wyższy</td><td>trochę wyższy</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 2,0</td><td>wyraźnie wyższy</td><td>wyższy</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 3,0</td><td>dużo wyższy</td><td>wyraźnie wyższy</td></tr>
+            <tr><td>Tylko <span class="ui">Micro contrast</span> +0,2</td><td>niższy</td><td>niższy</td></tr>
+            <tr><td>MTF50 0, <span class="ui">Unsharp amount</span> 1,5 i <span class="ui">Micro contrast</span> +0,2</td><td>wyraźnie wyższy</td><td>wyższy</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure-note">Drobny detal to kontrast szczegółów do ok. 2 pikseli, średni to 2–6 pikseli; oba odniesione do grubszej struktury tego samego obrazu, żeby różnica krzywej tonalnej nie zafałszowała wyniku. Odniesieniem jest ostrość obrazu w C1 z wyostrzaniem, jakie to zdjęcie miało w C1. Na innym zdjęciu i przy innym wyostrzaniu w C1 różnice będą inne, kolejność zostanie.</p>
+
+      <h2>Scanning</h2>
+      <div class="control">
+        <h3>Enable scanner controls</h3>
+        <p class="path">Spektrafilm optics › Scanning</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>wyłączone</dd></div></dl>
+        <p>Włącza wszystkie ustawienia skanera poniżej. Wyłączone zachowują zapisane wartości. Po włączeniu od razu działają wartości domyślne: rozmycie optyki (MTF50 60 lp/mm), wyostrzanie 0,7 i w Print Simulation odblask 0,03.</p>
+      </div>
+      <div class="control">
+        <h3>Correct white level i White point</h3>
+        <p class="path">Spektrafilm optics › Scanning</p>
+        <dl class="facts"><div><dt>White point</dt><dd>0–1, domyślnie 0,98</dd></div><div><dt>Correct white level</dt><dd>domyślnie wyłączone</dd></div></dl>
+        <p>Ustawia, jaki poziom (w zapisie sRGB) dostaje najjaśniejsza odbitka, jaką ta klisza może dać na tym papierze. Szarość średnia zostaje na miejscu, bo panel przelicza naświetlenie odbitki, więc przesuwają się głównie światła. W odwróconym skanie negatywu dotyczy najjaśniejszej gęstości kliszy.</p>
+        <p>Najjaśniejsze biele lekko rosną. Wymaga <span class="ui">Enable scanner controls</span> i działa w Print Simulation oraz w odwróconym skanie negatywu.</p>
+        <h5>Kiedy używać</h5>
+        <p>Gdy odbitka wydaje się „przybrudzona” w bieli, a chcesz czystych, ekranowych świateł, na przykład w architekturze.</p>
+      </div>
+      <div class="control">
+        <h3>Correct black level i Black point</h3>
+        <p class="path">Spektrafilm optics › Scanning</p>
+        <dl class="facts"><div><dt>Black point</dt><dd>0–1, domyślnie 0,01 (ok. 3/255)</dd></div><div><dt>Correct black level</dt><dd>domyślnie wyłączone</dd></div></dl>
+        <p>To samo dla najgłębszej czerni odbitki. Domyślne 0,01 sprowadza czerń papieru (ok. 14/255) do ok. 3/255.</p>
+        <h5>Pułapki</h5>
+        <p>Pełna czerń zabiera odbitce charakter papieru. Spróbuj najpierw samej korekty bieli.</p>
+      </div>
+      <div class="control">
+        <h3>Scanner glare, Glare roughness, Glare blur (px)</h3>
+        <p class="path">Spektrafilm optics › Scanning, tylko Print Simulation</p>
+        <dl class="facts">
+          <div><dt>Scanner glare</dt><dd>0–0,2, domyślnie 0,03</dd></div>
+          <div><dt>Glare roughness</dt><dd>0–4, domyślnie 0,7</dd></div>
+          <div><dt>Glare blur</dt><dd>0–32 px, domyślnie 0,5</dd></div>
+        </dl>
+        <p>Rozproszone światło w skanerze albo przy oglądaniu odbitki. Podnosi czerń i obniża kontrast cieni, z lekką losową nierównością. Przy 0,1 czerń rośnie tylko nieznacznie.</p>
+        <h5>Pułapki</h5>
+        <p><span class="ui">Glare blur</span> jest liczony w pikselach wyniku, więc na małym podglądzie wygląda szerzej niż na pełnym eksporcie. Odblask jest losowy, więc nie trafia do eksportu LUT.</p>
+      </div>
+      <div class="control">
+        <h3>Scanner MTF50, Unsharp radius, Unsharp amount</h3>
+        <p class="path">Spektrafilm optics › Scanning</p>
+        <dl class="facts">
+          <div><dt>Scanner MTF50 (lp/mm)</dt><dd>0–300, domyślnie 60</dd></div>
+          <div><dt>Unsharp radius (µm)</dt><dd>0–100, domyślnie 5</dd></div>
+          <div><dt>Unsharp amount</dt><dd>0–4, domyślnie 0,7</dd></div>
+        </dl>
+        <p>Ostrość optyki skanera (rozdzielczość przy 50% kontrastu) i wyostrzanie maską nieostrą, jak w oprogramowaniu skanera. MTF50 równe 0 wyłącza rozmycie optyki; im wyższa wartość, tym mniej rozmycia. Domyślne 60 lp/mm to rozmycie o promieniu ok. 3 µm na kliszy. Promień wyostrzania jest w mikrometrach na kliszy, więc skaluje się z <span class="ui">Film format</span>.</p>
+        <h5>Kiedy używać</h5>
+        <p>Niższe MTF (ale powyżej zera) daje miękki, „domowy” skan. Większe Unsharp amount daje ostry skan laboratoryjny z widoczniejszym ziarnem. Jak przywrócić ostrość po neutralnym wejściu, opisuje sekcja <a href="#ostrosc">Ostrość</a>.</p>
+      </div>
+
+      <h2>Enlarger positioning</h2>
+      <div class="control">
+        <h3>Enlarger scale, Horizontal offset (%), Vertical offset (%)</h3>
+        <p class="path">Spektrafilm optics › Enlarger positioning</p>
+        <dl class="facts">
+          <div><dt>Enlarger scale</dt><dd>1–32, domyślnie 1</dd></div>
+          <div><dt>Offsets (%)</dt><dd>−100 do 100, domyślnie 0</dd></div>
+        </dl>
+        <p>Powiększa fragment negatywu, jak podniesienie głowicy powiększalnika. 1 to pełny kadr. Większe wartości kadrują i powiększają, więc ziarno, halacja i rozmycia rosną razem z obrazem. Przesunięcia wybierają, który fragment.</p>
+        <ul class="gallery wide">
+          <li><figure><a href="../manual-en/img/rome-default.webp"><img data-local src="../manual-en/img/rome-default.webp" alt="Pełny kadr" loading="lazy"></a><figcaption><strong>Scale 1</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/rome-enlarger-scale-2.webp"><img data-local src="../manual-en/img/rome-enlarger-scale-2.webp" alt="Powiększenie 2×" loading="lazy"></a><figcaption><strong>Scale 2</strong>Środek kadru, dwa razy większy.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <h2>Post-scan finishing</h2>
+      <p>Wykończenie działa po symulacji odbitki, a przed <span class="ui">Look strength</span>. Ma te same narzędzia co zwykły edytor, ale stosowane do gotowej odbitki. Używaj ich oszczędnie: duża część wyglądu powinna pochodzić z materiałów.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/rome-default.webp"><img data-local src="../manual-en/img/rome-default.webp" alt="Bez wykończenia" loading="lazy"></a><figcaption><strong>Bez wykończenia</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-contrast-p05.webp"><img data-local src="../manual-en/img/rome-fin-contrast-p05.webp" alt="Contrast +0,5" loading="lazy"></a><figcaption><strong>Contrast +0,5</strong>Skrajny efekt.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-contrast-m05.webp"><img data-local src="../manual-en/img/rome-fin-contrast-m05.webp" alt="Contrast −0,5" loading="lazy"></a><figcaption><strong>Contrast −0,5</strong>Szaro i płasko.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-micro-p05.webp"><img data-local src="../manual-en/img/rome-fin-micro-p05.webp" alt="Micro contrast +0,5" loading="lazy"></a><figcaption><strong>Micro contrast +0,5</strong>Wyraźniejsza faktura.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-sat-07.webp"><img data-local src="../manual-en/img/rome-fin-sat-07.webp" alt="Saturation 0,7" loading="lazy"></a><figcaption><strong>Saturation 0,7</strong>Mniejsze nasycenie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-vib-14.webp"><img data-local src="../manual-en/img/rome-fin-vib-14.webp" alt="Vibrance 1,4" loading="lazy"></a><figcaption><strong>Vibrance 1,4</strong>Większe nasycenie, głównie słabych kolorów.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>Enable post-scan finishing</h3>
+        <p class="path">Post-scan finishing</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>włączone (przy wartościach neutralnych nic nie zmienia)</dd></div></dl>
+        <p>Włącza całe wykończenie. Przydaje się do szybkiego porównania z odbitką bez wykończenia.</p>
+      </div>
+      <div class="control">
+        <h3>Finishing exposure (EV)</h3>
+        <p class="path">Post-scan finishing</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>−4 do 4 EV</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Jasność gotowego skanu, jak suwak ekspozycji w edytorze. +0,5 EV rozjaśnia tony średnie i podnosi biel.</p>
+        <h5>Pułapki</h5>
+        <p>To nie jest naświetlenie kliszy ani papieru: nie zmienia charakteru krzywych. Najpierw użyj <span class="ui">Film exposure</span> i <span class="ui">Print exposure</span>.</p>
+      </div>
+      <div class="control">
+        <h3>Contrast</h3>
+        <p class="path">Post-scan finishing</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>−1 do 1</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Kontrast gotowego obrazu. Bardzo mocny: ±0,5 to skrajny efekt. Typowo ±0,05–0,2.</p>
+      </div>
+      <div class="control">
+        <h3>Micro contrast</h3>
+        <p class="path">Post-scan finishing</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>−1 do 1</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Lokalny kontrast drobnych szczegółów, jak Clarity. Ma stały promień w pikselach wyniku, więc jego widoczna siła zależy od rozdzielczości. Oceniaj go w podglądzie 100% albo na eksporcie. Nie trafia do eksportu LUT.</p>
+      </div>
+      <div class="control">
+        <h3>Saturation, Vibrance</h3>
+        <p class="path">Post-scan finishing</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p><span class="ui">Saturation</span> zmienia nasycenie wszystkich barw jednakowo. <span class="ui">Vibrance</span> mocniej podnosi barwy słabo nasycone, a oszczędza już nasycone, na przykład skórę.</p>
+      </div>
+
+      <h3>Levels and channel balance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kontrolka</th><th>Zakres, domyślnie</th><th>Co robi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Black point</span></td><td>−0,25–0,5; 0</td><td>Punkt czerni. Już 0,05 sprowadza czerń prawie do czystej czerni, a najciemniejsze partie stają się czarne.</td></tr>
+            <tr><td><span class="ui">White point</span></td><td>0,5–1,5; 1</td><td>Punkt bieli. Poniżej 1 rozjaśnia światła do bieli.</td></tr>
+            <tr><td><span class="ui">Gamma</span></td><td>0,2–3; 1</td><td>Jasność tonów średnich.</td></tr>
+            <tr><td><span class="ui">Toe</span></td><td>0–1; 0</td><td>Łagodne podniesienie najgłębszych cieni (stopa krzywej). 0,5 lekko podnosi czerń.</td></tr>
+            <tr><td><span class="ui">Shoulder</span></td><td>0–1; 0</td><td>Łagodne zagięcie najjaśniejszych tonów (ramię krzywej). Działa tylko blisko bieli, więc na odbitce bez korekty bieli często nic nie zmienia.</td></tr>
+            <tr><td><span class="ui">Red gain (EV)</span>, <span class="ui">Green gain (EV)</span>, <span class="ui">Blue gain (EV)</span></td><td>−2–2; 0</td><td>Wzmocnienie kanału, jak balans bieli po skanie. +0,2 EV czerwieni wyraźnie ociepla.</td></tr>
+            <tr><td><span class="ui">Red black offset</span>, <span class="ui">Green black offset</span>, <span class="ui">Blue black offset</span></td><td>−0,25–0,25; 0</td><td>Przesunięcie czerni kanału: barwi cienie.</td></tr>
+            <tr><td><span class="ui">Red white offset</span>, <span class="ui">Green white offset</span>, <span class="ui">Blue white offset</span></td><td>−0,25–0,25; 0</td><td>Przesunięcie bieli kanału: barwi światła.</td></tr>
+            <tr><td><span class="ui">Color separation</span></td><td>0–1; 0</td><td>Wzmacnia różnice między kanałami, czyli separację barw. 0,5 dodaje trochę nasycenia.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Hue saturation</h3>
+      <p>Sześć suwaków nasycenia dla zakresów barw: <span class="ui">Red saturation</span>, <span class="ui">Yellow saturation</span>, <span class="ui">Green saturation</span>, <span class="ui">Cyan saturation</span>, <span class="ui">Blue saturation</span> i <span class="ui">Magenta saturation</span>. Zakres 0–2, domyślnie 1. Przykład: <span class="ui">Blue saturation</span> 0,5 uspokaja niebo, a reszta kolorów zostaje.</p>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/rome-fin-hue-blue-05.webp"><img data-local src="../manual-en/img/rome-fin-hue-blue-05.webp" alt="Blue saturation 0,5" loading="lazy"></a><figcaption><strong>Blue saturation 0,5</strong>Spokojniejsze niebo.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-fin-split.webp"><img data-local src="../manual-en/img/rome-fin-split.webp" alt="Split toning" loading="lazy"></a><figcaption><strong>Split toning 0,3 / 0,3</strong>Niebieskie cienie, ciepłe światła.</figcaption></figure></li>
+      </ul>
+
+      <h3>Split toning</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kontrolka</th><th>Zakres, domyślnie</th><th>Co robi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Shadow hue</span>, <span class="ui">Shadow strength</span></td><td>0–360°, 210°; 0–1, 0</td><td>Barwa i siła tonowania cieni. 210° to niebieski.</td></tr>
+            <tr><td><span class="ui">Midtone hue</span>, <span class="ui">Midtone strength</span></td><td>0–360°, 120°; 0–1, 0</td><td>Tonowanie tonów średnich. 120° to zieleń.</td></tr>
+            <tr><td><span class="ui">Highlight hue</span>, <span class="ui">Highlight strength</span></td><td>0–360°, 45°; 0–1, 0</td><td>Tonowanie świateł. 45° to ciepły pomarańcz.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Siła 0,3 to już wyraźne tonowanie. Typowo 0,05–0,15.</p>
+
+      <h3>Point curves</h3>
+      <p>Cztery krzywe: <span class="ui">Master curve</span> oraz krzywe <span class="ui">Red curve</span>, <span class="ui">Green curve</span> i <span class="ui">Blue curve</span>. Każda ma pięć punktów o stałym wejściu (0, 25, 50, 75 i 100%), a suwaki ustawiają ich wyjście: <span class="ui">Black output</span>, <span class="ui">Shadows output</span>, <span class="ui">Midtones output</span>, <span class="ui">Highlights output</span> i <span class="ui">White output</span> (0–1; domyślnie 0 / 0,25 / 0,5 / 0,75 / 1).</p>
+      <div class="control">
+        <h3>Edit curve…, Use five-point controls</h3>
+        <p class="path">Post-scan finishing › Point curves › każda krzywa</p>
+        <p><span class="ui">Edit curve…</span> otwiera edytor, w którym punkty ustawiasz dowolnie, myszką albo wpisując procenty (kropka i przecinek działają). Krzywa staje się wtedy własna, a suwaki pięciu punktów są nieaktywne. <span class="ui">Use five-point controls</span> wraca do zapisanych suwaków.</p>
+        <ul class="gallery wide">
+          <li><figure><a href="../manual-en/img/rome-fin-curve-s.webp"><img data-local src="../manual-en/img/rome-fin-curve-s.webp" alt="Krzywa S" loading="lazy"></a><figcaption><strong>Krzywa S</strong>Shadows 0,2, Highlights 0,8.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/rome-fin-redgain.webp"><img data-local src="../manual-en/img/rome-fin-redgain.webp" alt="Red gain +0,2" loading="lazy"></a><figcaption><strong>Red gain +0,2 EV</strong>Cieplej.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <h2>Scan geometry</h2>
+      <p>Geometria skanu działa po wykończeniu i po kadrze z C1. Viewer dopasowuje wynik do obszaru zdjęcia w C1, a eksport zachowuje wymiary wyniku. Eksport LUT pomija geometrię.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kontrolka</th><th>Zakres, domyślnie</th><th>Co robi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Enable scan crop</span></td><td>wyłączone</td><td>Włącza kadr skanu poniżej.</td></tr>
+            <tr><td><span class="ui">Crop center X</span>, <span class="ui">Crop center Y</span></td><td>0–1; 0,5</td><td>Środek kadru jako ułamek szerokości i wysokości.</td></tr>
+            <tr><td><span class="ui">Crop width / long side</span>, <span class="ui">Crop height / long side</span></td><td>0,005–1; 1</td><td>Rozmiar kadru jako ułamek dłuższego boku.</td></tr>
+            <tr><td><span class="ui">Scan rotation (degrees)</span></td><td>−45–45; 0</td><td>Obrót skanu, jak krzywo włożona klisza.</td></tr>
+            <tr><td><span class="ui">Desqueeze (+width / −height)</span></td><td>−2–2; 1</td><td>Rozciągnięcie obiektywów anamorficznych: 1,33–2 poszerza obraz, −1,33 do −2 wydłuża go w pionie. Wartości od −1 do 1 są pomijane.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka</span>
+        <p>Obrót bez kadru zostawia w rogach białe trójkąty, jak tło skanera. Przy obrocie włącz <span class="ui">Enable scan crop</span> i zmniejsz kadr albo obróć zdjęcie w C1.</p>
+      </aside>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/rome-scan-rotation.webp"><img data-local src="../manual-en/img/rome-scan-rotation.webp" alt="Obrót skanu o 3 stopnie" loading="lazy"></a><figcaption><strong>Scan rotation 3°</strong>Białe rogi bez kadru.</figcaption></figure></li>
+      </ul>
+
+      <h2>Paper textures and border</h2>
+      <div class="control">
+        <h3>Edit paper layers…</h3>
+        <p class="path">Paper textures and border</p>
+        <p>Otwiera edytor faktury papieru: do 32 warstw tekstur z Twoich plików (skany papieru, faktury), z trybem mieszania i kryciem, oraz wypalony brzeg jako ułamek dłuższego boku. Faktura i brzeg działają na samym końcu, po geometrii skanu. Aktywne warstwy ograniczają gotowy obraz do zakresu papieru, także w liniowym DNG. <span class="ui">Show source</span> je pomija.</p>
+        <p>Tekstury są kopiowane do magazynu panelu (folder <code>Paper textures</code> obok dziennika panelu), więc wygląd działa nawet po przeniesieniu oryginalnego pliku. Plik tekstury może mieć do 64 MB, 16 MP i 8192 px na bok, a szerokość brzegu podaje się w procentach (0–100%).</p>
+        <p>Brzeg powiększa plik wynikowy: z każdej strony dochodzi margines o szerokości podanego ułamka dłuższego boku, wypełniony bielą papieru i teksturami.</p>
+        <h5>Pułapki</h5>
+        <p>Wypalony brzeg działa tylko razem z co najmniej jedną widoczną warstwą tekstury, tak jak w implementacji wzorcowej. Sam brzeg bez tekstury nie zmienia obrazu; podsumowanie pod przyciskiem pisze wtedy, że wykończenie nie ma efektu.</p>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

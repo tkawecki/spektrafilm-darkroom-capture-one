@@ -153,7 +153,11 @@ internal static class HostImageSource
         settings.showFocusMask = false;
         settings.colorCorrectionInPreviewMode = false;
         settings.localAdjustShowHdl = LocalAdjustmentsMaskHandle.Empty;
+#if CAPTURE_ONE_15
+        settings.localAdjustShowGreyscaleMask = false; // Capture One 15.4's mask display switch
+#else
         settings.localAdjustMaskDisplayType = IC_MaskDisplayType.mdtNone;
+#endif
 
         var scheduler = SchedulerProperty.GetValue(null) as ImageCoreScheduler
             ?? throw new InvalidOperationException("Capture One’s image scheduler is unavailable.");
@@ -177,9 +181,16 @@ internal static class HostImageSource
 
         var ignoreCrop = recipe.CropExportMethod is CropExportMethod.Ignore or CropExportMethod.AsPath;
         var geometry = VariantGeometryTransformer.FromProcessSettings(ref settings);
+#if CAPTURE_ONE_15
+        // Capture One 15.4 takes "ignore crop" as a flag and has no display name for the recipe's profile.
+        var scale = ScaleCalcHelpers.CreateScaleCalcTakingQuickProofIntoAccount(geometry, selection.Variant.CoreImage,
+            recipe, ApplicationSettings.Default.PreviewSizeInPx, ignoreCrop);
+        return new RecipeInfo(recipe.Name, recipe.FileType.ToString(), Path.GetFileNameWithoutExtension(recipe.ColorProfilePath ?? string.Empty), recipe.ColorProfilePath ?? string.Empty,
+#else
         var scale = ScaleCalcHelpers.CreateScaleCalcTakingQuickProofIntoAccount(geometry, selection.Variant.CoreImage,
             recipe, ApplicationSettings.Default.PreviewSizeInPx, ignoreCrop ? ScaleByArea.FullCrop : ScaleByArea.ActiveCrop);
         return new RecipeInfo(recipe.Name, recipe.FileType.ToString(), recipe.ColorProfileName, recipe.ColorProfilePath,
+#endif
             recipe.CropExportMethod.ToString(), recipe.DestinationRootFolder.ToString(), recipe.DestinationCustomRootFolder,
             recipe.DestinationSubFolder, recipe.DestinationFilename, recipe.DestinationSubName, recipe.TiffBits, recipe.JpegQuality,
             scale.ScaledPixelWidth, scale.ScaledPixelHeight, scale.Scale, ignoreCrop);
@@ -214,10 +225,15 @@ internal static class HostImageSource
     // one file-system query on the local proxy cache.
     private static long EnhancedDenoiseStamp(ICoreVariant variant)
     {
+#if CAPTURE_ONE_15
+        // Capture One 15.4 has no Enhanced (AI) denoise and so no denoise file.
+        return 0;
+#else
         if (variant.DenoiseMethod.ToString() != "AI" || variant.CoreImage?.DenoisePath is not { Length: > 0 } path)
             return 0;
         var file = new FileInfo(path);
         return file.Exists ? HashCode.Combine(file.Length, file.LastWriteTimeUtc.Ticks) | 1L : 0;
+#endif
     }
 
     private static PropertyInfo HostProperty(string name) =>
@@ -418,7 +434,11 @@ internal static class HostImageSource
         {
             var renderSettings = settings;
             var geometry = options.ForExport ? VariantGeometryTransformer.FromProcessSettings(ref renderSettings) : null;
+#if CAPTURE_ONE_15
+            var canvas = geometry?.CanvasSize ?? ImageCore.GetCanvasSize(ref renderSettings);
+#else
             var canvas = geometry?.CanvasSize ?? ImageCore.GetCanvasSize(new GeometryProcessSettings(ref renderSettings));
+#endif
             if (!float.IsFinite(canvas.Width) || !float.IsFinite(canvas.Height) || canvas.Width < 1 || canvas.Height < 1)
                 throw new InvalidDataException("Capture One returned an invalid image canvas.");
 
@@ -551,7 +571,9 @@ internal static class HostImageSource
                 destBitmapHandle = bitmap.Handle,
                 guides = new IC_Guide[128],
                 xmpMetadata = emptyMetadata,
+#if !CAPTURE_ONE_15
                 c2paAuthor = emptyMetadata, // 16.9 marshals this SafeHandle even when signing is disabled.
+#endif
                 embeddedICCDisplayName = new byte[128],
             };
             result = processor.AddFileDestination(destination);

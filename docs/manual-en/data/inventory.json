@@ -1,10 +1,10 @@
 {
- "note": "Generated from the deployed panel (NativePanel 9C798112) by the copy-only hook command manual-inventory, 2026-11-20 (toggle \"Blur grain as light\" added from the panel of 2026-11-20 23:59; Viewer resolution and drag preview from the panel of 2026-11-21 11:25, Selected = panel default; Preflash exposure step from the panel of 2026-11-21 13:36). Panel Defaults; Active* = enabled in Print, Scan and inverted Scan. Automatic film exposure and Metering moved to one row under Defaults and Look versions and copying moved under it, with Section paths and order from the panel DBF9B315 deployed 2026-11-21 at 16:01 (manual-inventory on the copy); export description text and \"Resume interrupted export…\" (shown only after an interrupted export) from the recipe export panel of 2026-11-22. Camera filter section (choice camera-filter) added by hand from the panel source of 2026-12-04 (lens filters, not deployed).",
+ "note": "Generated from the deployed panel (NativePanel 9C798112) by the copy-only hook command manual-inventory, 2026-11-20 (toggle \"Blur grain as light\" added from the panel of 2026-11-20 23:59; Viewer resolution and drag preview from the panel of 2026-11-21 11:25, Selected = panel default; Preflash exposure step from the panel of 2026-11-21 13:36). Panel Defaults; Active* = enabled in Print, Scan and inverted Scan. Automatic film exposure and Metering moved to one row under Defaults and Look versions and copying moved under it, with Section paths and order from the panel DBF9B315 deployed 2026-11-21 at 16:01 (manual-inventory on the copy); export description text and \"Resume interrupted export…\" (shown only after an interrupted export) from the recipe export panel of 2026-11-22. Camera filter section (choice camera-filter) added by hand from the panel source of 2026-12-04 (lens filters, not deployed). Updated by hand from the panel source of 2026-12-08 (release 1.8.0 panel): Film model choice, Metering methods, spectral reconstructions (Hanatos 2026 default for new looks; film model 5 reflectance methods), community films and print films in the stock lists (Film stock lists the negatives shown in Print Simulation), and the button \"Copy looks from the moved catalog\" (shown only for a moved catalog or session).",
  "counts": {
   "toggle": 28,
-  "button": 38,
+  "button": 39,
   "text": 44,
-  "choice": 20,
+  "choice": 21,
   "slider": 199,
   "section": 34
  },
@@ -39,6 +39,16 @@
    "Visible": true,
    "ActiveInScan": false,
    "ActiveInScanInvert": false
+  },
+  {
+   "Kind": "button",
+   "Section": "",
+   "Label": "Copy looks from the moved catalog",
+   "Enabled": true,
+   "ToolTip": "This catalog or session was moved or renamed, or its drive letter changed. Its earlier Spektrafilm looks are kept in a folder for the old location; this copies them here and leaves the old folder unchanged. Looks you already made here are not replaced.",
+   "Visible": false,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
   },
   {
    "Kind": "text",
@@ -101,7 +111,37 @@
     "kodak_vision3_200t = Kodak Vision3 200T",
     "kodak_vision3_250d = Kodak Vision3 250D",
     "kodak_vision3_500t = Kodak Vision3 500T",
-    "kodak_vision3_50d = Kodak Vision3 50D"
+    "kodak_vision3_50d = Kodak Vision3 50D",
+    "agfa_portrait_xps_160 = Community · Agfa Portrait XPS 160",
+    "cinestill_400d = Community · CineStill 400D · approx.",
+    "cinestill_800t = Community · CineStill 800T",
+    "fujifilm_eterna_250 = Community · Fujifilm Eterna 250",
+    "fujifilm_eterna_400 = Community · Fujifilm Eterna 400",
+    "fujifilm_eterna_500 = Community · Fujifilm Eterna 500",
+    "fujifilm_eterna_vivid_160 = Community · Fujifilm Eterna Vivid 160",
+    "fujifilm_eterna_vivid_250d = Community · Fujifilm Eterna Vivid 250D",
+    "fujifilm_eterna_vivid_500 = Community · Fujifilm Eterna Vivid 500",
+    "fujifilm_f64d = Community · Fujifilm F-64D",
+    "fujifilm_pro_160c = Community · Fujifilm Pro 160C",
+    "fujifilm_pro_160ns = Community · Fujifilm Pro 160NS",
+    "fujifilm_pro_160s = Community · Fujifilm Pro 160S",
+    "fujifilm_pro_800z = Community · Fujifilm Pro 800Z",
+    "fujifilm_reala_500d = Community · Fujifilm Reala 500D",
+    "fujifilm_reala_ace = Community · Fujifilm Reala Ace",
+    "fujifilm_superia_1600 = Community · Fujifilm Superia 1600",
+    "fujifilm_superia_200 = Community · Fujifilm Superia 200 · approx.",
+    "fujifilm_reala_100 = Community · Fujifilm Superia Reala 100",
+    "fujifilm_true_definition_400 = Community · Fujifilm True Definition 400",
+    "harman_phoenix_200 = Community · Harman Phoenix 200 · approx.",
+    "kodak_aerocolor_2460 = Community · Kodak Aerocolor IV 2460",
+    "kodak_exr_100t = Community · Kodak EXR 100T",
+    "kodak_kodacolor_100 = Community · Kodak Kodacolor 100",
+    "kodak_portra_400nc = Community · Kodak Portra 400NC",
+    "kodak_portra_400vc = Community · Kodak Portra 400VC",
+    "konica_professional_160 = Community · Konica Minolta Professional 160",
+    "lomography_lomochrome_metropolis = Community · LomoChrome Metropolis · approx.",
+    "lomography_lomochrome_turquoise = Community · LomoChrome Turquoise · approx.",
+    "lomography_color_100 = Community · Lomography Color Negative 100 · approx."
    ],
    "Visible": true,
    "ActiveInScan": true,
@@ -152,7 +192,12 @@
     "kodak_supra_endura = Kodak Professional Supra Endura",
     "kodak_ultra_endura = Kodak Professional Ultra Endura",
     "kodak_2383 = Kodak Vision 2383",
-    "kodak_2393 = Kodak Vision Premier 2393"
+    "kodak_2393 = Kodak Vision Premier 2393",
+    "agfa_print_cp30 = Community · Agfa Print CP30",
+    "fujifilm_eterna_cp_3513di = Community · Fujifilm Eterna-CP 3513DI",
+    "fujifilm_eterna_cp_3514di = Community · Fujifilm Eterna-CP 3514DI",
+    "fujifilm_eterna_cp_3521xd = Community · Fujifilm Eterna-CP 3521XD",
+    "fujifilm_eterna_cp_3523xd = Community · Fujifilm Eterna-CP 3523XD"
    ],
    "Visible": true,
    "ActiveInScan": false,
@@ -393,7 +438,12 @@
    "Selected": "center_weighted",
    "Options": [
     "center_weighted = Center weighted",
-    "median = Median"
+    "median = Median",
+    "average = Average",
+    "partial = Partial (center circle)",
+    "matrix = Matrix (5 × 5 zones)",
+    "multi_zone = Multi-zone (center rings)",
+    "highlight_weighted = Highlight weighted"
    ],
    "Visible": true,
    "ActiveInScan": true,
@@ -817,11 +867,14 @@
    "Label": "Spectral reconstruction",
    "Key": "panel:spectralMethod",
    "Enabled": true,
-   "Selected": "hanatos2025",
+   "Selected": "hanatos2026",
    "Options": [
     "hanatos2025 = Hanatos 2025",
     "hanatos2026 = Hanatos 2026",
-    "mallett2019 = Mallett 2019"
+    "mallett2019 = Mallett 2019",
+    "arctic2026beta04 = Arctic 2026 (reflectance, film model 5)",
+    "athanor2026beta2_1 = Athanor 2026 beta 2.1 (reflectance, film model 5)",
+    "mallett2019_reflectance = Mallett 2019 reflectance (film model 5)"
    ],
    "Visible": true,
    "ActiveInScan": true,
@@ -999,6 +1052,24 @@
    "Section": "Spektrafilm optics › Color management",
    "Enabled": true,
    "Text": "Input preparation",
+   "Visible": true,
+   "ActiveInScan": true,
+   "ActiveInScanInvert": true
+  },
+  {
+   "Kind": "choice",
+   "Section": "Spektrafilm optics › Color management",
+   "Label": "Film model",
+   "Enabled": true,
+   "Selected": "4",
+   "Options": [
+    "4 = Model 4 (current)",
+    "5 = Model 5 (preview: experimental reference)",
+    "3 = Model 3 (looks saved before model 4)",
+    "2 = Model 2 (looks saved on 23 November 2026)",
+    "1 = Model 1 (looks saved before model 2)"
+   ],
+   "ToolTip": "The version of the film simulation this look uses; each look keeps its model. Model 5 (a preview, chosen only by hand) is model 4 with look changes from the experimental branch of the Python spektrafilm reference: softer gamut compression knees, film and paper profiles and white balance of that branch with neutral print filters fitted to them, saturating (Langmuir) DIR couplers with new strengths, and grain sharpened after its blur with RMS granularity calibrated at the grain's peak. Model 4 (new looks) is model 3 with three more defaults of the Python spektrafilm reference: out-of-gamut colours are brought into the output colour space in CAM16-UCS instead of OkLch (saturated colours keep their hue and lightness as in the reference), auto exposure measures the photo as the reference does, and strong DIR coupler settings can no longer fold a density curve back on itself. Model 3 is model 2 with the current film and paper profiles of the Python spektrafilm reference and neutral print filters fitted to them. Model 2 follows the reference more closely than model 1: it adapts the input colours to the film's light with CAT16 (most visible with tungsten films and deep blues), counts grain particles exactly where few develop, keeps the full grain of nearly developed emulsion layers, and makes a grain RMS setting hold for the finished, blurred grain. Model 1 keeps looks saved before model 2 existed exactly as they were.",
    "Visible": true,
    "ActiveInScan": true,
    "ActiveInScanInvert": true

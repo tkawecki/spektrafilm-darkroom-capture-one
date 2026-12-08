@@ -1,3 +1,4 @@
+#if !CAPTURE_ONE_15
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -364,5 +365,65 @@ internal static class HostRecipeWriter
         }
     }
 }
+#else
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Threading;
+using P1.C1.Core;
+using P1.C1.Core.DestinationProcessing;
+using P1.C1.Core.ModelEntities;
+
+/// <summary>
+/// Capture One 22 (15.4) lacks parts of the export machinery that recipe export needs (the variant's XMP with the
+/// recipe's metadata choices, the 16.x temporary-image engine, Content Credentials), so writing through export
+/// recipes is off in this experimental panel: <see cref="Unavailable"/> says so, and the panel exports with its
+/// save dialog instead, as it does on any Capture One without recipe export. Nothing here touches Capture One.
+/// </summary>
+internal static class HostRecipeWriter
+{
+    internal const string NotInCaptureOne22 = "Capture One 22 (15.4) does not offer the export functions that writing "
+        + "through export recipes needs (recipe metadata, watermark and output settings); the experimental Capture One 22 "
+        + "panel exports with a save dialog instead.";
+
+    internal static string? Unavailable => NotInCaptureOne22;
+
+    private static NotSupportedException Off() => new(NotInCaptureOne22);
+
+    internal static int ExportCounter(object documentManager, ICaptureOneDocument document) => throw Off();
+    internal static void SetExportCounter(object documentManager, ICaptureOneDocument document, int value) => throw Off();
+    internal static bool OutsideCaptureOneExport(IDestinationProcessingSettings recipe) => throw Off();
+    internal static IReadOnlyList<IDestinationProcessingSettings> RecipesFor(ICaptureOneDocument document, ICoreVariant variant) => throw Off();
+    internal static string PlannedPath(object documentManager, ICaptureOneDocument document,
+        IDestinationProcessingSettings recipe, ICoreVariant variant, DateTime exportDate, int counter) => throw Off();
+    internal static string Metadata(ICoreVariant variant, IDestinationProcessingSettings recipe) => throw Off();
+    internal static string? WatermarkText(ICaptureOneDocument document, ICoreVariant variant, IDestinationProcessingSettings recipe) => throw Off();
+    internal static IDestinationProcessingSettings Detached(IDestinationProcessingSettings recipe) => throw Off();
+    internal static bool RequestsContentCredentials(object recipe) => false; // Capture One 15.4 has no Content Credentials
+    internal static RecipeFormat FormatOf(IDestinationProcessingSettings recipe) => RecipeFormat.Unsupported;
+    internal static ExportRgbSpace RenderSpaceFor(IDestinationProcessingSettings recipe) =>
+        RecipeExportPlanning.RenderSpaceForProfile(Path.GetFileNameWithoutExtension(recipe.ColorProfilePath ?? string.Empty), recipe.ColorProfilePath);
+
+    internal sealed class Intermediate : IDisposable
+    {
+        private Intermediate() { }
+        internal static Intermediate Open(ICaptureOneDocument document, string tiffPath, int width, int height) => throw Off();
+        public void Dispose() { }
+    }
+
+    internal sealed record WriteRequest(IDestinationProcessingSettings Recipe, string OutputPath, string Metadata,
+        string? WatermarkText, Rectangle? CropPath);
+
+    internal sealed class PreparedWrite : IDisposable
+    {
+        private PreparedWrite() { }
+        public void Dispose() { }
+    }
+
+    internal static PreparedWrite Prepare(Intermediate source, WriteRequest request) => throw Off();
+    internal static void Process(Intermediate source, PreparedWrite prepared, string outputPath, CancellationToken token) => throw Off();
+}
+#endif
 
 internal enum RecipeFormat { CaptureOne, Png, LinearDng, Unsupported }

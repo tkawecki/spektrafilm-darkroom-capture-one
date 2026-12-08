@@ -12,6 +12,7 @@
   <div class="sidebar"><noscript><a href="index.html">Contents</a></noscript></div>
   <div class="content-wrap">
     <main id="content">
+      <p class="lang-switch"><a href="../manual/04-klisze-papiery.html" hreflang="pl" lang="pl">Wersja polska</a></p>
       <div class="test-strip"></div>
 
       <h1>Films and papers</h1>
@@ -56,7 +57,7 @@
         <p class="path">Top of the panel</p>
         <dl class="facts">
           <div><dt>Default</dt><dd>Kodak Portra 400</dd></div>
-          <div><dt>Profiles</dt><dd>21 negatives, plus 5 slides in Scan mode</dd></div>
+          <div><dt>Profiles</dt><dd>21 negatives, plus 5 slides in Scan mode; after them 45 community films (30 negatives, 15 slides)</dd></div>
         </dl>
         <p>The film you “shoot” on. The profile holds the spectral sensitivity of the layers, the characteristic curves, the DIR couplers, the graininess and the susceptibility to halation.</p>
         <h5>Pitfalls</h5>
@@ -68,7 +69,7 @@
         <p class="path">Top of the panel, Print Simulation only</p>
         <dl class="facts">
           <div><dt>Default</dt><dd>Kodak Professional Portra Endura</dd></div>
-          <div><dt>Profiles</dt><dd>6 papers, 2 motion picture print films</dd></div>
+          <div><dt>Profiles</dt><dd>6 papers, 2 motion picture print films; after them 5 community print films</dd></div>
         </dl>
         <p>The print material. It decides the contrast, the depth of the black, the saturation and how the negative's dyes print.</p>
       </div>
@@ -185,6 +186,20 @@
         <li><figure><a href="img/village-scan-negative.webp"><img data-local src="img/village-scan-negative.webp" alt="Gold 200 negative in Scan mode" loading="lazy"></a><figcaption><strong>Scan, negative</strong>This is how the negative looks on a light box.</figcaption></figure></li>
         <li><figure><a href="img/village-scan-inverted.webp"><img data-local src="img/village-scan-inverted.webp" alt="Inverted negative in Scan mode" loading="lazy"></a><figcaption><strong>Scan, Invert negative scan</strong>A linear positive: too bright and flat, it needs balancing.</figcaption></figure></li>
       </ul>
+
+      <h2 id="community">Community stocks</h2>
+      <p>After the stocks described above, the film and paper lists have a second group: 45 colour films and 5 colour print films from the <a href="https://github.com/noahhaasis/negs">Negs</a> project by Noah Haasis. Their names start with <span class="ui">Community ·</span>, for example <span class="ui">Community · Fujifilm Velvia 50</span>. They are not part of Andrea Volpato's reference set: 24 profiles are adapted from the Fotufilm film profiles by MUAStudio Inc., and 26 were prepared from manufacturers' data sheets. The eight profiles their authors consider approximate (modelled from samples) end with <span class="ui">· approx.</span>. Their look may be less faithful than that of the other stocks, and this manual has no descriptions or example images of them.</p>
+      <ul>
+        <li><strong>Negatives (30):</strong> Kodak Portra 400NC and 400VC, Kodacolor 100, Aerocolor IV 2460 and the motion picture EXR 100T; Fujifilm Pro 160NS, 160S, 160C and Pro 800Z, Superia 200 (approx.), Superia 1600, Superia Reala 100, Reala Ace, True Definition 400 and the motion picture negatives Eterna 250, 400 and 500, Eterna Vivid 160, 250D and 500, F-64D and Reala 500D; Agfa Portrait XPS 160; Konica Minolta Professional 160; CineStill 800T and 400D (approx.); Harman Phoenix 200 (approx.); Lomography Color Negative 100, LomoChrome Metropolis and LomoChrome Turquoise (all approx.).</li>
+        <li><strong>Slides (15), in Scan mode only:</strong> Fujifilm Velvia 50, Provia 400F and 400X, Astia 100F, Sensia 100, 200 and 400, 64T Type II; Kodak Kodachrome 25 and 200; Agfa Agfachrome 50, 100 and 200; and two false-colour infrared films, Kodak Aerochrome III 1443 and Infrared Color (creative), both approximate.</li>
+        <li><strong>Print films (5), in the <span class="ui">Print stock</span> list:</strong> Agfa Print CP30 and the Fujifilm Eterna-CP print films 3513DI, 3514DI, 3521XD and 3523XD. Like 2383 and 2393 they are motion picture print films.</li>
+      </ul>
+      <p>They work like the other stocks, in every film model: automatic exposure, DIR couplers (with the reference's general strengths, not presets made for each stock), grain from each film's RMS granularity, and halation. A mid grey prints neutral on every pair, because this project fitted neutral print filters for every pair with a community stock. The panel does not choose a paper for them; start with the paper you would use for a similar reference film.</p>
+      <aside class="note pitfall">
+        <span class="note-title">Pitfall</span>
+        <p>Some of these profiles were not made for strong DIR settings. Harman Phoenix 200 can reverse tones already at the default DIR coupler amount in film models 1–3; film model 4 holds every film at the strength where its tones would start to reverse. In film model 5 a few slides and Harman Phoenix 200 are held there already at the default amount, so the DIR sliders change little on them (<a href="06-colour.html">chapter 6</a>). The infrared films render false colours by design.</p>
+      </aside>
+      <p>The profiles are licensed CC BY-SA 4.0; authors and licences are in <a href="15-sources.html">Sources and licences</a>.</p>
 
       <h2>Proven pairings</h2>
       <div class="table-wrap">

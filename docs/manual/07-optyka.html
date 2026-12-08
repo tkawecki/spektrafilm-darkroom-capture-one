@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optyka | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/07-optics.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Optyka</h1>
+      <p class="lede">Światło nie zostaje dokładnie tam, gdzie padło. Rozprasza się w emulsji, odbija od podłoża kliszy, a filtry dyfuzyjne rozmywają je celowo. Te efekty dają filmowi charakterystyczną miękkość i poświatę wokół jasnych świateł.</p>
+
+      <h2>Najpierw światła</h2>
+      <p>Halacja i dyfuzja działają tylko tam, gdzie jest bardzo jasne światło. Capture One oddaje obraz z obciętymi światłami na bieli sensora, więc jasne źródła nie mają dość „energii”, by świecić. Dlatego na zamglonym zdjęciu pod słońce halacja jest prawie niewidoczna, dopóki nie włączysz <span class="ui">Highlight boost</span>.</p>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/sunrise-full-default-crop.webp"><img data-local src="../manual-en/img/sunrise-full-default-crop.webp" alt="Wrzosowisko o wschodzie słońca, pod słońce, bez efektów" loading="lazy"></a><figcaption><strong>Bez efektów</strong>Wycinek 100%.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/sunrise-full-halation-2-crop.webp"><img data-local src="../manual-en/img/sunrise-full-halation-2-crop.webp" alt="Halacja 2 bez wzmocnienia świateł" loading="lazy"></a><figcaption><strong>Halation amount 2</strong>Prawie bez zmian: za mało światła.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/sunrise-full-halation-1-boost6-crop.webp"><img data-local src="../manual-en/img/sunrise-full-halation-1-boost6-crop.webp" alt="Halacja z wzmocnieniem świateł" loading="lazy"></a><figcaption><strong>Halation 1, Highlight boost 6</strong>Ciepła poświata wokół jasnych miejsc.</figcaption></figure></li>
+      </ul>
+
+      <h2>Halacja i rozproszenie</h2>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/mist-hi-default-crop.webp"><img data-local src="../manual-en/img/mist-hi-default-crop.webp" alt="Zamglone wrzosowisko pod słońce, bez halacji" loading="lazy"></a><figcaption><strong>Bez halacji</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-halation-1-boost3-crop.webp"><img data-local src="../manual-en/img/mist-hi-halation-1-boost3-crop.webp" alt="Halacja 1 z wzmocnieniem 3" loading="lazy"></a><figcaption><strong>Halation 1, boost 3</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-halation-2-boost6-crop.webp"><img data-local src="../manual-en/img/mist-hi-halation-2-boost6-crop.webp" alt="Halacja 2 z wzmocnieniem 6" loading="lazy"></a><figcaption><strong>Halation 2, boost 6</strong>Wyraźna ciepła poświata.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-halation-2-boost6-spread3-crop.webp"><img data-local src="../manual-en/img/mist-hi-halation-2-boost6-spread3-crop.webp" alt="Halacja z większym zasięgiem" loading="lazy"></a><figcaption><strong>Spread 3</strong>Szersza poświata.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-gold-halation-2-boost6-crop.webp"><img data-local src="../manual-en/img/mist-hi-gold-halation-2-boost6-crop.webp" alt="Gold 200 z halacją" loading="lazy"></a><figcaption><strong>Gold 200, te same ustawienia</strong>Czerwone obwódki kliszy ze słabą warstwą przeciwodblaskową.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-scatter-1-crop.webp"><img data-local src="../manual-en/img/mist-hi-scatter-1-crop.webp" alt="Rozproszenie w emulsji 1" loading="lazy"></a><figcaption><strong>Emulsion scatter 1</strong>Nieco miększe krawędzie.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>Halation amount</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–4</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Siła halacji: światła, które przeszło przez emulsję, odbiło się od podłoża kliszy i wróciło, naświetlając warstwy jeszcze raz wokół jasnych miejsc. Najbliżej podłoża leży warstwa czerwona, dlatego halacja jest czerwonawa. 1 oznacza wartość fizyczną dla danej kliszy.</p>
+        <h5>Kiedy używać</h5>
+        <p>Słońce w kadrze, kontra, latarnie, neony, odblaski na wodzie. Zacznij od 1 z <span class="ui">Highlight boost</span> 2–3.</p>
+        <h5>Pułapki</h5>
+        <p>Przy wartości 0 wszystkie suwaki halacji poniżej są nieaktywne. Bez <span class="ui">Highlight boost</span> efekt na zdjęciach z C1 bywa niewidoczny.</p>
+      </div>
+
+      <div class="control">
+        <h3>Halation spread</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–4</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Zasięg poświaty. 1 to promień wynikający z grubości podłoża: ok. 65 µm dla kliszy fotograficznej i ok. 50 µm dla kinowej. Większe wartości dają szerszą, łagodniejszą poświatę.</p>
+      </div>
+
+      <div class="control">
+        <h3>Emulsion scatter i Emulsion scatter spread</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Emulsion scatter</dt><dd>0–2, domyślnie 0</dd></div><div><dt>Spread</dt><dd>0–4, domyślnie 1</dd></div></dl>
+        <p>Rozpraszanie światła wewnątrz samej emulsji, bez odbicia. Daje bardzo drobną miękkość krawędzi i słabą poświatę na kilku mikrometrach. To jeden z powodów, dla których klisza wygląda mniej „cyfrowo ostro”.</p>
+        <h5>Typowe wartości</h5>
+        <p>0,5–1. Gdy obraz jest za miękki, zmniejsz.</p>
+      </div>
+
+      <div class="control">
+        <h3>Highlight boost (EV)</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–20 EV</dd></div><div><dt>Domyślnie</dt><dd>0</dd></div></dl>
+        <p>Odtwarza światło powyżej bieli: rozciąga najjaśniejsze miejsca, zanim zadziała halacja i rozproszenie. Dzięki temu słońce i lampy mogą świecić, choć C1 obcięło je na bieli.</p>
+        <h5>Typowe wartości</h5>
+        <p>2–3 dla subtelnej poświaty, 6 i więcej dla mocnej. Działa tylko razem z halacją albo rozproszeniem.</p>
+      </div>
+
+      <div class="control">
+        <h3>Highlight boost range i Highlight protection (EV)</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Range</dt><dd>0–1, domyślnie 0,3</dd></div><div><dt>Protection</dt><dd>0–10 EV, domyślnie 2</dd></div></dl>
+        <p><span class="ui">Highlight protection</span> mówi, od jakiej jasności zaczyna się wzmocnienie. Przy włączonym <span class="ui">Measure protection down from the brightest highlight</span> liczy się ją w EV poniżej najjaśniejszego miejsca: 1–2 EV wzmacnia tylko najjaśniejsze plamy. <span class="ui">Range</span> ustala, jak łagodnie wzmocnienie narasta.</p>
+      </div>
+
+      <div class="control">
+        <h3>Measure protection down from the brightest highlight</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts"><div><dt>Nowy wygląd</dt><dd>włączone</dd></div></dl>
+        <p>Włączone: próg liczony od najjaśniejszego światła w kadrze. Wyłączone: oryginalna reguła Spektrafilm, próg w EV powyżej szarości średniej. Obrazy z C1 kończą się zwykle 2–3 EV nad szarością, więc przy oryginalnej regule i dużej ochronie wzmocnienie nic nie robi. Panel pokazuje wtedy ostrzeżenie.</p>
+      </div>
+
+      <div class="control">
+        <h3>Override stock halation channels</h3>
+        <p class="path">Spektrafilm optics › Halation and scatter</p>
+        <dl class="facts">
+          <div><dt>Domyślnie</dt><dd>wyłączone</dd></div>
+          <div><dt><span class="ui">Red strength</span>, <span class="ui">Green strength</span>, <span class="ui">Blue strength</span></dt><dd>0–1, domyślnie 0,05 / 0,015 / 0</dd></div>
+        </dl>
+        <p>Zastępuje kolor halacji z profilu kliszy własnymi wartościami dla R, G i B. Domyślne wartości suwaków to znacznik „użyj kliszy”: dopóki ich nie ruszysz, nadal działa kolor halacji kliszy.</p>
+        <h5>Kiedy używać</h5>
+        <p>Do wyglądu kliszy bez warstwy przeciwodblaskowej, w stylu CineStill: czerwień 0,3, zieleń 0,1, niebieski 0,015 i <span class="ui">Halation amount</span> 1–2. Żaden profil w panelu nie odtwarza takiej kliszy sam. To wartości z oryginalnego modelu dla kliszy bez warstwy przeciwodblaskowej.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/sunrise-cs-base-crop.webp"><img data-local src="../manual-en/img/sunrise-cs-base-crop.webp" alt="Wrzosowisko o wschodzie słońca, pod słońce, bez halacji" loading="lazy"></a><figcaption><strong>Bez halacji</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/sunrise-cs-stock-15-boost4-crop.webp"><img data-local src="../manual-en/img/sunrise-cs-stock-15-boost4-crop.webp" alt="Halacja kliszy Portra 400" loading="lazy"></a><figcaption><strong>Portra 400, Halation 1,5, boost 4</strong>Kolor halacji z profilu kliszy: prawie niewidoczna.</figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/sunrise-cs-cine-15-boost4-crop.webp"><img data-local src="../manual-en/img/sunrise-cs-cine-15-boost4-crop.webp" alt="Halacja nadpisana wartościami 0,3 / 0,1 / 0,015" loading="lazy"></a><figcaption><strong>Nadpisanie 0,3 / 0,1 / 0,015</strong>Czerwona obwódka wokół jasnych krawędzi i świateł.</figcaption></figure></li>
+        </ul>
+        <p class="measure-note">Pomiar: Portra 400, <span class="ui">Halation amount</span> 1,5. Wokół jasnych partii własny kolor halacji kliszy prawie nie dodaje czerwieni, nadpisanie dodaje jej wyraźnie więcej. <span class="ui">Highlight boost (EV)</span> 4 wzmacnia oba efekty.</p>
+      </div>
+
+      <aside class="note darkroom">
+        <span class="note-title">Klisze z mocniejszą halacją</span>
+        <p>Fujifilm C200, X-Tra 400, Kodak Gold 200, Ultramax 400 i 800 oraz Kodachrome 64 mają w profilach słabszą warstwę przeciwodblaskową. Przy tych samych ustawieniach świecą kilka razy mocniej niż Portra czy Ektar.</p>
+      </aside>
+
+      <h2>Filtr barwny na obiektywie</h2>
+      <p>Barwny filtr wkręcony przed obiektyw. W odróżnieniu od filtra dyfuzyjnego nie przemieszcza światła, tylko pochłania jego część, przy jednych długościach fal więcej niż przy innych. Jego transmitancja widmowa mnoży światło, które dociera do kliszy, więc klisza widzi scenę przez filtr w każdym modelu filmu i przy każdej rekonstrukcji widma.</p>
+
+      <div class="control">
+        <h3>Filter in front of the lens</h3>
+        <p class="path">Spektrafilm optics › Camera filter</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>None; Hoya W2, W4, W10, W12 (warming); C2, C4, C8, C12, 82A (cooling); FL-Day, FL-W (fluorescent correction); Skylight 1B; X0, X1, Y2, YA3, R1 (B&amp;W contrast)</dd></div><div><dt>Domyślnie</dt><dd>None</dd></div></dl>
+        <p>Etykieta podaje siłę filtra w dekamiredach, liczoną dla światła dziennego i żarowego (3200–5500 K). Wartości dodatnie ocieplają, ujemne ochładzają. Gdy krzywa zgadza się z filtrem Kodak Wratten z dokładnością do 4 miredów, etykieta podaje jego nazwę, na przykład W4 ≈ 81D albo C8 ≈ 80C.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Grupa</th><th>Co robi</th><th>Kiedy</th></tr></thead>
+            <tbody>
+              <tr><td>Ocieplające W2–W12</td><td>Pochłaniają niebieski. Obraz robi się cieplejszy, od lekkiego odcienia (W2) po mocny pomarańcz (W12, mniej więcej Wratten 85, z którym kliszę do światła żarowego naświetla się w świetle dziennym).</td><td>Zimne światło, cień, pochmurne niebo, cieplejszy wygląd.</td></tr>
+              <tr><td>Ochładzające C2–C12, 82A</td><td>Pochłaniają czerwień i część zieleni. Obraz robi się chłodniejszy; C12 zabiera przy tym ponad 2 EV światła.</td><td>Ciepłe światło sztuczne, chłodniejszy wygląd.</td></tr>
+              <tr><td>FL-Day, FL-W</td><td>Filtry magenta, które usuwają zieloną dominantę świetlówek.</td><td>Sceny oświetlone świetlówkami.</td></tr>
+              <tr><td>Skylight 1B</td><td>Bardzo lekki ciepły, różowy odcień.</td><td>Trochę zmniejsza niebieski w otwartym cieniu.</td></tr>
+              <tr><td>X0, X1, Y2, YA3, R1</td><td>Mocne filtry żółte, zielone i czerwone do kliszy czarno-białej.</td><td>Na kliszy barwnej dają silną dominantę; używaj ich dla efektu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h5>Naświetlenie</h5>
+        <p>Przy włączonym <span class="ui">Automatic film exposure</span> pomiar kompensuje światło pochłonięte przez filtr, tak jak zrobiłby to światłomierz aparatu za filtrem, więc jasność zostaje mniej więcej ta sama. Barwa filtra zostaje. Przy wyłączonej automatycznej ekspozycji klisza po prostu dostaje mniej światła: w Print Simulation naświetlenie odbitki nadal jest dobierane do szarości średniej widzianej przez filtr, jak w referencji w Pythonie.</p>
+        <h5>Pułapki</h5>
+        <p>Przy rekonstrukcjach odbiciowych (Arctic, Athanor, Mallett 2019 reflectance) i przy Mallett 2019 w modelu filmu 5 każda warstwa kliszy jest wyrównana na własnej szarości. Filtr zostawia tam neutralne szarości neutralne i zmienia tylko oddanie kolorów, jak w referencji w Pythonie. Przy Hanatos i przy Mallett 2019 w modelach 1–4 filtr barwi cały obraz. Odbitka zachowuje neutralną filtrację powiększalnika dobraną bez filtra na obiektywie, więc dominanta jest w odbitce mocniejsza niż w skanie.</p>
+        <p>Źródła: krzywe filtrów do czerni i bieli pochodzą ze spektrafilm (Andrea Volpato). Krzywe ocieplające, ochładzające i do świetlówek to digitalizacje katalogu Hoya, a krzywe 82A i Skylight 1B to pomiary spektrofotometrem; jedne i drugie przygotował Pedro J. Aphalo w pakiecie photobiologyFilters (<a href="15-zrodla.html">rozdział 15</a>).</p>
+      </div>
+
+      <h2>Filtry dyfuzyjne</h2>
+      <p>Filtr dyfuzyjny przenosi część światła z ostrego obrazu w poświatę złożoną z rdzenia, halo i rozmycia. Model zachowuje energię: światło nie znika, tylko się przemieszcza. <span class="ui">Camera diffusion</span> działa jak filtr na obiektywie, przed kliszą. <span class="ui">Print diffusion</span> działa w powiększalniku, przy odbitce.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/mist-default.webp"><img data-local src="../manual-en/img/mist-default.webp" alt="Bez filtra" loading="lazy"></a><figcaption><strong>Bez filtra</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-glimmer-1.webp"><img data-local src="../manual-en/img/mist-glimmer-1.webp" alt="Glimmerglass" loading="lazy"></a><figcaption><strong>Glimmerglass 1</strong>Czysto, subtelnie, czerń nietknięta.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-bpm-1.webp"><img data-local src="../manual-en/img/mist-bpm-1.webp" alt="Black Pro-Mist" loading="lazy"></a><figcaption><strong>Black Pro-Mist 1</strong>Skupione halo, głęboka czerń.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-promist-1.webp"><img data-local src="../manual-en/img/mist-promist-1.webp" alt="Pro-Mist" loading="lazy"></a><figcaption><strong>Pro-Mist 1</strong>Pastelowa mgiełka, jaśniejsze cienie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-cinebloom-1.webp"><img data-local src="../manual-en/img/mist-cinebloom-1.webp" alt="CineBloom" loading="lazy"></a><figcaption><strong>CineBloom 1</strong>Szeroka, ciepła poświata na cały kadr.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-print-bpm-1.webp"><img data-local src="../manual-en/img/mist-print-bpm-1.webp" alt="Black Pro-Mist w powiększalniku" loading="lazy"></a><figcaption><strong>Print diffusion, Black Pro-Mist 1</strong>Poświata od cieni, nie od świateł.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>Filter</h3>
+        <p class="path">Spektrafilm optics › Camera diffusion i Print diffusion</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>Off, Black Pro-Mist, Glimmerglass, Pro-Mist, CineBloom</dd></div><div><dt>Domyślnie</dt><dd>Off</dd></div></dl>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Filtr</th><th>Charakter</th><th>Kiedy</th></tr></thead>
+            <tbody>
+              <tr><td>Glimmerglass</td><td>Głównie rdzeń, małe halo, słaby długi ogon. Wygładza mikrokontrast, czerń zostaje.</td><td>Portret, gdy ma być delikatnie.</td></tr>
+              <tr><td>Black Pro-Mist</td><td>Wyraźne, skupione halo, które szybko gaśnie. Głęboka czerń, ciepłe halo z lekką żółtozieloną nutą.</td><td>Klasyczny „filmowy” blask świateł.</td></tr>
+              <tr><td>Pro-Mist</td><td>Szeroka, pastelowa mgiełka, równowaga halo i rozmycia. Rozjaśnia cienie.</td><td>Sen, nostalgia, światło w mgle.</td></tr>
+              <tr><td>CineBloom</td><td>Zasięg na cały kadr, wolny ogon, najcieplejszy brzeg.</td><td>Retro, mocny klimat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h5>Pułapki</h5>
+        <p>Dopóki filtr jest <span class="ui">Off</span>, pozostałe suwaki sekcji są nieaktywne. Ich zapisane wartości zostają. <span class="ui">Print diffusion</span> działa tylko w Print Simulation.</p>
+      </div>
+
+      <div class="control">
+        <h3>Filter strength</h3>
+        <p class="path">Spektrafilm optics › Camera diffusion i Print diffusion</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>0,5</dd></div></dl>
+        <p>Siła filtra w „stopniach” jak w sklepie: 1/8, 1/4, 1/2, 1, 2. Przy sile 1 filtr odchyla ok. połowę światła, przy 2 ok. trzech czwartych, zanim uwzględni się charakter rodziny filtrów.</p>
+        <h5>Typowe wartości</h5>
+        <p>0,25–0,5 dla subtelnego efektu, 1 dla wyraźnego. Suwak przeskakuje co 0,125; inne wartości (np. 0,3) wpisz w pole liczby.</p>
+      </div>
+
+      <div class="control">
+        <h3>Spatial scale i Halo warmth</h3>
+        <p class="path">Spektrafilm optics › Camera diffusion i Print diffusion</p>
+        <dl class="facts"><div><dt>Spatial scale</dt><dd>0–4, domyślnie 1</dd></div><div><dt>Halo warmth</dt><dd>−1,5 do 1,5, domyślnie 0</dd></div></dl>
+        <p><span class="ui">Spatial scale</span> skaluje zasięg poświaty, na przykład pod inny rozmiar odbitki. <span class="ui">Halo warmth</span> barwi zewnętrzne halo: wartości dodatnie ocieplają, ujemne ochładzają.</p>
+      </div>
+
+      <div class="control">
+        <h3>Rdzeń, halo i rozmycie filtra</h3>
+        <p class="path">Spektrafilm optics › Camera diffusion i Print diffusion</p>
+        <dl class="facts"><div><dt>Intensity</dt><dd>0–4, domyślnie 1</dd></div><div><dt>Size</dt><dd>0,1–4, domyślnie 1</dd></div></dl>
+        <p>Zaawansowane mnożniki trzech części poświaty: rdzenia (tuż przy świetle), halo (średni zasięg) i rozmycia (najdalszy zasięg): <span class="ui">Core intensity</span>, <span class="ui">Core size</span>, <span class="ui">Halo intensity</span>, <span class="ui">Halo size</span>, <span class="ui">Bloom intensity</span>, <span class="ui">Bloom size</span>. Te same suwaki są w Camera diffusion i Print diffusion. 1 to charakter wybranej rodziny filtrów.</p>
+        <h5>Kiedy używać</h5>
+        <p>Gdy chcesz „własnego” filtra, na przykład Black Pro-Mist z mniejszym halo i większym rozmyciem.</p>
+      </div>
+
+      <h2>Kamera czy powiększalnik</h2>
+      <p>Oba filtry to ten sam model i te same suwaki. Różni je miejsce w torze, a przez to kierunek poświaty. Filtr na kamerze rozmywa światła sceny, więc jasne miejsca świecą w ciemne. Filtr w powiększalniku rozmywa światło przechodzące przez negatyw: najjaśniejsze w negatywie są cienie sceny, więc poświata idzie z cieni w światła i odbitka ciemnieje w okolicach ciemnych kształtów.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/diffusion-chart-none.webp"><img data-local src="../manual-en/img/diffusion-chart-none.webp" alt="Plansza testowa bez filtra" loading="lazy"></a><figcaption><strong>Bez filtra</strong>Jasny pas na ciemnym tle i ciemny pas na jasnym.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/diffusion-chart-camera.webp"><img data-local src="../manual-en/img/diffusion-chart-camera.webp" alt="Plansza testowa z Camera diffusion" loading="lazy"></a><figcaption><strong>Camera diffusion</strong>Ciepła poświata wchodzi w ciemne pola. Jasne zostają.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/diffusion-chart-print.webp"><img data-local src="../manual-en/img/diffusion-chart-print.webp" alt="Plansza testowa z Print diffusion" loading="lazy"></a><figcaption><strong>Print diffusion</strong>Chłodny cień wchodzi w jasne pola. Czerń zostaje.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/diffusion-chart-both.webp"><img data-local src="../manual-en/img/diffusion-chart-both.webp" alt="Plansza testowa z oboma filtrami" loading="lazy"></a><figcaption><strong>Oba naraz</strong>Krawędź mięknie z obu stron.</figcaption></figure></li>
+      </ul>
+      <p class="measure-note">Pomiar: plansza testowa 1600 px, Portra 400 na Portra Endura, Black Pro-Mist, <span class="ui">Filter strength</span> 1, powiększony wycinek. Do 30 px od krawędzi <span class="ui">Camera diffusion</span> rozjaśnia ciemne pole o 6/255 i zmienia jasne o 1. <span class="ui">Print diffusion</span> przyciemnia jasne pole o 12 i zmienia ciemne o 0,3. Przy sile 0,5: 4 i 7. Dalej niż 30 px od krawędzi zmiana jest mniejsza niż 1.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Camera diffusion</th><th>Print diffusion</th></tr></thead>
+          <tbody>
+            <tr><td>Miejsce w torze</td><td>Na obiektywie, przed kliszą.</td><td>W powiększalniku, między negatywem a papierem.</td></tr>
+            <tr><td>Co świeci</td><td>Światła sceny.</td><td>Cienie sceny, bo to one są jasne w negatywie.</td></tr>
+            <tr><td>Co się zmienia</td><td>Ciemne partie obok jasnych jaśnieją.</td><td>Jasne partie obok ciemnych ciemnieją.</td></tr>
+            <tr><td>Czerń</td><td>Podnosi się przy światłach.</td><td>Zostaje głęboka.</td></tr>
+            <tr><td>Barwa obwódki</td><td>Ciepła, jaśniejsza.</td><td>Chłodniejsza, ciemniejsza.</td></tr>
+            <tr><td>Kiedy</td><td>Blask lamp, słońca i odblasków, miękki portret.</td><td>Sylwetki i gałęzie na jasnym niebie, gdy czerń ma zostać czarna.</td></tr>
+            <tr><td>Tryb</td><td>Print Simulation i Scan.</td><td>Tylko Print Simulation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/mist-hi-default-crop.webp"><img data-local src="../manual-en/img/mist-hi-default-crop.webp" alt="Zamglone wrzosowisko pod słońce bez filtra, wycinek" loading="lazy"></a><figcaption><strong>Bez filtra</strong>Wycinek 100%.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-bpm-1-crop.webp"><img data-local src="../manual-en/img/mist-hi-bpm-1-crop.webp" alt="Zamglone wrzosowisko z Black Pro-Mist na kamerze, wycinek" loading="lazy"></a><figcaption><strong>Camera diffusion, Black Pro-Mist 1</strong>Jasne niebo świeci w ciemne kształty: jaśnieją i tracą czerń.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/mist-hi-print-bpm-1-crop.webp"><img data-local src="../manual-en/img/mist-hi-print-bpm-1-crop.webp" alt="Zamglone wrzosowisko z Black Pro-Mist w powiększalniku, wycinek" loading="lazy"></a><figcaption><strong>Print diffusion, Black Pro-Mist 1</strong>Ciemne kształty zostają czarne, niebo między nimi ciemnieje.</figcaption></figure></li>
+      </ul>
+      <p class="measure-note">Na takim wycinku ciemne partie wyraźnie jaśnieją z filtrem na kamerze i prawie się nie zmieniają z filtrem w powiększalniku. Jasne niebo ciemnieje trochę z filtrem na kamerze i dużo bardziej z filtrem w powiększalniku.</p>
+      <h3>Oba filtry naraz</h3>
+      <p>Filtry się nie znoszą. Każdy zmienia inną stronę krawędzi, więc razem obniżają kontrast z obu stron. Na planszy testowej przy sile 1 ciemne pole jaśnieje o 7, tak jak z samym filtrem na kamerze, a jasne ciemnieje o 8 zamiast o 12. Zacznij od jednego filtra. Drugi dodaj dopiero wtedy, gdy wiesz, której strony krawędzi brakuje.</p>
+      <p>Odblask skanera (<span class="ui">Scanner glare</span>) opisuje <a href="09-wykonczenie.html">rozdział 9</a>.</p>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

@@ -1,9 +1,10 @@
 """Checks the manual against the deployed panel and itself.
 
 1. Every control in data/inventory.json (slider, toggle, choice, button) is named somewhere in the manual.
-2. Every local link points to an existing page and, with #anchor, to an existing heading id.
-3. Every image referenced by a page exists in img/ (images are local only, so this is reported, not fatal,
-   when --allow-missing-images is given, for example in a fresh clone).
+2. Every local link points to an existing page and, with #anchor, to an existing heading id. Links into the other
+   language edition (../manual/ or ../manual-en/) are checked against that edition's pages the same way.
+3. Every image referenced by a page exists (the Polish edition shows the English edition's images from
+   ../manual-en/img/); a missing image is reported, not fatal, when --allow-missing-images is given.
 4. No page loads scripts, styles or fonts from the network.
 5. Every page is under 800 lines.
 Usage: python -I docs/manual-en/tools/check_manual.py [--allow-missing-images]
@@ -87,6 +88,15 @@ def main() -> int:
         page.feed(source)
         pages[path.name] = page
     corpus = normalise(" ".join(" ".join(p.text) for p in pages.values()))
+    # The other language edition, for the language switch and cross-links (only its pages and anchors are needed).
+    other: dict[str, Page] = {}
+    for folder in (MANUAL.parent / "manual", MANUAL.parent / "manual-en"):
+        if folder.resolve() == MANUAL.resolve() or not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.html")):
+            page = Page()
+            page.feed(path.read_text(encoding="utf-8"))
+            other[f"../{folder.name}/{path.name}"] = page
 
     inventory = json.loads((MANUAL / "data" / "inventory.json").read_text(encoding="utf-8"))
     missing = []
@@ -108,13 +118,14 @@ def main() -> int:
                 continue
             target, _, anchor = href.partition("#")
             target = target or name
-            if target.startswith("img/"):
+            if target.endswith(".webp"):
                 if not (MANUAL / target).is_file():
                     missing_images.append(f"{name}: {target}")
                 continue
-            if target not in pages:
+            linked = pages.get(target) or other.get(target)
+            if linked is None:
                 problems.append(f"{name}: link to missing page {href}")
-            elif anchor and anchor not in pages[target].ids:
+            elif anchor and anchor not in linked.ids:
                 problems.append(f"{name}: link to missing anchor {href}")
         for src in page.images:
             if not (MANUAL / src).is_file():

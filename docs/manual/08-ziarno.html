@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziarno | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/08-grain.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Ziarno</h1>
+      <p class="lede">Ziarno kliszy barwnej to chmury barwników w trzech warstwach, a nie szum. Ma kolor, zależy od gęstości negatywu i od rozmiaru klatki. Spektrafilm ma kilka modeli ziarna; nowe wyglądy zaczynają bez ziarna.</p>
+
+      <h2>Modele ziarna</h2>
+      <p>Wycinki poniżej to wycinki 100% nieba i kamienia w pełnej rozdzielczości (format kliszy 35 mm). Na ekranie w zwykłym widoku całego kadru ziarno jest znacznie mniej widoczne niż tutaj.</p>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/grain-g-off-crop.webp"><img data-local src="../manual-en/img/grain-g-off-crop.webp" alt="Bez ziarna, wycinek 100% nieba i kamienia" loading="lazy"></a><figcaption><strong>Off</strong>Bez ziarna.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/grain-g-preview-crop.webp"><img data-local src="../manual-en/img/grain-g-preview-crop.webp" alt="Ziarno Preview" loading="lazy"></a><figcaption><strong>Preview</strong>Szybkie przybliżenie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/grain-g-production-crop.webp"><img data-local src="../manual-en/img/grain-g-production-crop.webp" alt="Ziarno Production" loading="lazy"></a><figcaption><strong>Production</strong>Warstwowe chmury barwników.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/grain-g-rms-crop.webp"><img data-local src="../manual-en/img/grain-g-rms-crop.webp" alt="Ziarno RMS calibrated" loading="lazy"></a><figcaption><strong>RMS calibrated</strong>Siła z ziarnistości kliszy.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/grain-g4k-synthesis-crop.webp"><img data-local src="../manual-en/img/grain-g4k-synthesis-crop.webp" alt="Grain synthesis przy podglądzie 4096 px" loading="lazy"></a><figcaption><strong>Grain synthesis (podgląd 4096 px)</strong>Eksperymentalny, przy domyślnych ustawieniach bardzo silny.</figcaption></figure></li>
+      </ul>
+
+      <div class="control">
+        <h3>Grain model</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>Off, Preview, Production, Grain synthesis (experimental), RMS calibrated</dd></div>
+          <div><dt>Nowy wygląd</dt><dd>Off</dd></div>
+        </dl>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Model</th><th>Co robi</th><th>Kiedy</th></tr></thead>
+            <tbody>
+              <tr><td>Off</td><td>Bez ziarna. <span class="ui">Film format</span> nadal skaluje efekty optyczne.</td><td>Gdy ziarno dodasz osobno albo nie chcesz go wcale.</td></tr>
+              <tr><td>Preview</td><td>Szybki model cząstek.</td><td>Szybka praca na słabszym komputerze.</td></tr>
+              <tr><td>Production</td><td>Warstwowe chmury barwników dopasowane do krzywych RMS. Najbliższy prawdziwemu ziarnu i stabilny tonalnie.</td><td>Na co dzień i do eksportu.</td></tr>
+              <tr><td>RMS calibrated</td><td>Model cząstek, którego siła wynika z ziarnistości RMS kliszy (z profilu albo wpisanej ręcznie).</td><td>Gdy chcesz ziarna „jak w karcie technicznej” konkretnej kliszy.</td></tr>
+              <tr><td>Grain synthesis</td><td>Losowe pole pojedynczych ziaren w mikrometrach płaszczyzny filmu. Bardzo ciężki obliczeniowo, eksperymentalny.</td><td>Eksperymenty. Do zdjęć do 32 MP.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h5>Pułapki</h5>
+        <p>Panel wyszarza kontrolki, których wybrany model nie używa. Przy Synthesis wyszarzają się <span class="ui">Grain amount</span>, <span class="ui">Grain saturation</span>, sekcja RMS granularity i Particle grain; <span class="ui">Final blur (µm)</span>, <span class="ui">Seed</span>, <span class="ui">Keep average colour under grain</span> i <span class="ui">Film format</span> działają dalej. Przy pozostałych modelach wyszarza się sekcja Grain synthesis. Wartości zostają zapisane.</p>
+      </div>
+
+      <div class="control">
+        <h3>Grain amount</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–2</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Siła ziarna modeli Preview, Production i RMS. 1 to wartość wynikająca z kliszy. Grain synthesis ma własny suwak <span class="ui">Amount</span>.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/grain-g-production-crop.webp"><img data-local src="../manual-en/img/grain-g-production-crop.webp" alt="Production, amount 1" loading="lazy"></a><figcaption><strong>Amount 1</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/grain-g-production-amount2-crop.webp"><img data-local src="../manual-en/img/grain-g-production-amount2-crop.webp" alt="Production, amount 2" loading="lazy"></a><figcaption><strong>Amount 2</strong></figcaption></figure></li>
+        </ul>
+      </div>
+
+      <div class="control">
+        <h3>Grain saturation</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–1</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Kolorowość ziarna. Ziarno kliszy barwnej jest kolorowe; 0 sprowadza je do neutralnego, „srebrnego” wyglądu.</p>
+      </div>
+
+      <div class="control">
+        <h3>Final blur (µm)</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0–25 µm</dd></div><div><dt>Domyślnie</dt><dd>7,17 µm</dd></div></dl>
+        <p>Końcowe rozmycie ziarna, odpowiednik ostrości optyki powiększalnika albo skanera. Mniejsze wartości dają ostrzejsze, „twardsze” ziarno.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/grain-g-production-crop.webp"><img data-local src="../manual-en/img/grain-g-production-crop.webp" alt="Final blur 7,17" loading="lazy"></a><figcaption><strong>7,17 µm</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/grain-g-production-blur2-crop.webp"><img data-local src="../manual-en/img/grain-g-production-blur2-crop.webp" alt="Final blur 2" loading="lazy"></a><figcaption><strong>2 µm</strong>Wyraźniejsze, ostrzejsze ziarno.</figcaption></figure></li>
+        </ul>
+      </div>
+
+      <div class="control">
+        <h3>Seed</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Numer losowania ziarna. Ta sama wartość daje identyczne ziarno w podglądzie i eksporcie. Zmień, gdy chcesz innego „egzemplarza” ziarna, na przykład na dwóch zdjęciach z serii.</p>
+      </div>
+
+      <div class="control">
+        <h3>Keep average colour under grain</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Nowy wygląd</dt><dd>włączone</dd></div></dl>
+        <p>Ziarno rysowane na pikselach przesuwa średnią gęstość, a przez papier średni kolor. Bez korekty obraz z ziarnem jest przy 24 MP ok. 3–8% ciemniejszy i chłodniejszy, i to tym bardziej, im większa rozdzielczość. Włączona opcja przywraca lokalną średnią do obrazu bez ziarna. Podgląd i eksport mają wtedy ten sam kolor.</p>
+        <h5>Kiedy wyłączyć</h5>
+        <p>Tylko do porównań z oryginalnym Spektrafilm.</p>
+      </div>
+
+      <div class="control">
+        <h3>Film format</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>8 mm, Super 8, 16 mm, Super 16, 35 mm, Super 35, 65 mm, IMAX 70</dd></div><div><dt>Domyślnie</dt><dd>35 mm</dd></div></dl>
+        <p>Fizyczny rozmiar klatki. Mniejsza klatka to większe powiększenie, więc większe ziarno, szersza halacja i rozproszenie. Skaluje też zasięg sprzęgaczy DIR i ostrość skanera, dlatego zmienia wygląd nawet bez ziarna.</p>
+        <ul class="gallery">
+          <li><figure><a href="../manual-en/img/grain-g-production-crop.webp"><img data-local src="../manual-en/img/grain-g-production-crop.webp" alt="Format 35 mm" loading="lazy"></a><figcaption><strong>35 mm</strong></figcaption></figure></li>
+          <li><figure><a href="../manual-en/img/grain-g-format-16-crop.webp"><img data-local src="../manual-en/img/grain-g-format-16-crop.webp" alt="Format 16 mm" loading="lazy"></a><figcaption><strong>16 mm</strong>Wyraźnie większe ziarno.</figcaption></figure></li>
+        </ul>
+        <h5>Format a Twój aparat</h5>
+        <p>To ustawienie opisuje klatkę kliszy, którą symulujesz, a nie matrycę aparatu. Cały kadr zdjęcia jest traktowany jak cała klatka wybranego formatu. Dla zdjęć z pełnej klatki, APS-C czy średniego formatu zostaw 35 mm, jeśli chcesz wyglądu małego obrazka. Długi bok klatki w modelu: 8 mm 4,8 mm, Super 8 5,8 mm, 16 mm 10,3 mm, Super 16 12,5 mm, Super 35 24,9 mm, 35 mm 35 mm, 65 mm 52,5 mm, IMAX 70 70,4 mm. Kadr z C1 wycina fragment tej klatki, tak jak wycinek negatywu: ziarno zostaje związane z całym zdjęciem, więc po mocnym kadrowaniu i powiększeniu do tego samego rozmiaru wygląda na większe. Jeszcze większe ziarno daje mniejszy format albo <span class="ui">Enlarger scale</span>.</p>
+        <h5>Kiedy używać</h5>
+        <p>Format 65 mm (duża klatka kinowa) dla gładkiego, drobnego ziarna; 16 mm albo Super 8 dla mocnego, kinowego ziarna.</p>
+      </div>
+
+      <h2>RMS granularity</h2>
+      <div class="control">
+        <h3>Use stock RMS granularity</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain › RMS granularity, tylko model RMS calibrated</p>
+        <dl class="facts"><div><dt>Domyślnie</dt><dd>włączone</dd></div></dl>
+        <p>Bierze ziarnistość RMS z profilu kliszy (wartość z karty technicznej, mierzona na negatywie). Po wyłączeniu wpisujesz ją sam w suwakach <span class="ui">Red RMS × 1000</span>, <span class="ui">Green RMS × 1000</span> i <span class="ui">Blue RMS × 1000</span> (0,1–100, domyślnie 7 / 7 / 12).</p>
+      </div>
+      <div class="control">
+        <h3>RMS strength</h3>
+        <p class="path">Spektrafilm optics › Spektrafilm grain › RMS granularity</p>
+        <dl class="facts"><div><dt>Zakres</dt><dd>0,001–4</dd></div><div><dt>Domyślnie</dt><dd>1</dd></div></dl>
+        <p>Mnożnik siły ziarna RMS. Według użytkowników forum Spektrafilm wartości RMS ok. 12–17 najlepiej odpowiadały ich skanom 35 mm, ale skan z laboratorium ma własne wyostrzanie i odszumianie, więc porównania są przybliżone.</p>
+        <p>W <a href="03-przygotowanie-c1.html">modelu filmu</a> 2 i 3 wartość RMS opisuje gotowe ziarno, po końcowym rozmyciu, więc film o RMS 10 wygląda jak RMS 10 zmierzone standardową aperturą 48 µm. W modelu 1 (wyglądy zapisane przed 23 listopada 2026) gotowe ziarno jest o jedną piątą do jednej trzeciej słabsze od ustawionej wartości, bardziej przy domyślnych podwarstwach emulsji.</p>
+      </div>
+
+      <h2>Particle grain</h2>
+      <p>Szczegóły modelu cząstek używanego przez Preview, Production i RMS. Domyślne wartości pochodzą z oryginalnego Spektrafilm; większość osób nigdy ich nie zmienia. Od modelu filmu 2 prawie w pełni wywołana podwarstwa (w gęstych, jasnych partiach odbitki) zachowuje pełne ziarno, tak jak w referencji Spektrafilm; model 1 tracił tam jego część.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kontrolka</th><th>Zakres, domyślnie</th><th>Co robi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Use emulsion sublayers</span></td><td>włączone</td><td>Trzy stałe podwarstwy emulsji (szybka, średnia, wolna). Wyłączone: liczbę ustala <span class="ui">Sublayers</span> (1–8).</td></tr>
+            <tr><td><span class="ui">Particle area (µm²)</span></td><td>0,01–5, 0,1</td><td>Wielkość pojedynczej cząstki. Większa daje grubsze ziarno. Przy RMS ustawiana automatycznie.</td></tr>
+            <tr><td><span class="ui">Dye cloud blur (µm)</span></td><td>0–10, 1</td><td>Rozmycie chmury barwnika wokół cząstki. Tylko z podwarstwami.</td></tr>
+            <tr><td><span class="ui">Microstructure scale</span>, <span class="ui">Microstructure width (nm)</span></td><td>0–4, 0,2; 0–500, 30</td><td>Drobna struktura chmur. Tylko z podwarstwami. Przy 35 mm i typowych rozdzielczościach poniżej progu widoczności; pojawia się przy małych formatach.</td></tr>
+            <tr><td><span class="ui">Particle scale · R</span>, <span class="ui">· G</span>, <span class="ui">· B</span></td><td>0,01–20; 1,2 / 1 / 2,5</td><td>Względna wielkość cząstek w warstwach. Warstwa niebieska jest najgrubsza, jak w prawdziwej kliszy.</td></tr>
+            <tr><td><span class="ui">Minimum density · R</span>, <span class="ui">· G</span>, <span class="ui">· B</span></td><td>0–1; 0,04 / 0,05 / 0,06</td><td>Gęstość, poniżej której ziarno zanika.</td></tr>
+            <tr><td><span class="ui">Uniformity · R</span>, <span class="ui">· G</span>, <span class="ui">· B</span></td><td>0–1; 0,99 / 0,97 / 0,98</td><td>Równomierność rozkładu ziaren. Niższa daje bardziej „grudkowate” ziarno.</td></tr>
+            <tr><td><span class="ui">Layer 1 scale</span>, <span class="ui">Layer 2 scale</span>, <span class="ui">Layer 3 scale</span></td><td>0,01–20; 6 / 1 / 0,4</td><td>Względna wielkość ziaren w podwarstwach szybkiej, średniej i wolnej.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Grain synthesis</h2>
+      <aside class="note pitfall">
+        <span class="note-title">Funkcja eksperymentalna</span>
+        <p>Grain synthesis może zmieniać jasność i kolor, nie tylko fakturę. Działa do 32 MP: przy większym podglądzie albo eksporcie panel pokazuje błąd i trzeba zmniejszyć rozdzielczość albo zmienić model. Przy domyślnych ustawieniach daje znacznie silniejsze ziarno niż Production, a z wyłączonym <span class="ui">Blur grain as light</span> jeszcze silniejsze. Do zwykłej pracy wybierz Production.</p>
+      </aside>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kontrolka</th><th>Zakres, domyślnie</th><th>Co robi</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Draft synthesis preview</span></td><td>wyłączone</td><td>Szkic podglądu z najwyżej dwiema próbkami: szybciej, ale ziarno może wyglądać na bardziej zaszumione. Nie wpływa na eksport. Ustawienie wspólne dla wszystkich zdjęć.</td></tr>
+            <tr><td><span class="ui">Layered grain</span></td><td>włączone</td><td>Ziarna w trzech podwarstwach emulsji.</td></tr>
+            <tr><td><span class="ui">Match grain to output size</span></td><td>włączone w nowych wyglądach</td><td>Każdy piksel uśrednia ziarno ze swojego obszaru na kliszy. Mniejszy podgląd i pomniejszony eksport mają wtedy kolor i ziarno jak pomniejszony obraz pełnej rozdzielczości. Pełna rozdzielczość od 24 MP na 35 mm się nie zmienia.</td></tr>
+            <tr><td><span class="ui">Remove sampling noise</span></td><td>włączone w nowych wyglądach</td><td>Działa razem z poprzednią opcją. Daje siłę ziarna jak przy nieograniczonej liczbie próbek, w tym samym czasie renderu.</td></tr>
+            <tr><td><span class="ui">Blur grain as light</span></td><td>włączone w nowych wyglądach</td><td>Końcowe rozmycie ziarna uśrednia światło przechodzące przez kliszę, jak obiektyw albo skaner, a nie gęstość. Kolor pod ziarnem zostaje poprawny także bez <span class="ui">Keep average colour under grain</span>, a ziarno jest o ok. jedną trzecią słabsze niż przy wyłączonej opcji. Razem z dwiema poprzednimi opcjami mniejszy podgląd ma ziarno jak pomniejszony eksport (różnica do ok. 10%). Zapisane wyglądy zostają przy poprzednim ustawieniu.</td></tr>
+            <tr><td><span class="ui">Size</span>, <span class="ui">Amount</span>, <span class="ui">Sharpness</span></td><td>0,25–4, 1; 0–3, 1; 0,25–4, 1</td><td>Wielkość ziaren, siła ziarna i ostrość ich krawędzi.</td></tr>
+            <tr><td><span class="ui">Quality</span>, <span class="ui">Samples</span></td><td>0,25–4, 1; 1–2048, 128</td><td>Dokładność i liczba próbek na piksel. Iloczyn Samples × Quality jest ograniczony do 1024.</td></tr>
+            <tr><td><span class="ui">Mean radius (µm)</span>, <span class="ui">Radius variation</span></td><td>0,05–10, 0,25; 0–1, 0</td><td>Średni promień ziarna i jego rozrzut.</td></tr>
+            <tr><td><span class="ui">Observation width (µm)</span></td><td>0–20, 1</td><td>Szerokość „okna obserwacji” piksela na kliszy.</td></tr>
+            <tr><td><span class="ui">Cell size ratio</span>, <span class="ui">Radius quantile</span>, <span class="ui">Coverage tolerance</span>, <span class="ui">Max grains per cell</span></td><td>0,25–2, 1; 0,95–0,9999, 0,999; 0,000001–0,01, 0,0001; 1–128, 32</td><td>Parametry techniczne algorytmu: siatka komórek, zasięg największych ziaren, tolerancja pokrycia i limit ziaren w komórce.</td></tr>
+            <tr><td><span class="ui">Radius scale · R</span>, <span class="ui">· G</span>, <span class="ui">· B</span></td><td>0,01–20; 1,2 / 1 / 2,5</td><td>Względny promień ziaren w warstwach.</td></tr>
+            <tr><td><span class="ui">Layer 1 scale</span>, <span class="ui">Layer 2 scale</span>, <span class="ui">Layer 3 scale</span> (synthesis)</td><td>0,01–20; 6 / 1 / 0,4</td><td>Względna wielkość ziaren w podwarstwach.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka: ochrona karty graficznej</span>
+        <p>Ustawienia, których praca na piksel przekroczyłaby limit czasu sterownika GPU (dużo próbek z dużym rozrzutem promienia, wysoki kwantyl albo duże skale promienia), są odrzucane z komunikatem zamiast resetować sterownik karty.</p>
+      </aside>
+
+      <h2>Capture One Grain</h2>
+      <p>Osobna sekcja <span class="ui">Capture One Grain (applied to the C1 variant)</span> ustawia ziarno samego Capture One, nie Spektrafilm. Suwaki nic nie zmieniają, dopóki nie klikniesz <span class="ui">Apply grain</span>. Wtedy panel zapisuje ziarno C1 w wariancie, a ziarno działa <strong>przed</strong> symulacją filmu, czyli jak szum sceny.</p>
+      <div class="control">
+        <h3>Grain type, Grain impact, Grain granularity</h3>
+        <p class="path">Capture One Grain (applied to the C1 variant)</p>
+        <dl class="facts">
+          <div><dt>Grain type</dt><dd>Fine Grain, Silver Rich, Soft, Cubic Grain, Tabular Grain, Harsh; domyślnie Soft</dd></div>
+          <div><dt>Grain impact</dt><dd>0–100, domyślnie 25</dd></div>
+          <div><dt>Grain granularity</dt><dd>0–100, domyślnie 50</dd></div>
+        </dl>
+        <p>Te same ustawienia co w narzędziu Film Grain w C1. <span class="ui">Grain granularity</span> nie działa dla typu Fine Grain.</p>
+      </div>
+      <div class="control">
+        <h3>Apply grain, Restore grain</h3>
+        <p class="path">Capture One Grain (applied to the C1 variant)</p>
+        <p><span class="ui">Apply grain</span> zapisuje ziarno C1 w bieżącym wariancie, z możliwością cofnięcia zwykłym Ctrl+Z w C1. <span class="ui">Restore grain</span> przywraca ziarno, które wariant miał przed pierwszym z kolejnych Apply grain w tej sesji C1. Panel zapisuje je na dysku, więc <span class="ui">Restore grain</span> działa także po ponownym uruchomieniu Capture One, o ile ziarno C1 nie zostało od tego czasu zmienione ręcznie.</p>
+        <h5>Kiedy używać</h5>
+        <p>Rzadko. Ziarno Spektrafilm (Production) jest naturalniejsze, bo powstaje w kliszy i przechodzi przez papier. Ziarno C1 bywa przydatne, gdy chcesz szumu „sceny”, który klisza dopiero zmiękczy.</p>
+      </div>
+
+      <h2>Ziarno pod ekran i pod wydruk</h2>
+      <p>To punkty wyjścia z praktyki, nie pomiary. Siłę ziarna oceń na własnym wydruku albo ekranie.</p>
+      <ul>
+        <li><strong>Ekran, Instagram, małe zdjęcia:</strong> Production, <span class="ui">Grain amount</span> 1–1,5. Po pomniejszeniu ziarno i tak słabnie.</li>
+        <li><strong>Wydruk 30×45 cm i większy:</strong> Production, amount 0,8–1, ocena w podglądzie 100% (<span class="ui">Viewer resolution</span> = Auto albo Native resolution).</li>
+        <li><strong>Mocne, kinowe ziarno:</strong> <span class="ui">Film format</span> 16 mm albo Super 16 i Production.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

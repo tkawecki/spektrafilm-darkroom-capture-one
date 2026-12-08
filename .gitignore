@@ -67,7 +67,7 @@
 *.pfx
 *.key
 
-# Manual images are local only (photos of the user and places); the HTML references them.
+# Private renders of the Polish manual's original photos stay local; both editions show docs/manual-en/img.
 /docs/manual/img/
 
 # The one image published on purpose: the README screenshot (panel on a landscape chosen by the owner).
@@ -76,3 +76,4 @@
 # The English manual's start page (text only, no photos).
 !/public/assets/manual-screenshot.jpg
 !/assets/manual-screenshot.jpg
+/_install/

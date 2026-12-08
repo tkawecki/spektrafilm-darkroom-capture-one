@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak myśleć o Spektrafilm | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/01-thinking.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Jak myśleć o Spektrafilm</h1>
+      <p class="lede">W Capture One ustawiasz wygląd zdjęcia suwakami, które działają bezpośrednio na obraz. Spektrafilm działa inaczej: symuluje drogę światła przez kliszę i papier. Wygląd wynika z wyboru materiałów i naświetlenia, tak jak w ciemni.</p>
+
+      <h2>Dwa sposoby pracy</h2>
+      <p>W cyfrowej obróbce mówisz obrazowi wprost, co ma się stać: rozjaśnij cienie, podnieś nasycenie, zagnij krzywą. Każdy suwak robi jedną rzecz i nie wie nic o pozostałych.</p>
+      <p>W Spektrafilm mówisz, <em>czym</em> fotografowałeś i <em>na czym</em> robisz odbitkę. Program liczy, jak światło sceny naświetliłoby wybraną kliszę, jak ta klisza by się wywołała, jak negatyw naświetliłby papier i jak papier by się wywołał. Kontrast, kolor, przejścia tonalne i zachowanie świateł wynikają z danych technicznych materiałów, a nie z ręcznie ustawionej krzywej.</p>
+      <aside class="note darkroom">
+        <span class="note-title">W ciemni</span>
+        <p>Nikt w ciemni nie „podnosi kontrastu o 20”. Wybiera się twardszy papier albo dłużej wywołuje negatyw. Spektrafilm daje te same decyzje, tylko bez chemii.</p>
+      </aside>
+
+      <h2>Droga światła w trybie Print Simulation</h2>
+      <p>Tryb <span class="ui">Print Simulation</span> odtwarza klasyczny proces negatyw–pozytyw. Każdy etap ma w panelu swoje kontrolki:</p>
+      <ol class="steps">
+        <li><strong>Scena.</strong> Capture One wywołuje RAW i oddaje obraz 16-bitowy. Spektrafilm traktuje go jako światło sceny, które pada na kliszę. Przygotowanie tego obrazu opisuje <a href="03-przygotowanie-c1.html">rozdział 3</a>.</li>
+        <li><strong>Naświetlenie kliszy.</strong> <span class="ui">Film exposure</span> mówi, ile światła dostała klisza. Domyślnie panel najpierw mierzy zdjęcie (<span class="ui">Automatic film exposure</span>), a suwak jest przesunięciem względem pomiaru.</li>
+        <li><strong>Warstwy emulsji.</strong> Klisza ma osobne warstwy czułe na czerwień, zieleń i niebieski. Ich czułość spektralna decyduje, jak klisza „widzi” kolory sceny.</li>
+        <li><strong>Wywołanie negatywu.</strong> Krzywe charakterystyczne kliszy zamieniają naświetlenie na gęstość barwników. Kontrast negatywu (<span class="ui">Negative gamma</span>) i push/pull działają tutaj (<a href="05-ekspozycja-kontrast.html">rozdział 5</a>). Podczas wywoływania działają też sprzęgacze DIR, które wzmacniają separację barw i lokalny kontrast (<a href="06-kolor.html">rozdział 6</a>). Na tym etapie powstaje również ziarno.</li>
+        <li><strong>Powiększalnik.</strong> Światło przechodzi przez negatyw. Filtracja barwna (<span class="ui">Cyan filtration</span>, <span class="ui">Magenta filter shift</span>, <span class="ui">Yellow filter shift</span>) ustawia kolor odbitki, tak jak głowica filtrowa w powiększalniku.</li>
+        <li><strong>Naświetlenie papieru.</strong> <span class="ui">Print exposure</span> to czas naświetlania odbitki. Więcej światła na papierze daje ciemniejszą odbitkę.</li>
+        <li><strong>Wywołanie papieru.</strong> Krzywe papieru zamieniają światło z negatywu na obraz pozytywowy. <span class="ui">Print gamma</span>, kształt cieni i świateł oraz <span class="ui">Preflash exposure</span> zmieniają charakter odbitki.</li>
+        <li><strong>Oglądanie.</strong> Gotowa odbitka trafia na ekran albo do pliku. Po drodze możesz dodać wykończenie skanu: krzywe, poziomy, papier, ramkę (<a href="09-wykonczenie.html">rozdział 9</a>).</li>
+      </ol>
+
+      <h2>Co z tego wynika w praktyce</h2>
+      <h3>Jasność ustawiasz dwoma pokrętłami</h3>
+      <p><span class="ui">Film exposure</span> i <span class="ui">Print exposure</span> zmieniają jasność, ale w różny sposób. Więcej światła na kliszy daje gęstszy negatyw, a więc <strong>jaśniejszą</strong> odbitkę: przesuwasz scenę po krzywej kliszy, zmieniając przy okazji jej oddanie świateł, cieni i ziarno. Więcej światła na papierze daje <strong>ciemniejszą</strong> odbitkę: zmieniasz tylko to, jak negatyw zostanie wydrukowany.</p>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka</span>
+        <p>Suwaki działają w przeciwnych kierunkach. Aby rozjaśnić odbitkę, zwiększ <span class="ui">Film exposure</span> albo zmniejsz <span class="ui">Print exposure</span>.</p>
+      </aside>
+
+      <h3>Kontrast się mnoży</h3>
+      <p>Kontrast końcowy to w przybliżeniu kontrast negatywu razy kontrast papieru. Negatyw jest miękki i mieści dużą rozpiętość tonów, papier jest twardy i ma krótką skalę. Dlatego <span class="ui">Negative gamma</span> i <span class="ui">Print gamma</span> działają podobnie, ale w innym miejscu procesu. To papier decyduje, gdzie kończą się światła i cienie odbitki.</p>
+
+      <h3>Kolor to współpraca kliszy i papieru</h3>
+      <p>Papier „czyta” barwniki negatywu swoją czułością spektralną, a pomarańczowa maska negatywu jest zaprojektowana pod papier. Ten sam negatyw na innym papierze da inne kolory, nie tylko inny kontrast. Para klisza–papier działa jak jeden materiał. Sprawdzone pary znajdziesz w <a href="04-klisze-papiery.html">rozdziale 4</a>.</p>
+
+      <h3>Światła gasną miękko, a nie urywają się</h3>
+      <p>Krzywe kliszy i papieru mają łagodne zakończenia. Jasne partie stopniowo tracą kontrast, zamiast nagle przejść w biel. Gdy jednak scena jest naświetlona za mocno albo papier jest za twardy, odbitka też się przepala. Jak temu zaradzić, opisuje <a href="05-ekspozycja-kontrast.html">rozdział 5</a>.</p>
+
+      <h3>Look strength nie jest suwakiem siły efektu</h3>
+      <p><span class="ui">Look strength</span> miesza gotową odbitkę z obrazem z C1 sprzed symulacji. Przy 100% widzisz pełny proces filmowy. Niższe wartości rozcieńczają kolor, kontrast i ziarno kliszy obrazem cyfrowym. Zaczynaj od 100% i panuj nad wyglądem materiałami oraz naświetleniem. Strength zostaw na końcowe doprawienie.</p>
+
+      <h2>Print a Scan</h2>
+      <p>Panel ma dwa tryby przetwarzania:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tryb</th><th>Co pokazuje</th><th>Kiedy</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Print Simulation</span></td><td>Odbitkę z negatywu na wybranym papierze.</td><td>Zwykła praca z kliszami negatywowymi. Większość przepisów w tym manualu.</td></tr>
+            <tr><td><span class="ui">Scan</span> z kliszą negatywową</td><td>Sam negatyw, jak na podświetlarce. Z opcją <span class="ui">Invert negative scan</span> liniowy pozytyw, który zwykle wymaga korekty ekspozycji.</td><td>Gdy chcesz wyglądu skanu negatywu bez papieru albo samodzielnie go wykończyć.</td></tr>
+            <tr><td><span class="ui">Scan</span> ze slajdem</td><td>Film odwracalny bezpośrednio, bez papieru.</td><td>Velvia, Provia, Ektachrome, Kodachrome. Slajdy działają tylko w tym trybie.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>W trybie Scan nie działają funkcje papieru: <span class="ui">Print exposure</span>, filtracja powiększalnika, dyfuzja odbitki. Panel wyszarza je, zamiast udawać, że coś zmieniają. Szczegóły w <a href="04-klisze-papiery.html">rozdziale 4</a>.</p>
+
+      <h2>Co robi Capture One, a co Spektrafilm</h2>
+      <p>Capture One wywołuje RAW: demozaikuje, stosuje profil aparatu, balans bieli, ekspozycję, korekcję obiektywu, kadr i Twoje lokalne korekty. Spektrafilm dostaje gotowy obraz 16-bitowy i dopiero na nim symuluje kliszę i papier.</p>
+      <ul>
+        <li>Korekty techniczne zostaw w C1. Dzięki nim scena wchodzi na kliszę poprawnie.</li>
+        <li>Korekty „wyglądu”, jak krzywe, color grading, mocne nasycenie czy style, zmniejsz albo wyłącz. Inaczej nałożą się dwa wyglądy naraz.</li>
+        <li>C1 obcina światła na bieli sensora. Halacja potrzebuje jasnych świateł, dlatego panel ma osobny <span class="ui">Highlight boost</span> (<a href="07-optyka.html">rozdział 7</a>).</li>
+      </ul>
+      <p>Ustawienia Spektrafilm są zapisywane osobno dla każdego wariantu w folderze panelu (<code>%LOCALAPPDATA%\FilmToolsForCaptureOne\Variant looks</code>), oddzielnie dla każdego katalogu i sesji, a nie w pliku katalogu C1. Dlatego zwykłe Copy/Apply Adjustments i Ctrl+Z w C1 ich nie obejmują. Panel ma własne kopiowanie i cofanie (<a href="10-narzedzia.html">rozdział 10</a>).</p>
+
+      <h2>Słownik w pigułce</h2>
+      <p>Najczęstsze pojęcia. Pełne objaśnienia są w <a href="14-slownik.html">słowniku</a>.</p>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>Gęstość</td><td>Jak bardzo materiał zatrzymuje światło. Na negatywie jasne partie sceny dają dużą gęstość.</td></tr>
+            <tr><td>Gamma</td><td>Nachylenie krzywej materiału, czyli jego kontrast w tonach średnich.</td></tr>
+            <tr><td>Rozpiętość</td><td>Zakres jasności sceny, który materiał zapisze z rysunkiem. Negatyw ma dużą, papier i slajd małą.</td></tr>
+            <tr><td>EV</td><td>Jeden stopień przysłony, czyli dwukrotna zmiana ilości światła.</td></tr>
+            <tr><td>CC</td><td>Jednostka filtracji barwnej w powiększalniku.</td></tr>
+            <tr><td>DIR</td><td>Sprzęgacze w emulsji, które hamują wywołanie w sąsiednich miejscach i warstwach. Dają ostrzejsze krawędzie i czystsze kolory.</td></tr>
+            <tr><td>Halacja</td><td>Czerwonawa poświata wokół jasnych świateł, gdy światło odbija się od podłoża kliszy.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

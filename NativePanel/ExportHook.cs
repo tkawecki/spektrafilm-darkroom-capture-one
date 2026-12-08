@@ -59,12 +59,22 @@ internal sealed class ExportHook : IDisposable
             ?? throw new MissingMethodException(manager.GetType().FullName, "GetDestinationDocumentManager");
         var readDestinations = getDestinationManager.CreateDelegate<Func<ICaptureOneDocument, IDestinationDocumentManager>>(manager);
         destinations = () => readDestinations(document);
+#if CAPTURE_ONE_15
+        // Capture One 15.4 handles both Export commands on its main window (MainForm.HookCommands).
+        normal = new CommandBinding(commands.Export, window, "OnExportOnOnExecuteMultiple", OpenDialog);
+        try
+        {
+            previous = new CommandBinding(commands.ExportWithPreviousSettings, window,
+                "OnExportWithPreviousOnOnExecuteMultiple", ExportWithPrevious);
+        }
+#else
         normal = new CommandBinding(commands.Export, window, "OnExportOnExecuteMultiple", OpenDialog);
         try
         {
             previous = new CommandBinding(commands.ExportWithPreviousSettings, window,
                 "OnExportWithPreviousOnExecuteMultiple", ExportWithPrevious);
         }
+#endif
         catch
         {
             normal.Dispose();
@@ -190,9 +200,15 @@ internal sealed class ExportHook : IDisposable
         }
     }
 
+#if CAPTURE_ONE_15
+    // Capture One 15.4 keeps the dialog it creates in its constructor in a public field.
+    private static ExportDialog GetDialogWindow(ExportDialogFactory factory) =>
+        factory.ExportDialogWindow ?? throw new MissingMemberException("Capture One 15.4 export dialog is unavailable.");
+#else
     private static ExportDialog GetDialogWindow(ExportDialogFactory factory) =>
         typeof(ExportDialogFactory).GetField("m_exportDialogWindow", Instance)?.GetValue(factory) as ExportDialog
         ?? throw new MissingMemberException("Capture One 16.9 export dialog is unavailable.");
+#endif
 
     private void ReleaseDialog()
     {
@@ -282,10 +298,15 @@ internal sealed class ExportHook : IDisposable
             this.wrapper = wrapper;
             var callbacks = (EditMultipleCommandEventHandler?)Callbacks.GetValue(command)
                 ?? throw new InvalidOperationException($"Capture One did not register {command.Name}.");
+#if CAPTURE_ONE_15
+            Original = callbacks.GetInvocationList().OfType<EditMultipleCommandEventHandler>()
+                .Single(callback => callback.Method.Name == method && ReferenceEquals(callback.Target, window));
+#else
             Original = callbacks.GetInvocationList().OfType<EditMultipleCommandEventHandler>()
                 .Single(callback => callback.Method.Name == method
                     && callback.Target?.GetType().FullName == "P1.C1.Components.CommandsLogic.CommandHookerFile"
                     && ReferenceEquals(callback.Target.GetType().GetField("m_mainForm", Instance)?.GetValue(callback.Target), window));
+#endif
             Replace(callbacks, Original, wrapper);
         }
 
@@ -311,6 +332,22 @@ internal sealed class ExportHook : IDisposable
     {
         private readonly object closure;
         private readonly FieldInfo field;
+#if CAPTURE_ONE_15
+        // Capture One 15.4 confirms synchronously: its Export button calls a Func<bool> and closes the dialog on true.
+        private readonly Func<bool> original;
+        private readonly Func<bool> wrapper;
+
+        private ConfirmationBinding(object closure, FieldInfo field, Func<bool> original, Func<Func<Task<bool>>, Task<bool>> confirm)
+        {
+            this.closure = closure;
+            this.field = field;
+            this.original = original;
+            // Left to Capture One, the answer is ready at once. A Spektrafilm export answers false, which keeps the
+            // dialog open; the export closes it when it is done, as on Capture One 16.9.
+            wrapper = () => confirm(() => Task.FromResult(original())) is { IsCompletedSuccessfully: true } done && done.Result;
+            field.SetValue(closure, wrapper);
+        }
+#else
         private readonly Func<Action, Task<bool>> original;
         private readonly Func<Action, Task<bool>> wrapper;
 
@@ -322,6 +359,7 @@ internal sealed class ExportHook : IDisposable
             wrapper = enable => confirm(() => original(enable));
             field.SetValue(closure, wrapper);
         }
+#endif
 
         internal static ConfirmationBinding Attach(System.Windows.Input.ICommand command, Func<Func<Task<bool>>, Task<bool>> confirm)
         {
@@ -331,7 +369,11 @@ internal sealed class ExportHook : IDisposable
                 throw new InvalidOperationException("Capture One did not expose its Export confirmation action.");
             var exportAction = closure.GetType().GetField("argExportAction", Instance)
                 ?? throw new MissingFieldException(closure.GetType().FullName, "argExportAction");
+#if CAPTURE_ONE_15
+            if (exportAction.GetValue(closure) is not Func<bool> native)
+#else
             if (exportAction.GetValue(closure) is not Func<Action, Task<bool>> native)
+#endif
                 throw new InvalidOperationException("Capture One’s Export confirmation action has an unexpected type.");
             return new ConfirmationBinding(closure, exportAction, native, confirm);
         }

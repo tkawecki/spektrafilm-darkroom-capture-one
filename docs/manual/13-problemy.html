@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problemy i ograniczenia | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/13-troubleshooting.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Problemy i ograniczenia</h1>
+      <p class="lede">Najczęstsze objawy i ich przyczyny, komunikaty panelu oraz rzeczy, których Spektrafilm Darkroom nie robi.</p>
+
+      <h2>Objaw, przyczyna, rozwiązanie</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Objaw</th><th>Najczęstsza przyczyna</th><th>Co zrobić</th></tr></thead>
+          <tbody>
+            <tr><td>Za duży kontrast, przepalone światła</td><td>Wejście z krzywą C1; za mocne naświetlenie kliszy przy ciemnej scenie; twardy papier.</td><td><span class="ui">Use recommended input</span>; <span class="ui">Film exposure</span> −0,3 do −1; <span class="ui">Print gamma</span> 0,85; <span class="ui">Print highlight shape</span> −0,5 (<a href="12-przepisy.html#mocne-slonce">przepis</a>).</td></tr>
+            <tr><td>Obraz bardziej miękki niż w C1</td><td>Neutralne wejście pomija wyostrzanie, Clarity i Structure z C1. Przy 400% dochodzi wygładzanie podglądu.</td><td><span class="ui">Enable scanner controls</span>, <span class="ui">Scanner MTF50 (lp/mm)</span> 0, <span class="ui">Unsharp amount</span> 0,7–2; albo <span class="ui">Micro contrast</span> +0,1 do +0,3 (<a href="09-wykonczenie.html#ostrosc">rozdział 9, Ostrość</a>). Oceniaj przy 100%.</td></tr>
+            <tr><td>Odbitka płaska, szara</td><td>Miękki papier przy płaskim świetle; Look strength poniżej 100%; za dużo preflashu.</td><td><span class="ui">Print gamma</span> 1,1–1,3; Supra albo Ultra Endura; preflash 0.</td></tr>
+            <tr><td>Biele nie są białe</td><td>Biel papieru ma zwykle 195–215/255. To cecha odbitki.</td><td><span class="ui">Enable scanner controls</span> i <span class="ui">Correct white level</span> w sekcji Scanning (Print albo odwrócony skan).</td></tr>
+            <tr><td>Wszystkie klisze wyglądają podobnie</td><td>Wejście „Capture One development”; ten sam miękki papier.</td><td>Neutralne wejście. Klisza zmienia głównie kolor, a papier kontrast i czerń, więc spróbuj też innego papieru.</td></tr>
+            <tr><td>Halacji nie widać</td><td>C1 obcina światła na bieli sensora.</td><td><span class="ui">Highlight boost (EV)</span> 3–6.</td></tr>
+            <tr><td>Kolory „uciekają” po zmianie bazy</td><td>Baza kliszy przesuwa równowagę barw.</td><td>Wróć do 1 albo wyrównaj filtracją.</td></tr>
+            <tr><td>Ciemne partie drukują się jaśniej niż szarości</td><td>Sprzęgacze DIR powyżej siły 1,5 w modelach filmu 1–3 (modele 4 i 5 zatrzymują każdą kliszę, zanim jej tony się odwrócą).</td><td>Obniż <span class="ui">DIR coupler amount</span> albo Interlayer inhibition.</td></tr>
+            <tr><td>Cienie zlewają się w czerń</td><td>Taśma 2383/2393 albo mocny kontrast papieru.</td><td><span class="ui">Print shadow shape</span> dodatnie, wyższe <span class="ui">Film exposure</span>.</td></tr>
+            <tr><td>Ziarno bardzo silne i kolorowe</td><td>Grain synthesis przy dużym podglądzie.</td><td>Model Production; przy Synthesis zmniejsz <span class="ui">Amount</span>.</td></tr>
+            <tr><td>Wyglądy zniknęły po przeniesieniu katalogu</td><td>Wyglądy są przypisane do ścieżki katalogu albo sesji.</td><td>Przywróć dawną ścieżkę; na przyszłość zapisuj ważne wyglądy jako presety.</td></tr>
+            <tr><td>Wygląd zniknął po kopiowaniu ustawień w C1</td><td>Copy/Apply Adjustments w C1 nie przenosi Spektrafilm.</td><td><span class="ui">Copy look</span> i <span class="ui">Apply copied look to selected</span>.</td></tr>
+            <tr><td>Ctrl+Z nie cofa zmiany w panelu</td><td>Fokus jest w Viewerze albo w innym narzędziu C1.</td><td>Kliknij w panel albo użyj przycisku <span class="ui">Undo</span>.</td></tr>
+            <tr><td>Oryginał też ma wygląd filmowy</td><td>Spektrafilm jest domyślnie włączony dla każdego wariantu bez zapisanego wyglądu.</td><td>Odznacz <span class="ui">Enable Spektrafilm</span> na wariancie, który ma zostać bez filmu.</td></tr>
+            <tr><td>Nie ma panelu albo eksport jest bez filmu</td><td>Capture One uruchomiony zwykłym skrótem.</td><td>Zamknij C1 i uruchom skrót Spektrafilm (<a href="16-uruchamianie.html">rozdział 16</a>).</td></tr>
+            <tr><td>Podgląd się nie zmienia</td><td>W Viewerze jest kilka zdjęć naraz albo Viewer jest ukryty.</td><td>Pokaż jedno zdjęcie w głównym Viewerze (<a href="10-narzedzia.html#stan-podgladu">rozdział 10</a>).</td></tr>
+            <tr><td>Nie mogę znaleźć kontrolki</td><td>Sekcja jest zagnieżdżona albo nazwa ucięta w wąskim panelu.</td><td>Użyj wyszukiwarki manuala: wynik podaje ścieżkę sekcji. Poszerz panel albo użyj <span class="ui">Float Tool</span>.</td></tr>
+            <tr><td>Kontrolki są szare</td><td>Spektrafilm wyłączony; funkcja nie działa w danym trybie albo czeka na inną opcję (filtr Off, halacja 0, model ziarna Off).</td><td>Przeczytaj tekst nad kontrolką; panel podaje, czego brakuje.</td></tr>
+            <tr><td>Eksport C1 zapisał pliki bez filmu</td><td>Panel nie przejął eksportu C1 albo Spektrafilm był wyłączony na tych wariantach.</td><td>Sprawdź komunikat u góry panelu; eksportuj przyciskami panelu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Komunikaty panelu</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Komunikat</th><th>Znaczenie i co zrobić</th></tr></thead>
+          <tbody>
+            <tr><td>Enable and select one Export Recipe to use Spektrafilm.</td><td>Tylko w wersji C1, w której eksport przez receptury jest niedostępny: panel wraca wtedy do zapisu z oknem i wymaga dokładnie jednej włączonej i zaznaczonej receptury.</td></tr>
+            <tr><td>… Capture One has no export recipe for this image.</td><td>C1 nie użyłby dla tego zdjęcia żadnej receptury (żadna nie jest aktywna albo wszystkie pominął, np. przy zbyt małym zdjęciu). Włącz recepturę w oknie eksportu C1.</td></tr>
+            <tr><td>… the recipe format … is not a processed image</td><td>Receptura kopiuje oryginał albo zapisuje do Affinity; Spektrafilm jej nie zapisuje. Pozostałe receptury działają normalnie.</td></tr>
+            <tr><td>… the recipe asks for Content Credentials, which Spektrafilm cannot sign…</td><td>Spektrafilm nie umie dodać do pliku podpisu Content Credentials, więc nie zapisuje go bez podpisu. Wyłącz Include Content Credentials w recepturze albo wyłącz Spektrafilm dla tego zdjęcia i pozwól C1 podpisać jego własny eksport.</td></tr>
+            <tr><td>… needs film model 5; this look uses film model … and cannot be rendered with it.</td><td>Wygląd używa rekonstrukcji widma z tablic odbiciowych (Arctic 2026, Athanor 2026, Mallett 2019 reflectance) ze starszym modelem filmu. Wybierz Model 5 w <span class="ui">Film model</span> albo inną <span class="ui">Spectral reconstruction</span> (<a href="06-kolor.html">rozdział 6</a>); panel nie przełącza ich za ciebie.</td></tr>
+          <tr><td>… this document has no output location. Choose a folder or the image folder as the recipe's destination.</td><td>Katalog nie ma folderu wyjściowego, więc receptura zapisująca do „Output Location” nie ma dokąd pisać. Wybierz w recepturze jako cel wskazany folder albo folder zdjęcia. Pozostałe receptury działają normalnie.</td></tr>
+            <tr><td>Export cancelled · … can be resumed.</td><td>Eksport przerwano. Brakujące pliki zapisze <span class="ui">Resume interrupted export…</span> (<a href="11-eksport.html#receptury">rozdział 11</a>).</td></tr>
+            <tr><td>A matching Capture One Linear Response curve is unavailable…</td><td>C1 nie ma krzywej Linear Response dla tego aparatu. Wybierz <span class="ui">Capture One development</span> w <span class="ui">Input preparation</span> dla tego zdjęcia.</td></tr>
+            <tr><td>Native Viewer grain synthesis supports up to 32,000,000 pixels…</td><td>Grain synthesis działa do 32 MP. Zmniejsz <span class="ui">Viewer resolution</span> albo zmień model ziarna.</td></tr>
+            <tr><td>The export canvas exceeds 16,384 pixels per side or 100 megapixels…</td><td>Eksport jest za duży. Eksport pełnego rozmiaru z panelu nie ma ustawienia rozmiaru: użyj zwykłego eksportu C1 z recepturą o mniejszym rozmiarze.</td></tr>
+            <tr><td>The native Viewer canvas exceeds 16,384 pixels per side or 100 megapixels…</td><td>Podgląd jest za duży. Wybierz mniejszą <span class="ui">Viewer resolution</span>.</td></tr>
+            <tr><td>The selected crop extends outside the image canvas…</td><td>Kadr C1 wychodzi poza zdjęcie. Przesuń go do środka.</td></tr>
+            <tr><td>Connect the original image for the full-resolution Spektrafilm render.</td><td>Oryginał zdjęcia jest offline. Podłącz dysk.</td></tr>
+            <tr><td>Could not load this image’s Spektrafilm look…</td><td>Zapisany wygląd używa czegoś, czego nie ma (np. usuniętej kliszy). Plik jest chroniony i jego kopia zostanie zachowana przed nadpisaniem. Przywróć brakujący element, wczytaj preset albo użyj Defaults.</td></tr>
+            <tr><td>This look uses film model …, which this version of the panel does not know.</td><td>Wygląd zapisała nowsza wersja panelu (np. w modelu 3, a potem wrócono do starszej wersji). Wygląd zostaje nietknięty; zainstaluj nowszą wersję, żeby go edytować (<a href="03-przygotowanie-c1.html">model filmu</a>).</td></tr>
+            <tr><td>Recovered this image’s last unsaved Spektrafilm look…</td><td>Ostatniej zmiany nie udało się zapisać (np. dysk był pełny); panel odtworzył ją z kopii awaryjnej.</td></tr>
+            <tr><td>Spektrafilm could not save your look…</td><td>Zapis się nie udał. Zmiana jest chroniona w kopii awaryjnej; nie zamykaj C1, dopóki zapis znów nie zadziała. Jeśli nie udało się zapisać nawet kopii awaryjnej, przy zamykaniu C1 panel najpierw zapyta, czy porzucić zmianę.</td></tr>
+            <tr><td>This photo has a Spektrafilm look saved before its catalog was moved or renamed…</td><td>Kliknij <span class="ui">Copy looks from the moved catalog</span>, żeby przenieść tu dawne wyglądy (<a href="16-uruchamianie.html">rozdział 16</a>).</td></tr>
+            <tr><td>Turn off Capture One's Recipe Proofing to show the Spektrafilm Viewer.</td><td>Recipe Proofing w C1 pokazuje wynik receptury; dopóki jest włączony, obraz z kliszą się nie nakłada.</td></tr>
+            <tr><td>Wait for the Viewer to show your latest Capture One adjustments, then save the preview.</td><td>C1 jeszcze wywołuje ostatnią zmianę; zapisz podgląd, gdy Viewer się odświeży.</td></tr>
+            <tr><td>Wait for the full Viewer frame before pinning a reference.</td><td>Poczekaj, aż podgląd się wyrenderuje.</td></tr>
+            <tr><td>Paper textures support at most 16 MP and 8192 pixels per side.</td><td>Tekstura papieru jest za duża.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ciemnoczerwona ramka z komunikatem w panelu oznacza błąd renderowania: renderer odrzucił ustawienia. Komunikat mówi, czego dotyczy; najczęściej to zbyt ciężkie ustawienia Grain synthesis albo za duży podgląd.</p>
+
+      <h2>Funkcje, które działają inaczej, niż sugeruje nazwa</h2>
+      <ul>
+        <li><strong>Look strength</strong> miesza z obrazem cyfrowym, a nie osłabia „efekt” (<a href="05-ekspozycja-kontrast.html">rozdział 5</a>).</li>
+        <li><strong>Klisze T</strong> nie barwią zdjęcia na niebiesko (<a href="04-klisze-papiery.html">rozdział 4</a>).</li>
+        <li><strong>Filtracja</strong> działa odwrotnie niż suwak koloru w edytorze (<a href="06-kolor.html">rozdział 6</a>).</li>
+        <li><strong>Preflash</strong> jest bardzo czuły: 0,01–0,02 wystarcza.</li>
+        <li><strong>Negative leuco cyan</strong> działa tylko z <span class="ui">Negative bleach bypass</span>.</li>
+        <li><strong>Developer exhaustion</strong> działa subtelnie: na pejzażu 50% prawie nic nie zmienia.</li>
+        <li><strong>Shoulder</strong> w poziomach działa tylko blisko bieli, więc na odbitce bez korekty bieli często nic nie zmienia.</li>
+        <li><strong>Wypalony brzeg papieru</strong> działa tylko z co najmniej jedną warstwą tekstury.</li>
+        <li><strong>Scan rotation</strong> bez kadru zostawia białe rogi.</li>
+        <li><strong>Enable scanner controls</strong> nie jest neutralne: od razu włącza rozmycie optyki, wyostrzanie i odblask z wartości domyślnych (<a href="09-wykonczenie.html#ostrosc">rozdział 9</a>).</li>
+      </ul>
+
+      <h2>Ograniczenia Capture One</h2>
+      <ul>
+        <li>Integracja korzysta z wewnętrznych mechanizmów C1 16.9. Po aktualizacji Capture One panel trzeba sprawdzić, zanim zacznie się z nim pracować.</li>
+        <li>C1 obcina światła na bieli sensora; Spektrafilm dostaje obraz 16-bitowy, a nie pełny zapas świateł RAW-a.</li>
+        <li>Podgląd w oknie eksportu C1 nie pokazuje efektu; efekt jest w pliku.</li>
+        <li>Process Negative (wywoływanie zeskanowanych negatywów) nie jest dostępny, bo tor optyczny C1 tego nie obsługuje.</li>
+        <li>Zwykłe Copy/Apply i Ctrl+Z w C1 nie obejmują ustawień Spektrafilm; panel ma własne narzędzia.</li>
+        <li>Każde osobne wywołanie zdjęcia przez C1 może dać minimalnie inny obraz wejściowy (różnice do 1/255), więc dwa eksporty tego samego zdjęcia nie zawsze są identyczne bit w bit.</li>
+      </ul>
+
+      <h2>Czego ta wersja nie ma</h2>
+      <ul>
+        <li>Klisz czarno-białych (monochromatyczną odbitkę z barwnej kliszy opisuje <a href="12-przepisy.html#czarno-biel">przepis</a>), Convert Film i plików <code>.sfroll</code>, <code>.sfpreset</code>, <code>.sfstock</code>: były częścią drugiego silnika przetwarzania, usuniętego 17 listopada 2026.</li>
+        <li>Świateł kopiarki (printer lights, APD): dane tego standardu są licencjonowane.</li>
+        <li>Pomiarów starzenia dla konkretnych klisz: model starzenia jest twórczy.</li>
+        <li>Rozmycia ziarna Synthesis „jak światło” (w transmisji): czeka na testy i wdrożenie.</li>
+      </ul>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-"""Convert manual renders (PNG frames saved by the manual-shots hook command) to WebP in docs/manual/img.
+"""Convert manual renders (PNG frames saved by the manual-shots hook command) to WebP in docs/manual-en/img.
 
-The images are local only: docs/manual/img is ignored by Git, because they show the user's photos.
+Both editions of the manual show these images (the Polish pages refer to them as ../manual-en/img/).
 Usage: python -I docs/manual-en/tools/build_images.py <shots-result.json> [...] [--width 1600] [--crop x0,y0,x1,y1 --suffix crop]
 Each result file is the hook's result.json copy; every rendered frame becomes img/<set>-<name>.webp.
 Frames are first cut to the Capture One crop recorded by the hook ("crop", fractions of the frame), because the

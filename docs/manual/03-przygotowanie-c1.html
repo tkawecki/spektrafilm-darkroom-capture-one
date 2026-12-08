@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przygotowanie w Capture One | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/03-capture-one-preparation.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Przygotowanie w Capture One</h1>
+      <p class="lede">Spektrafilm dostaje obraz, który wywołał Capture One, i traktuje go jak światło sceny padające na kliszę. Im bardziej neutralny i wierny scenie jest ten obraz, tym lepiej działa symulacja.</p>
+
+      <h2>Wariant roboczy</h2>
+      <p>Ustawienia Spektrafilm są zapisywane osobno dla każdego wariantu zdjęcia. Najwygodniej pracować na klonie: oryginalny wariant zostaje z Twoją dotychczasową obróbką, a klon dostaje wygląd filmowy. Spektrafilm jest jednak domyślnie włączony dla każdego wariantu bez zapisanego wyglądu, więc na oryginale odznacz <span class="ui">Enable Spektrafilm</span>, jeśli ma zostać bez filmu (także w eksporcie). Możesz mieć kilka klonów z różnymi parami klisza–papier. Nowy klon zaczyna od ustawień domyślnych Spektrafilm; wygląd przenosisz na niego przez <span class="ui">Copy look</span> (<a href="10-narzedzia.html">rozdział 10</a>). Porównuj klony pojedynczo albo oknem <span class="ui">Compare reference…</span>, bo przy kilku zdjęciach naraz w Viewerze podgląd Spektrafilm jest wstrzymany.</p>
+      <aside class="note tip">
+        <span class="note-title">Wskazówka</span>
+        <p>Nie musisz resetować zdjęć, które już kiedyś obrobiłeś. Wystarczy klon i neutralne ustawienia wyglądu na klonie, opisane niżej.</p>
+      </aside>
+
+      <h2>Co zostawić w Capture One</h2>
+      <p>Te korekty przygotowują scenę i nie konkurują z filmem:</p>
+      <ul>
+        <li><strong>Balans bieli.</strong> Ustaw go neutralnie: szare i białe powierzchnie mają być bez dominanty. Symulacja zakłada poprawnie zbalansowany obraz. Ciepły albo chłodny nastrój dodasz potem świadomie, balansem bieli albo filtracją powiększalnika (<a href="06-kolor.html">rozdział 6</a>).</li>
+        <li><strong>Kadr, prostowanie, korekcja perspektywy i obiektywu.</strong> Geometria nie ma wpływu na symulację.</li>
+        <li><strong>Odszumianie i retusz.</strong> Szum z sensora i ziarno filmu to różne rzeczy. Zbyt wysoki szum zmiesza się z ziarnem. Spektrafilm dostaje obraz już odszumiony: zwykłe <span class="ui">Noise Reduction</span> i <span class="ui">Enhanced Denoise</span> działają przed symulacją kliszy, a klisza i papier podnoszą kontrast, więc resztkowy szum staje się bardziej widoczny niż w C1. Po włączeniu <span class="ui">Enhanced Denoise</span> C1 przez kilka sekund liczy w tle osobny plik. Do tego czasu panel pokazuje zdjęcie ze zwykłym odszumianiem, a gdy plik jest gotowy, sam wywołuje je ponownie (od wersji panelu z 21 listopada 2026; na zdjęciu testowym wyraźnie zmniejszyło to szum w ciemnych partiach).</li>
+        <li><strong>Korekty lokalne jasności i koloru.</strong> Działają przed kliszą, czyli jak rozjaśnianie lub przyciemnianie fragmentów sceny. To dobre miejsce na wyciągnięcie twarzy z cienia.</li>
+      </ul>
+
+      <h2>Co zmniejszyć albo wyłączyć</h2>
+      <p>Te korekty same budują wygląd. Na kliszy nałożyłyby się na wygląd filmu:</p>
+      <ul>
+        <li><strong>Krzywe, Levels, Contrast, Brightness.</strong> Kontrast i tonalność daje para klisza–papier.</li>
+        <li><strong>Color grading, Color Editor, nasycenie, Vibrance.</strong> Kolor daje para klisza–papier i filtracja powiększalnika.</li>
+        <li><strong>Style, presety wyglądu i LUT-y.</strong> Wyłącz na wariancie roboczym.</li>
+        <li><strong>Mocne High Dynamic Range (Highlight/Shadow).</strong> Odrobina pomaga przy skrajnych scenach, ale mocne ustawienia spłaszczają obraz jeszcze przed kliszą.</li>
+        <li><strong>Film Grain w C1.</strong> Ziarno lepiej dodać w Spektrafilm. Panel ma też sekcję, która ustawia ziarno C1, jeśli wolisz je (<a href="08-ziarno.html">rozdział 8</a>).</li>
+      </ul>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka</span>
+        <p>Podwójny kontrast to najczęstszy błąd. Krzywa C1 plus krzywe kliszy i papieru dają twarde, przepalone zdjęcie, a różne klisze zaczynają wyglądać podobnie.</p>
+      </aside>
+
+      <h2>Wejście do symulacji</h2>
+      <p>Poniższe ustawienia decydują, w jakiej postaci obraz z C1 trafia na kliszę. Nowe wyglądy mają je ustawione poprawnie; starsze warto sprawdzić.</p>
+      <div class="control">
+        <h3>Film model</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>Model 5 (preview: experimental reference), Model 4 (current), Model 3 (looks saved before model 4), Model 2 (looks saved on 23 November 2026), Model 1 (looks saved before model 2)</dd></div>
+          <div><dt>Nowy wygląd</dt><dd>Model 4</dd></div>
+        </dl>
+        <p>Wersja symulacji filmu, której używa wygląd. Każdy wygląd pamięta swój model, więc aktualizacja panelu nigdy nie zmienia kolorów zdjęcia, nad którym już pracowałeś. Wyglądy zapisane, zanim powstał model 2, otwierają się jako model 1 i wyglądają dokładnie jak wcześniej.</p>
+        <p>Model 5 to wersja próbna: odpowiada niewydanej, eksperymentalnej gałęzi referencji Spektrafilm w Pythonie, dlatego nowe wyglądy zostają przy modelu 4, a model 5 wybierasz sam. Bardzo nasycone kolory i kolory spoza przestrzeni barw są kompresowane łagodniej, zarówno przed kliszą, jak i na wyjściu, i zachowują więcej nasycenia. Neutralna szarość zostaje neutralna z każdą kliszą. Sprzęgacze DIR nasycają się w gęstych partiach negatywu jak w referencji, więc silne ustawienia nie utwardzają już cieni. Ziarno dostaje lekkie wyostrzenie z referencji, a jego siła jest skalibrowana tam, gdzie ziarno widać najbardziej. Model 5 używa też profili filmów z tej gałęzi i daje trzy dodatkowe metody rekonstrukcji widma (<a href="06-kolor.html#spectral-reconstruction">rozdział 6</a>). Referencja jest wciąż rozwijana, więc model 5 może się jeszcze zmienić, zanim stanie się domyślny.</p>
+        <p>Model 4 to model 3 z trzema kolejnymi ustawieniami domyślnymi referencji w Pythonie. Kolory, które nie mieszczą się w przestrzeni wyjściowej, są do niej sprowadzane w CAM16-UCS zamiast OkLch, więc bardzo nasycone kolory zachowują odcień i jasność jak w referencji (największa różnica względem referencji spadła z ok. 20/255 do ok. 3/255; zwykłe kolory się nie zmieniają). <span class="ui">Automatic film exposure</span> mierzy zdjęcie dokładnie tak jak referencja, co może przesunąć naświetlenie najwyżej o ok. 0,1 EV, najbardziej przy <span class="ui">Median</span>. Silne ustawienia sprzęgaczy DIR nie mogą już odwracać tonów: każdy film zatrzymuje się na sile, przy której jego tony zaczęłyby się odwracać (<a href="06-kolor.html">rozdział 6</a>). Przy włączonych kontrolkach skanera kolory są sprowadzane do przestrzeni wyjściowej przed rozmyciem i wyostrzeniem skanera, jak w referencji, więc wyostrzone krawędzie nasyconych kolorów nie zmieniają już odcienia.</p>
+        <p>Model 3 to model 2 z aktualnymi profilami filmów i papierów z referencji Spektrafilm w Pythonie. Zmieniły się w nich krzywe gęstości większości materiałów, głównie na końcach krzywych i w kinowych papierach 2383 i 2393; w codziennych tonach różnica jest mała. Neutralne filtry druku są dopasowane do tych profili tak, żeby szarość 18% drukowała się neutralnie. Z tymi profilami panel zgadza się z referencją średnio z dokładnością ok. 1/255.</p>
+        <p>Model 2 dopasowuje kolory obrazu do światła, dla którego zaprojektowano film, metodą CAT16, tak jak referencja; model 1 używa CAT02. Szarości się nie zmieniają. Różnica jest mała: niewidoczna przy filmach dziennych, najwyżej lekkie przesunięcie głębokich błękitów i żółci przy filmach na światło żarowe, takich jak Vision3 500T. Model 2 liczy też dokładnie ziarna tam, gdzie wywołuje się ich niewiele, tak jak referencja, zamiast zaokrąglonego przybliżenia, przez które cienkie partie negatywu wychodziły w rozmiarze eksportu odrobinę za gęste. Ziarno wygląda tak samo, a jego średnia jest dokładniejsza. W gęstych partiach negatywu (jasnych partiach odbitki) model 2 zachowuje pełne ziarno prawie w pełni wywołanych warstw emulsji. Model 1 tracił tam jego część, przez co w rozmiarze eksportu przyciemniał albo rozjaśniał jasne tony trochę inaczej niż w Viewerze. Przy modelu ziarna RMS ustawiona wartość opisuje gotowe ziarno, po końcowym rozmyciu ziarna, więc „RMS 10” wygląda jak film o RMS 10; w modelu 1 gotowe ziarno było o jedną piątą do jednej trzeciej słabsze.</p>
+        <p>Żeby przenieść starszy wygląd na nowszy model, wybierz go z listy; zmianę można cofnąć jak każdą inną.</p>
+      </div>
+      <div class="control">
+        <h3>Input preparation</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>Neutral for film, Capture One development</dd></div>
+          <div><dt>Nowy wygląd</dt><dd>Neutral for film</dd></div>
+        </dl>
+        <p>Decyduje, jak C1 przygotowuje obraz dla Spektrafilm. Działa na kopii ustawień zdjęcia tylko na potrzeby podglądu i eksportu Spektrafilm. Twoje zapisane ustawienia C1 się nie zmieniają.</p>
+        <h5>Neutral for film</h5>
+        <p>C1 używa krzywej Linear Response pasującej do aparatu zamiast zwykłej krzywej wywołania. Pomija wyostrzanie, Clarity i Structure, także na warstwach, oraz wyostrzanie wyjściowe. Pozostałe korekty działają: ekspozycja, balans bieli, kadr, obiektyw i korekty lokalne.</p>
+        <p>Skutek uboczny: odbitka jest bardziej miękka niż obraz w C1, bo nie ma cyfrowego wyostrzania. Ostrość przywracasz wyostrzaniem skanera, mikrokontrastem albo efektem krawędziowym kliszy (<a href="09-wykonczenie.html#ostrosc">rozdział 9, Ostrość</a>).</p>
+        <h5>Capture One development</h5>
+        <p>Spektrafilm dostaje obraz dokładnie taki, jaki widzisz w C1, z jego krzywą. Kontrast się podwaja, a różne klisze wyglądają bardziej podobnie. Ta opcja służy głównie starszym wyglądom, które powstały przed wprowadzeniem neutralnego wejścia.</p>
+        <h5>Kiedy używać</h5>
+        <p>Zawsze <span class="ui">Neutral for film</span>, chyba że świadomie chcesz mocniejszego obrazu na bazie wyglądu C1.</p>
+        <h5>Pułapki</h5>
+        <p>Jeśli C1 nie ma krzywej Linear Response dla Twojego aparatu, panel pokaże błąd i zaproponuje przełączenie na <span class="ui">Capture One development</span>. Panel nie podstawia krzywej innego aparatu. Linear Response nadal ma własne łagodne kształtowanie świateł, więc nie jest to naukowy, w pełni liniowy obraz sceny.</p>
+      </div>
+
+      <div class="control">
+        <h3>Input color space</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <dl class="facts">
+          <div><dt>Opcje</dt><dd>sRGB, Adobe RGB (1998), ProPhoto RGB, Linear Rec.2020</dd></div>
+          <div><dt>Nowy wygląd</dt><dd>ProPhoto RGB</dd></div>
+        </dl>
+        <p>Przestrzeń barw, w której C1 oddaje obraz do symulacji. Szeroka przestrzeń zachowuje nasycone kolory sceny, na przykład błękit morza, zieleń roślin czy czerwień dachówki. Klisza sama je skompresuje po swojemu.</p>
+        <h5>Kiedy używać</h5>
+        <p><span class="ui">ProPhoto RGB</span> na co dzień. <span class="ui">sRGB</span> obcina nasycone kolory, zanim trafią na kliszę, i zostało tylko dla starszych wyglądów. <span class="ui">Linear Rec.2020</span> to szeroka przestrzeń bez krzywej gamma, przydatna do porównań technicznych.</p>
+      </div>
+
+      <div class="control">
+        <h3>Use recommended input</h3>
+        <p class="path">Przycisk pod suwakiem Look strength, widoczny tylko gdy wejście nie jest zalecane</p>
+        <p>Ustawia <span class="ui">Neutral for film</span> i <span class="ui">ProPhoto RGB</span> dla bieżącego wyglądu. Najpierw zapisuje dotychczasowy wygląd jako wersję „Before recommended input”, więc zawsze możesz do niego wrócić.</p>
+        <h5>Pułapki</h5>
+        <p>Po przełączeniu zmienią się jasność i kontrast. Popraw <span class="ui">Film exposure</span>.</p>
+      </div>
+
+      <div class="control">
+        <h3>Renderer transport encoding (technical)</h3>
+        <p class="path">Spektrafilm optics › Color management</p>
+        <p>Określa tylko, jak piksele wędrują z renderera do panelu. Panel dekoduje je z powrotem przed wyświetleniem i eksportem, więc wygląd się nie zmienia. Zostaw <span class="ui">sRGB</span>.</p>
+      </div>
+
+      <h2 id="jpeg-tiff">Zdjęcia JPEG i TIFF</h2>
+      <p>Neutralne wejście wymaga krzywej Linear Response dla aparatu, a tę Capture One dostarcza dla plików RAW obsługiwanych aparatów. Dla JPEG-ów, TIFF-ów i skanów takiej krzywej zwykle nie ma i panel pokaże wtedy komunikat „A matching Capture One Linear Response curve is unavailable…”.</p>
+      <ul>
+        <li>Ustaw dla takiego zdjęcia <span class="ui">Input preparation</span> = <span class="ui">Capture One development</span>.</li>
+        <li>Obraz ma już wtedy krzywą tonalną aparatu albo programu, więc kontrast się podwaja. Zacznij od niższej <span class="ui">Print gamma</span> (0,7–0,85) i ujemnego <span class="ui">Print highlight shape</span>.</li>
+        <li>Wyostrzanie zapisane w JPEG-u zostaje w obrazie. Nie dodawaj już wyostrzania skanera.</li>
+        <li>Światła obcięte w JPEG-u są stracone; film ich nie odtworzy.</li>
+      </ul>
+      <p>Według użytkowników forum Spektrafilm symulacja działa na takich plikach, ale wymaga więcej ręcznej korekty niż na RAW-ach.</p>
+
+      <h2>Ekspozycja w C1 a w Spektrafilm</h2>
+      <p>Przy włączonym <span class="ui">Automatic film exposure</span> panel najpierw mierzy obraz z C1 i ustawia naświetlenie kliszy tak, aby tony średnie trafiły w środek krzywej. Zmiana ekspozycji w C1 jest więc w dużej mierze wyrównywana przez pomiar. Jasność ustawiaj suwakami <span class="ui">Film exposure</span> i <span class="ui">Print exposure</span>.</p>
+      <p>Ekspozycja w C1 ma znaczenie głównie wtedy, gdy wyłączysz automatyczny pomiar. Przyciemnienie zdjęcia w C1 nie odzyskuje świateł: przy Linear Response C1 pokazuje już cały zakres RAW-a (zmierzone w projekcie 17 listopada 2026), a suwak ekspozycji C1 zmienia przy okazji kolor. Szczegóły pomiaru w <a href="05-ekspozycja-kontrast.html">rozdziale 5</a>.</p>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka</span>
+        <p>C1 obcina światła na bieli sensora. Czego nie ma w RAW-ie, tego film nie odtworzy. Jasne światła w scenie, potrzebne do halacji, można wzmocnić suwakiem <span class="ui">Highlight boost</span> (<a href="07-optyka.html">rozdział 7</a>).</p>
+      </aside>
+
+      <h2>Lista kontrolna przed włączeniem Spektrafilm</h2>
+      <ol class="steps">
+        <li>Klon wariantu zrobiony.</li>
+        <li>Balans bieli i ekspozycja poprawne dla sceny.</li>
+        <li>Kadr i geometria gotowe.</li>
+        <li>Krzywe, color grading, style i LUT-y neutralne na klonie.</li>
+        <li>W panelu <span class="ui">Input preparation</span> = <span class="ui">Neutral for film</span>, <span class="ui">Input color space</span> = <span class="ui">ProPhoto RGB</span>.</li>
+      </ol>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

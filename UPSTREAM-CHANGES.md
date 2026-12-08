@@ -35,6 +35,12 @@ The changes below were made between 2026-11-15 and 2026-12-04 by tkawecki. Two s
 - They work in every film model (one set of tables for all). Neutral print filters for every pair with a community film or print film are fitted by this renderer, as for model 3; RMS grain targets come from Negs' grain presets; DIR couplers use the class defaults of the Python reference.
 - Earlier stocks are unchanged: the new stocks are appended, so looks keep their stock, and renders of all earlier films and papers in models 1-4 are identical bit for bit.
 
+## Experimental panel for Capture One 22 (2026-12-08)
+
+- A third panel is built against Capture One 22 15.4.2.10, whose application files were extracted from the official, signed installer without installing it. Capture One 22 runs on .NET 6, so this panel targets .NET 6; the build picks the .NET of the Capture One it is built against, and the panels for 16.9 are unchanged. It has not been tested in a running Capture One 22.
+- The panel adapts to the places where Capture One 15.4 differs (tool palette, Export commands and dialog, a few image settings). Every internal member it reads by name was checked against the 15.4.2.10 assemblies with a metadata-only tool (`tests/HostReflectionAudit`).
+- Writing through export recipes is not available in Capture One 22, because it lacks parts of the export machinery this uses: Export saves Spektrafilm files with a save dialog at the selected recipe's size and format, and the panel says so. The launcher warns before starting Capture One 22 and also finds it in its own installation folder.
+
 ## Experimental panel for Capture One 16.9.2 (2026-12-03)
 
 - A second panel is built against Capture One 16.9.2.3976, whose application files were extracted from the official, signed installer without installing it. It compiles without changes; a comparison of the two builds' managed interfaces (`tests/HostApiDiff`) found no change in anything the panel uses, including the members it reads by reflection. It has not been tested in a running Capture One 16.9.2.

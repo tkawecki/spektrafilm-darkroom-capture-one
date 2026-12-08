@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przepisy | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/12-recipes.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Przepisy</h1>
+      <p class="lede">Gotowe scenariusze dla podróży, architektury i portretu. Każdy zaczyna od <span class="ui">Defaults</span> (Portra 400 na Portra Endura, neutralne wejście, automatyczny pomiar) i podaje tylko to, co zmieniasz. Przykłady na zdjęciu wsi zaczynają się natomiast od wyglądu, który autor przygotował dla tego zdjęcia (Kodak Gold 200 na Portra Endura, naświetlenie kliszy +1,4 EV); tam naświetlenie kliszy w przepisie jest zmianą tej wartości. Wartości sprawdzono renderem na przykładowych zdjęciach. Na swoim zdjęciu dobierzesz je okiem, ale kierunek zostanie ten sam.</p>
+      <aside class="note tip">
+        <span class="note-title">Jak korzystać</span>
+        <p>Ustaw przepis, zapisz go jako preset (<span class="ui">Save preset…</span>), a potem dopasowuj na kolejnych zdjęciach głównie <span class="ui">Film exposure</span> i <span class="ui">Print exposure</span>. Przesuń suwak na porównaniu, aby zobaczyć obraz przed i po.</p>
+      </aside>
+
+      <h2 id="krajobraz-naturalnie">Krajobraz naturalnie</h2>
+      <p>Cel: wiarygodne kolory podróży, łagodne światła, spokojne niebo i woda.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/village-source.webp" alt="Białe domy i palmy we wsi, obraz z Capture One" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/village-travel-natural.webp" alt="Scena wsi po przepisie krajobraz naturalnie" loading="lazy"></div>
+        <span class="label before">Obraz z C1</span><span class="label after-label">Krajobraz naturalnie</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Portra 400, Kodak Professional Portra Endura</td></tr>
+        <tr><td><span class="ui">Film exposure</span></td><td>−0,3 EV</td></tr>
+        <tr><td><span class="ui">Print highlight shape</span></td><td>−0,3</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <p>Co obserwować: chmury i inne jasne miejsca powinny zachować rysunek, a zieleń nie powinna być jaskrawa. Gdy zdjęcie jest za blade, zamień papier na Supra Endura.</p>
+
+      <h2 id="krajobraz-zywo">Krajobraz żywo</h2>
+      <p>Cel: mocny błękit, soczysta zieleń, kolory jak z Ektara.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/village-mylook.webp" alt="Scena wsi z wyglądem wyjściowym" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/village-travel-vivid.webp" alt="Scena wsi po przepisie krajobraz żywo" loading="lazy"></div>
+        <span class="label before">Wygląd wyjściowy</span><span class="label after-label">Krajobraz żywo</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Ektar 100, Kodak Professional Supra Endura</td></tr>
+        <tr><td><span class="ui">DIR coupler amount</span></td><td>1,2</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <p>Warianty: jeszcze mocniej na Ultra Endura albo Endura Premier. Przepis wyraźnie podnosi nasycenie, a większość tej zmiany pochodzi z <span class="ui">DIR coupler amount</span> 1,2.</p>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/romewarm-vivid.webp"><img data-local src="../manual-en/img/romewarm-vivid.webp" alt="Rzymskie arkady w ciepłym świetle po przepisie krajobraz żywo" loading="lazy"></a><figcaption><strong>Ten sam przepis na rzymskich arkadach</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-default.webp"><img data-local src="../manual-en/img/romewarm-default.webp" alt="Rzymskie arkady w ciepłym świetle, ustawienie domyślne" loading="lazy"></a><figcaption><strong>Domyślnie</strong></figcaption></figure></li>
+      </ul>
+
+      <h2 id="mocne-slonce">Mocne słońce i ratowanie świateł</h2>
+      <p>Cel: scena z ostrym słońcem i głębokim cieniem, w której światła się przepalają, a odbitka jest za twarda.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/heath-default.webp" alt="Wrzosowisko we mgle z drzewami pod światło, ustawienie domyślne" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/heath-soft-b.webp" alt="Wrzosowisko we mgle po przepisie miękka odbitka" loading="lazy"></div>
+        <span class="label before">Domyślnie</span><span class="label after-label">Miękka odbitka</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <ol class="steps">
+        <li><span class="ui">Film exposure</span> −0,5 EV.</li>
+        <li><span class="ui">Print gamma</span> 0,85.</li>
+        <li><span class="ui">Preflash exposure</span> 0,01 i <span class="ui">Print exposure</span> −0,2 EV.</li>
+        <li>Gdy światła nadal są płaskie: <span class="ui">Print highlight shape</span> −0,3 do −0,5.</li>
+      </ol>
+      <p>Co obserwować: najjaśniejsze miejsca kadru, na przykład niebo. Odbitka będzie ciemniejsza i spokojniejsza; jasność dobierz na końcu <span class="ui">Print exposure</span>. Szczegóły każdego kroku w <a href="05-ekspozycja-kontrast.html">rozdziale 5</a>.</p>
+
+      <h2 id="biale-sciany">Architektura i białe ściany</h2>
+      <p>Cel: czyste, rysujące się biele, neutralny beton, umiarkowany kontrast.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/rome-default.webp" alt="Trawertynowe arkady w Rzymie, ustawienie domyślne" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/rome-arch-recipe.webp" alt="Trawertynowe arkady w Rzymie po przepisie architektura" loading="lazy"></div>
+        <span class="label before">Domyślnie</span><span class="label after-label">Białe ściany</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Portra 160, Kodak Professional Portra Endura</td></tr>
+        <tr><td><span class="ui">Film exposure</span></td><td>−0,3 EV</td></tr>
+        <tr><td><span class="ui">Print highlight shape</span></td><td>−0,5</td></tr>
+        <tr><td><span class="ui">Enable scanner controls</span> i <span class="ui">Correct white level</span></td><td>włączone</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <p>Co obserwować: jasne ściany i kamień mają wyraźnie większy rozrzut tonów niż przy ustawieniu domyślnym. Gdy biel ma odcień, popraw go <span class="ui">Yellow filter shift</span> albo <span class="ui">Magenta filter shift</span> o 2–5 CC. Wariant z mocniejszym kolorem: Endura Premier (większe nasycenie i kontrast).</p>
+
+      <h2 id="portret-w-kontrze">Portret w kontrze, naturalna skóra</h2>
+      <p>Cel: ciepła, gładka skóra, miękkie światła na włosach, delikatna poświata.</p>
+      <p>Przykład pokazuje scenę wsi: białe ściany i ciepłe dachówki oceniaj tak, jak oceniasz odcienie skóry.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/look-default.webp" alt="Scena wsi z wyglądem wyjściowym" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/look-portrait-final.webp" alt="Scena wsi po przepisie portret w kontrze" loading="lazy"></div>
+        <span class="label before">Wygląd wyjściowy</span><span class="label after-label">Portret w kontrze</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Portra 400, Kodak Professional Portra Endura</td></tr>
+        <tr><td><span class="ui">Film exposure</span></td><td>−0,3 EV</td></tr>
+        <tr><td><span class="ui">Print gamma</span></td><td>0,9</td></tr>
+        <tr><td><span class="ui">Print highlight shape</span></td><td>−0,4</td></tr>
+        <tr><td><span class="ui">Halation amount</span>, <span class="ui">Highlight boost (EV)</span></td><td>1, 3</td></tr>
+        <tr><td>Camera diffusion</td><td>Black Pro-Mist, <span class="ui">Filter strength</span> 0,3 (wpisz w pole; suwak przeskakuje co 0,125)</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/look-soft.webp"><img data-local src="../manual-en/img/look-soft.webp" alt="Scena wsi, sama miękka odbitka" loading="lazy"></a><figcaption><strong>Tylko miękka odbitka</strong>Bez halacji i filtra.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/look-soft-halation.webp"><img data-local src="../manual-en/img/look-soft-halation.webp" alt="Scena wsi z halacją" loading="lazy"></a><figcaption><strong>Z halacją</strong>Czerwonawa poświata tylko na najjaśniejszych krawędziach.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/look-soft-bpm.webp"><img data-local src="../manual-en/img/look-soft-bpm.webp" alt="Scena wsi z filtrem Black Pro-Mist" loading="lazy"></a><figcaption><strong>Z Black Pro-Mist 0,4</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/look-portra160.webp"><img data-local src="../manual-en/img/look-portra160.webp" alt="Scena wsi na Portra 160" loading="lazy"></a><figcaption><strong>Portra 160</strong>Drobniej, trochę cieplej.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/look-pro400h-crystal.webp"><img data-local src="../manual-en/img/look-pro400h-crystal.webp" alt="Scena wsi na Pro 400H i Crystal Archive" loading="lazy"></a><figcaption><strong>Pro 400H + Crystal Archive</strong>Trochę cieplej, nieco większy kontrast.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/look-soft-warm.webp"><img data-local src="../manual-en/img/look-soft-warm.webp" alt="Scena wsi z filtracją cyjan 5" loading="lazy"></a><figcaption><strong>Cyan filtration 5</strong>Cieplejsze tony.</figcaption></figure></li>
+      </ul>
+      <p>Co obserwować: skóra na policzkach i czole. Zasada z ciemni: dodaj filtr w kolorze dominanty. Skóra za różowa: 2–5 CC magenty. Za żółta: 2–5 CC żółtego. Za czerwona: po 2–3 CC magenty i żółtego.</p>
+
+      <h2 id="wyglad-kinowy">Wygląd kinowy</h2>
+      <p>Cel: głęboka czerń, ciepły ton, poświata świateł, wyraźne ziarno.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/village-mylook.webp" alt="Scena wsi z wyglądem wyjściowym" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/village-cine.webp" alt="Scena wsi w wyglądzie kinowym" loading="lazy"></div>
+        <span class="label before">Wygląd wyjściowy</span><span class="label after-label">Vision3 250D + 2383</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Vision3 250D (dzień) albo Vision3 500T (wieczór), Kodak Vision 2383</td></tr>
+        <tr><td><span class="ui">Halation amount</span>, <span class="ui">Highlight boost (EV)</span></td><td>1–2, 3–6</td></tr>
+        <tr><td>Camera diffusion</td><td>Black Pro-Mist, <span class="ui">Filter strength</span> 0,25–0,5</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production; dla mocniejszego ziarna <span class="ui">Film format</span> Super 35 albo 16 mm</td></tr>
+      </tbody></table></div>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/mist-cine.webp"><img data-local src="../manual-en/img/mist-cine.webp" alt="Wrzosowisko we mgle pod słońce w wyglądzie kinowym" loading="lazy"></a><figcaption><strong>Pod słońce</strong>500T + 2383, halacja 2, boost 6, Black Pro-Mist 0,5.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/dusk-dusk-cine.webp"><img data-local src="../manual-en/img/dusk-dusk-cine.webp" alt="Ciemne wrzosowisko o zmierzchu w wyglądzie kinowym" loading="lazy"></a><figcaption><strong>Zmierzch</strong>500T + 2383, Film exposure −0,5.</figcaption></figure></li>
+      </ul>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka</span>
+        <p>Taśma 2383 schodzi do pełnej czerni: w ciemnej scenie duża część kadru może stać się czarna. Gdy cienie się zlewają, podnieś <span class="ui">Film exposure</span> albo ustaw <span class="ui">Print shadow shape</span> na wartość dodatnią.</p>
+      </aside>
+
+      <h2 id="zmierzch">Zmierzch i słabe światło</h2>
+      <p>Cel: zachować nastrój ciemnej sceny, zamiast rozjaśniać ją do szarości.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/dusk-default.webp" alt="Ciemne wrzosowisko o zmierzchu, ustawienie domyślne" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/dusk-dusk.webp" alt="Ciemne wrzosowisko o zmierzchu po przepisie" loading="lazy"></div>
+        <span class="label before">Domyślnie</span><span class="label after-label">Portra 800, −0,5 EV</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Portra 800, Kodak Professional Portra Endura</td></tr>
+        <tr><td><span class="ui">Film exposure</span></td><td>−0,5 EV</td></tr>
+        <tr><td><span class="ui">Print shadow shape</span></td><td>−0,3</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <p>O nastroju decyduje tu <span class="ui">Film exposure</span>: −0,5 EV przyciemnia całość i zachowuje wieczorny charakter. Gdy pomiar centralnie ważony trafia w jasne niebo, wyłączenie pomiaru daje odbitkę jaśniejszą, nie ciemniejszą. Wariant z mocniejszym kontrastem: Portra 800 (Push 1) albo (Push 2), każda trochę twardsza.</p>
+
+      <h2 id="slajd">Slajd</h2>
+      <p>Cel: mocne, czyste kolory i twardy kontrast slajdu, bez papieru.</p>
+      <ol class="steps">
+        <li><span class="ui">Processing mode</span> = <span class="ui">Scan Film</span>.</li>
+        <li><span class="ui">Film stock</span>: Fujifilm Velvia 100 (najbardziej nasycony) albo Provia 100F (spokojniejszy).</li>
+        <li><span class="ui">Film exposure</span> −0,3 EV: slajd ma małą rozpiętość, więc światła łatwo tracą rysunek.</li>
+        <li><span class="ui">Grain model</span>: Production.</li>
+      </ol>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/village-slide-velvia-recipe.webp"><img data-local src="../manual-en/img/village-slide-velvia-recipe.webp" alt="Scena wsi na Velvia 100" loading="lazy"></a><figcaption><strong>Velvia 100</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/village-slide-provia-recipe.webp"><img data-local src="../manual-en/img/village-slide-provia-recipe.webp" alt="Scena wsi na Provia 100F" loading="lazy"></a><figcaption><strong>Provia 100F</strong></figcaption></figure></li>
+      </ul>
+
+      <h2 id="odbitka-z-epoki">Odbitka z epoki</h2>
+      <p>Cel: ciepła, lekko wyblakła odbitka z amatorskiej kliszy sprzed lat.</p>
+      <figure class="compare">
+        <img data-local src="../manual-en/img/romewarm-default.webp" alt="Rzymskie arkady w ciepłym świetle, ustawienie domyślne" loading="lazy">
+        <div class="after"><img data-local src="../manual-en/img/romewarm-vintage-warm-b.webp" alt="Rzymskie arkady jako odbitka z epoki" loading="lazy"></div>
+        <span class="label before">Domyślnie</span><span class="label after-label">Odbitka z epoki</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Przesuń, aby porównać"><div class="handle"></div>
+      </figure>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Gold 200, Kodak Professional Ultra Endura</td></tr>
+        <tr><td><span class="ui">Enable emulsion aging</span>, <span class="ui">Age (years)</span></td><td>włączone, 12</td></tr>
+        <tr><td><span class="ui">Yellow filter shift</span></td><td>−6 CC (ociepla i równoważy chłodną mgłę starzenia)</td></tr>
+        <tr><td><span class="ui">Print gamma</span></td><td>0,9</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production</td></tr>
+      </tbody></table></div>
+      <p>Wariant „bardziej zniszczony”: Endura Premier, 20 lat, <span class="ui">Print base</span> › <span class="ui">Base density scale</span> 1,5 i żółty −8 CC.</p>
+      <ul class="gallery wide">
+        <li><figure><a href="../manual-en/img/romewarm-vintage-warm.webp"><img data-local src="../manual-en/img/romewarm-vintage-warm.webp" alt="Wariant bardziej zniszczony" loading="lazy"></a><figcaption><strong>Bardziej zniszczona</strong></figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/romewarm-vintage.webp"><img data-local src="../manual-en/img/romewarm-vintage.webp" alt="Starzenie bez ocieplenia" loading="lazy"></a><figcaption><strong>Bez korekty żółtego</strong>Starzenie samo daje chłodną, sinawą odbitkę.</figcaption></figure></li>
+      </ul>
+
+      <h2 id="czarno-biel">Czarno-biała odbitka z barwnej kliszy</h2>
+      <p>Panel nie ma klisz czarno-białych. Monochromatyczny obraz zrobisz wykończeniem skanu: to czarno-biała kopia barwnej odbitki, a nie symulacja kliszy czarno-białej.</p>
+      <ol class="steps">
+        <li>Ustaw wygląd w kolorze: klisza, papier, ekspozycja i kontrast. Od nich zależy rozkład tonów.</li>
+        <li>W Post-scan finishing ustaw <span class="ui">Saturation</span> na 0.</li>
+        <li>Kontrast dopracuj <span class="ui">Print gamma</span> albo krzywą <span class="ui">Master curve</span>.</li>
+        <li>Odcień odbitki dodaj w Split toning: <span class="ui">Shadow strength</span> i <span class="ui">Highlight strength</span> 0,05–0,15, np. ciepłe światła (45°) i chłodne cienie (210°).</li>
+        <li>Ziarno: Production z <span class="ui">Grain saturation</span> 0.</li>
+      </ol>
+      <ul class="gallery">
+        <li><figure><a href="../manual-en/img/rome-bw-color.webp"><img data-local src="../manual-en/img/rome-bw-color.webp" alt="Odbitka barwna" loading="lazy"></a><figcaption><strong>W kolorze</strong>Punkt wyjścia.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-bw-plain.webp"><img data-local src="../manual-en/img/rome-bw-plain.webp" alt="Saturation 0" loading="lazy"></a><figcaption><strong>Saturation 0</strong>Neutralna szarość.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-bw-hard.webp"><img data-local src="../manual-en/img/rome-bw-hard.webp" alt="Saturation 0 i Print gamma 1,2" loading="lazy"></a><figcaption><strong>Print gamma 1,2</strong>Twardszy kontrast.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-bw-toned.webp"><img data-local src="../manual-en/img/rome-bw-toned.webp" alt="Saturation 0 i Split toning" loading="lazy"></a><figcaption><strong>Split toning 0,1 / 0,1</strong>Ciepłe światła, chłodne cienie.</figcaption></figure></li>
+        <li><figure><a href="../manual-en/img/rome-bw-toned-grain.webp"><img data-local src="../manual-en/img/rome-bw-toned-grain.webp" alt="Tonowanie i ziarno Production" loading="lazy"></a><figcaption><strong>Z ziarnem Production</strong>Grain saturation 0.</figcaption></figure></li>
+      </ul>
+      <p>Filtracja powiększalnika przed odbarwieniem działa jak filtry barwne w fotografii czarno-białej tylko w przybliżeniu.</p>
+      <p class="measure-note">Pomiar: Portra 400 na Portra Endura. <span class="ui">Saturation</span> 0 daje dokładnie neutralny obraz (R = G = B). <span class="ui">Print gamma</span> 1,2 przyciemnia tony średnie, podnosi światła i lekko pogłębia czerń. Split toning 0,1 / 0,1 z domyślnymi odcieniami (światła 45°, cienie 210°) daje lekko ciepłe światła i lekko niebieskie cienie.</p>
+
+      <h2 id="noc">Światło sztuczne i noc</h2>
+      <p>Cel: wieczorne ulice, wnętrza przy żarówkach, neony.</p>
+      <div class="table-wrap"><table><tbody>
+        <tr><td>Klisza, papier</td><td>Kodak Vision3 500T, Kodak Vision 2383; spokojniej: Portra 800 na Portra Endura</td></tr>
+        <tr><td>Balans bieli w C1</td><td>Klisza T sama nie ochładza obrazu. Ciepło żarówek zostaw albo skoryguj balansem bieli w C1; chłodny, „nocny” ton dodaj <span class="ui">Yellow filter shift</span> +5 do +10 CC.</td></tr>
+        <tr><td><span class="ui">Film exposure</span></td><td>−0,5 do −1 EV, żeby noc została nocą</td></tr>
+        <tr><td><span class="ui">Halation amount</span>, <span class="ui">Highlight boost (EV)</span></td><td>1–2 i 4–6: lampy i neony dostają poświatę</td></tr>
+        <tr><td>Camera diffusion</td><td>Black Pro-Mist albo CineBloom, <span class="ui">Filter strength</span> 0,25–0,5</td></tr>
+        <tr><td><span class="ui">Grain model</span></td><td>Production; szum z wysokiego ISO odszum wcześniej w C1</td></tr>
+      </tbody></table></div>
+      <p>Taśma 2383 schodzi do pełnej czerni, więc pilnuj cieni (<span class="ui">Print shadow shape</span> dodatnie). <span class="measure-note">Wśród przykładowych zdjęć nie ma sceny nocnej: wartości są punktem wyjścia złożonym z pomiarów na innych kadrach i nie mają ilustracji.</span></p>
+
+      <h2 id="ziarno-pod-wydruk">Ziarno pod wydruk i pod ekran</h2>
+      <p>To punkty wyjścia z praktyki, nie pomiary.</p>
+      <ul>
+        <li>Ekran i sieć: Production, <span class="ui">Grain amount</span> 1–1,5. Pomniejszenie i tak osłabia ziarno.</li>
+        <li>Duży wydruk: Production, amount 0,8–1. Oceniaj przy powiększeniu 100% (<span class="ui">Viewer resolution</span> = Auto albo Native resolution).</li>
+        <li>Mocne ziarno kinowe: <span class="ui">Film format</span> 16 mm albo Super 16.</li>
+      </ul>
+      <p>Porównanie modeli i wycinki 100% są w <a href="08-ziarno.html">rozdziale 8</a>.</p>
+
+      <h2 id="seria">Spójna seria z wyjazdu</h2>
+      <ol class="steps">
+        <li>Wybierz z serii zdjęcie „średnie”: typowe światło, bez skrajności.</li>
+        <li>Ustaw na nim wygląd i zapisz go jako preset.</li>
+        <li><span class="ui">Copy look</span>, zaznacz całą serię, <span class="ui">Apply copied look to selected</span>.</li>
+        <li>Przejrzyj zdjęcia. Automatyczny pomiar wyrównuje jasność, więc zwykle poprawiasz tylko <span class="ui">Film exposure</span> na zdjęciach pod słońce i w cieniu.</li>
+        <li>Do porównań użyj <span class="ui">Pin reference</span> na zdjęciu wzorcowym i <span class="ui">Compare reference…</span> na kolejnych.</li>
+        <li>Eksport wsadowy: <span class="ui">Export selected TIFFs…</span> albo zwykły eksport C1 z jedną recepturą.</li>
+      </ol>
+
+      <h2 id="biblioteka">Własna biblioteka wyglądów</h2>
+      <p>Zapisuj każdy udany wygląd jako preset z nazwą opisującą materiał i zastosowanie, na przykład „Portra 400 Endura miękka kontra.spektra.json”. Trzymaj presety w jednym folderze. Na nowym zdjęciu: <span class="ui">Load preset…</span>, a potem tylko ekspozycja. Poprzedni wygląd zdjęcia zostanie zapisany jako wersja.</p>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

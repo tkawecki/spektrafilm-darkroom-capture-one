@@ -77,6 +77,10 @@ internal static partial class SpektraFilmTool
             this.mainWindow = mainWindow;
             Tool = tool;
             panel = new LookPanel(mainWindow, document, database);
+#if CAPTURE_ONE_15
+            // Capture One 22 has no section (Expander) style of its own; the panel brings one (HostExpanderStyle).
+            panel.Resources[typeof(Expander)] = HostExpanderStyle.Create();
+#endif
             Holder = new ContentControl { Content = panel, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             DockedContent = new UserControl { Content = Holder };
         }
@@ -162,7 +166,12 @@ internal static partial class SpektraFilmTool
         {
             var layout = new DockPanel
             {
+#if CAPTURE_ONE_15
+                // Capture One 15.4 has no panel background brush; its application background is the nearest.
+                Background = DefaultConstants.CaptureOneBrushApplicationBackground,
+#else
                 Background = DefaultConstants.CaptureOneBrushPanelBackground,
+#endif
                 Margin = new Thickness(FloatingWindowConstants.BorderThicknessUnscaled),
             };
             // Like Capture One's FloatingToolsHostPanel, provide implicit styles to the tool's whole tree.
@@ -180,7 +189,12 @@ internal static partial class SpektraFilmTool
             };
             var header = new InspectorToolHeader
             {
+#if CAPTURE_ONE_15
+                // Capture One 15.4 has no header background brush; its application background is the nearest.
+                Background = DefaultConstants.CaptureOneBrushApplicationBackground,
+#else
                 Background = DefaultConstants.CaptureOneBrushHeaderBackground,
+#endif
                 DataContext = new InspectorToolHeaderViewModel(StartupHook.ProductName,
                     argActionMenuGenerator: new PanelActionMenu(() => "Dock Tool", window.Close)),
             };
@@ -675,15 +689,23 @@ internal static partial class SpektraFilmTool
 
         private void UpdateResumeButton()
         {
+#if CAPTURE_ONE_15
+            ExportJournal? journal = null; // recipe export, and so its resume, is not available in Capture One 22
+#else
             var journal = CatalogPath() is { } catalog ? RecipeExportJournal.Load(catalog) : null;
+#endif
             resumeExport.Visibility = journal is null ? Visibility.Collapsed : Visibility.Visible;
             resumeExport.Content = journal is null ? "Resume interrupted export…" : $"Resume interrupted export ({journal.RemainingCount} files)…";
         }
 
         private Task ResumeRecipeExportAsync() =>
+#if CAPTURE_ONE_15
+            Task.CompletedTask; // recipe export is not available in Capture One 22 (the button stays hidden)
+#else
             CatalogPath() is { } catalog && RecipeExportJournal.Load(catalog) is { } journal
                 ? RecipeExportAsync(null, true, journal)
                 : Task.Run(() => Dispatcher.Invoke(UpdateResumeButton));
+#endif
 
         /// <summary>
         /// Export through Capture One's recipes: the plan (paths, collisions, metadata) is built here on the UI

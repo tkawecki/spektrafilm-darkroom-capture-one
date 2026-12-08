@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Źródła i licencje | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/15-sources.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Źródła i licencje</h1>
+      <p class="lede">Skąd pochodzi model, profile i wiedza w tym manualu, kto jest ich autorem i na jakich licencjach.</p>
+
+      <h2>Autorzy i licencje</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Element</th><th>Autor</th><th>Licencja</th></tr></thead>
+          <tbody>
+            <tr><td>Spektrafilm: model fizyczny, profile klisz i papierów</td><td>Andrea Volpato (<a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a>)</td><td>Kod GPL-3.0; profile i pochodne, także eksportowane LUT-y oraz tabele materiałów i neutralne filtry druku modelu filmu 3 (dopasowane przez ten projekt), CC BY-SA 4.0</td></tr>
+            <tr><td>Renderer GPU (Vulkan), port OFX</td><td>Aedan Diez (chaert-s): <a href="https://spektrafilm.114c.de/">spektrafilm OFX</a>, <a href="https://github.com/chaert-s/spektrafilm-ofx">kod źródłowy</a></td><td>GPL-3.0</td></tr>
+            <tr><td>Rekonstrukcja widma Hanatos</td><td>Johannes Hanika (vkdt)</td><td>zgodnie z THIRD-PARTY.md</td></tr>
+            <tr><td>Rekonstrukcja widma Mallett 2019</td><td>Ian Mallett, Cem Yuksel</td><td>publikacja naukowa</td></tr>
+            <tr><td>Rekonstrukcje widma z tablic odbiciowych w modelu filmu 5: Arctic 2026 i tablica Mallett 2019 reflectance</td><td>Andrea Volpato (gałąź eksperymentalna <a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a>)</td><td>CC BY-SA 4.0</td></tr>
+            <tr><td>Athanor 2026 beta 2.1 (rekonstrukcja widma z tablicy odbiciowej, model filmu 5)</td><td>Paulo Cunha Martins – Alchemy Color (<a href="https://github.com/alchemy-color/athanor">athanor</a>)</td><td>CC BY-SA 4.0</td></tr>
+            <tr><td>Materiały społeczności: 45 klisz barwnych i 5 barwnych taśm kopiowych (na liście jako „Community · …”)</td><td>Noah Haasis (<a href="https://github.com/noahhaasis/negs">Negs</a>); 24 profile zaadaptowane z profili Fotufilm firmy MUAStudio Inc., 26 przygotowanych z kart katalogowych producentów metodą spektrafilm Andrei Volpato</td><td>CC BY-SA 4.0</td></tr>
+            <tr><td>Sześć profili (Eterna 250D, Velvia 100F, Ultramax 800, Vision2 50D/100T/500T) i porty funkcji: ziarno RMS, starzenie, bazy, wykończenie, geometria, papier, formaty LUT, liniowy DNG, paski próbne</td><td>Célian Le Bolloch (The Dyeworks 2.2.3)</td><td>GPL-3.0, profile CC BY-SA 4.0</td></tr>
+            <tr><td>Filtry barwne na obiektywie: krzywe filtrów ocieplających, ochładzających i fluorescencyjnych Hoya (zdigitalizowane z katalogu Hoya) oraz pomiary 82A i Skylight 1B</td><td>Pedro J. Aphalo (<a href="https://github.com/aphalo/photobiologyfilters">photobiologyFilters</a>); krzywe kontrastowych filtrów Hoya do fotografii czarno-białej ze spektrafilm Andrei Volpato</td><td>GPL (≥ 2), używane na GPL-3.0; GPL-3.0</td></tr>
+            <tr><td>Pomysły z flx-film-lab i nothing-complex/spektrafilm-for-capture-one</td><td>autorzy tych projektów</td><td>GPL-3.0</td></tr>
+            <tr><td>Integracja z Capture One</td><td>Spektrafilm for Capture One (Luka Kauzlaric), tutaj w wersji zmodyfikowanej: Spektrafilm Darkroom for Capture One</td><td>GPL-3.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Udostępniając LUT wyeksportowany z panelu, zachowaj przypisanie Andrei Volpato, link do źródła i licencji CC BY-SA 4.0 oraz informację o zmianach. Autor Spektrafilm prosi o dopisek w rodzaju „film modeling powered by spektrafilm”. Gdy udostępniasz materiał zrobiony na kliszy lub papierze społeczności, podaj w ten sam sposób Negs (Noah Haasis), Fotufilm (MUAStudio Inc.) i spektrafilm (Andrea Volpato); przy Athanor 2026 podaj „Paulo Cunha Martins - Alchemy Color (Athanor 2026 beta 2.1)”. Nazwy klisz i papierów są znakami towarowymi ich producentów; licencje kodu i danych ich nie obejmują.</p>
+      <p>Pełne informacje: pliki <code>THIRD-PARTY.md</code> i <code>UPSTREAM-CHANGES.md</code> w repozytorium projektu.</p>
+
+      <h2>Dokumentacja Spektrafilm</h2>
+      <ul>
+        <li><a href="https://github.com/andreavolpato/spektrafilm">Repozytorium Spektrafilm</a>: opis modelu i parametrów.</li>
+        <li><a href="https://spektrafilm.114c.de/">Strona wersji OFX</a> oraz <a href="https://spektrafilm.114c.de/technical">notatki techniczne</a> i <a href="https://spektrafilm.114c.de/changelog">lista zmian</a>.</li>
+        <li><a href="https://jo.dreggn.org/vkdt/src/pipe/modules/filmsim/readme.html">Moduł filmsim w vkdt</a>: fizyczne znaczenie parametrów.</li>
+        <li><a href="https://discuss.pixls.us/c/software/spektrafilm/">Forum Spektrafilm na pixls.us</a>, w tym wątki o kontraście i nasyceniu, o ziarnie, o kliszach T i D oraz wątek z presetami społeczności.</li>
+        <li><a href="https://artraweditor.github.io/SpectralFilmSimHowto">Poradnik dla ART</a>: instalacja i most LUT.</li>
+      </ul>
+
+      <h2>Karty producentów</h2>
+      <p>Opisy charakteru klisz i papierów oznaczone „według producenta” pochodzą z kart technicznych i stron producentów, przede wszystkim:</p>
+      <ul>
+        <li>Kodak: Portra 160, 400 i 800 (z krzywymi Push), Ektar 100, Gold 200, Ultramax 400, Ektachrome E100, Kodachrome 64, Vision3 50D, 250D, 200T i 500T, Verita 200D, Vision 2383, Vision Premier 2393, Portra/Supra Endura, Endura Premier, Ektacolor Edge.</li>
+        <li>Fujifilm: Professional Data Guide (Velvia 100, Velvia 100F, Provia 100F, Superia X-Tra 400, Pro 400H), karty Pro 400H, Velvia 100F i C200, broszura Crystal Archive Type II.</li>
+      </ul>
+      <p>Część opisów (Ultra Endura, Eterna 250D, C200) znamy tylko z krótkich fragmentów stron producenta. Opisów Vision2 i Ultramax 800 nie udało się pobrać.</p>
+
+      <h2>Pomiary w tym manualu</h2>
+      <p>Efekty opisane jako „w symulacji” zmierzono na renderach panelu (wersje z 19–21 listopada 2026): kontrast (zakres tonów 5–95%), nasycenie (średnia chroma OKLab), barwa (różnica kanałów R i B), czerń (1. percentyl jasności) oraz jasność i rozrzut tonów najjaśniejszych i najciemniejszych 5% kadru. Liczby zależą od zdjęcia, więc manual podaje kierunek każdej zmiany zamiast wartości z konkretnego zdjęcia; na Twoich zdjęciach siła efektu będzie inna. Ilustracje w tym wydaniu są renderami przykładowych zdjęć wymienionych niżej.</p>
+
+      <h2>Przykładowe zdjęcia</h2>
+      <p>Większość przykładowych zdjęć w tym manualu to wolne zdjęcia udostępnione na licencji CC0 1.0 (przekazanie do domeny publicznej) na discuss.pixls.us:</p>
+      <ul>
+        <li>Dwa zdjęcia wrzosowiska, autor Kees Guequierre, z wątku <a href="https://discuss.pixls.us/t/playraw-heath/13804">[PlayRaw] Heath</a>. CC0 1.0.</li>
+        <li>Arkady w Rzymie, autor: użytkownik discuss.pixls.us widoczny jako anon42681393, z wątku <a href="https://discuss.pixls.us/t/in-the-style-of-giorgio-de-chirico-rome-2017/35611">In the style of Giorgio de Chirico, Rome 2017</a>. CC0 1.0.</li>
+      </ul>
+      <p>Wieś z białymi domami i palmami (w rozdziałach <a href="02-szybki-start.html">Szybki start</a>, <a href="04-klisze-papiery.html">Klisze i papiery</a>, <a href="05-ekspozycja-kontrast.html">Ekspozycja i kontrast</a>, <a href="06-kolor.html">Kolor</a> i <a href="12-przepisy.html">Przepisy</a>) to zdjęcie autora tego projektu, który ma do niego prawa autorskie. Nie obejmują go licencje projektu i nie wolno go wykorzystywać bez zgody autora.</p>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

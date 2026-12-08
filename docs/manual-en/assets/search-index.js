@@ -217,6 +217,12 @@ window.MANUAL_INDEX = [
 "k": ""
 },
 {
+"t": "Community stocks",
+"u": "04-films-and-papers.html#community",
+"s": "Films and papers",
+"k": ""
+},
+{
 "t": "Proven pairings",
 "u": "04-films-and-papers.html#proven-pairings",
 "s": "Films and papers",

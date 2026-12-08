@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  var MANUAL_VERSION = "release 1.2.4 (22 November 2026): panel NativePanel 5203C9FC, renderer 86F83C1E";
+  var MANUAL_VERSION = "release 1.8.0 (4 December 2026): panel NativePanel 01CE0176, renderer 066CCE21, and the experimental panels for Capture One 16.9.2 and Capture One 22";
 
   var CHAPTERS = [
     { file: "index.html", num: "", title: "Start", blurb: "Who the manual is for and how to read it" },

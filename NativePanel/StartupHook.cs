@@ -167,6 +167,10 @@ internal static class StartupHook
             boundDocument = document;
             boundDatabase = database;
             window = form;
+#if CAPTURE_ONE_15
+            // A tester saw Capture One 22 frozen after leaving it idle; log such freezes (UiHangWatchdog).
+            UiHangWatchdog.Start(form, System.Windows.Threading.Dispatcher.CurrentDispatcher);
+#endif
             hosted = SpektraFilmTool.Create(form, bus, document, database);
             // The menu-level AddTool helper also emits a tour event and expects
             // a factory-registered caption. Add the hosted control to its area.
@@ -213,7 +217,14 @@ internal static class StartupHook
                 exportHook = new ExportHook(form, editMultiple => attached.IsActiveForExport(editMultiple),
                     editMultiple => attached.ExportAsync(exportHook?.Dialog, editMultiple),
                     () => HostRecipeWriter.Unavailable is not null);
+#if CAPTURE_ONE_15
+                // Said once in the panel, as for other options this Capture One does not support.
+                attached.SetExportBridgeStatus("Experimental panel for Capture One 22: Export saves Spektrafilm files with a save "
+                    + "dialog, at the selected recipe's size and format. Writing through export recipes (their folders, names, "
+                    + "metadata, watermark and output sharpening) needs Capture One 16.9.");
+#else
                 attached.SetExportBridgeStatus(null);
+#endif
             }
             catch (Exception error)
             {
@@ -228,8 +239,16 @@ internal static class StartupHook
         candidate is InspectorPaletteTabViewModel native && native.GetType() == typeof(InspectorPaletteTabViewModel)
         && native.Text == ProductName && CustomTabIds.Contains(native.Name, StringComparer.Ordinal) && !native.AllTools.Any();
 
+#if CAPTURE_ONE_15
+    // Capture One 15.4's tab takes no message bus.
+#pragma warning disable CS9113 // the bus is kept for the same call as on Capture One 16.9
+    private sealed class FilmToolsTab(string id, IMessageBus bus, ICaptureOneDocument document)
+        : InspectorPaletteTabViewModel(id, ProductName, document)
+#pragma warning restore CS9113
+#else
     private sealed class FilmToolsTab(string id, IMessageBus bus, ICaptureOneDocument document)
         : InspectorPaletteTabViewModel(id, bus, ProductName, document)
+#endif
     {
         private static readonly FilmstripTabInfoFactory FilmstripFactory = new();
 
@@ -240,11 +259,17 @@ internal static class StartupHook
     {
         private readonly InspectorPaletteTabInfoFactory nativeFactory = new();
 
+#if CAPTURE_ONE_15
+        // Capture One 15.4 returns the tab's text and images through a read-only interface.
+        public IInspectorPaletteTabInfo Create(string name) => new InspectorPaletteTabInfo(nativeFactory.Create(name).Text,
+            DrawFilmstrip(Color.FromRgb(196, 196, 196)), DrawFilmstrip(Color.FromRgb(253, 137, 20)));
+#else
         public InspectorPaletteTabInfo Create(string name) => nativeFactory.Create(name) with
         {
             Image = DrawFilmstrip(Color.FromRgb(196, 196, 196)),
             CheckedImage = DrawFilmstrip(Color.FromRgb(253, 137, 20)),
         };
+#endif
 
         private static ImageSource DrawFilmstrip(Color color)
         {

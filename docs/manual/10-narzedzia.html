@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narzędzia pracy | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/10-tools.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Narzędzia pracy</h1>
+      <p class="lede">Ustawienia Spektrafilm są zapisywane osobno dla każdego wariantu, poza ustawieniami Capture One. Dlatego panel ma własne cofanie, wersje, presety, kopiowanie i porównania.</p>
+
+      <h2 id="gdzie-widac-efekt">Gdzie widać efekt</h2>
+      <p>Spektrafilm rysuje swój obraz tylko w głównym Viewerze Capture One, nałożony na wybrane zdjęcie. Reszta programu nadal pokazuje wywołanie C1.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Miejsce w C1</th><th>Co pokazuje</th></tr></thead>
+          <tbody>
+            <tr><td>Główny Viewer, jedno zdjęcie</td><td>Obraz z filmem.</td></tr>
+            <tr><td>Viewer z kilkoma zdjęciami naraz</td><td>Podgląd Spektrafilm jest wstrzymany; panel prosi o pokazanie jednego zdjęcia.</td></tr>
+            <tr><td>Miniatury w przeglądarce</td><td>Wywołanie C1, bez filmu.</td></tr>
+            <tr><td>Histogram i ostrzeżenia ekspozycji C1</td><td>Wywołanie C1, bez filmu. Tony odbitki sprawdzaj w oknie <span class="ui">Scopes…</span>.</td></tr>
+            <tr><td>Podgląd w oknie eksportu C1</td><td>Wywołanie C1, bez filmu. Efekt jest w zapisanym pliku.</td></tr>
+            <tr><td>Wyeksportowany plik</td><td>Obraz z filmem, jeśli wariant ma włączony Spektrafilm (<a href="11-eksport.html">rozdział 11</a>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Gdy główny Viewer jest ukryty, panel czeka i nie renderuje.</p>
+
+      <h2 id="stan-podgladu">Stan podglądu</h2>
+      <p>Linia pod suwakiem <span class="ui">Look strength</span> mówi, co panel właśnie pokazuje albo na co czeka.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tekst</th><th>Znaczenie</th></tr></thead>
+          <tbody>
+            <tr><td>Live Viewer · 8019 × 5152</td><td>W Viewerze jest pełna, aktualna klatka w podanym rozmiarze.</td></tr>
+            <tr><td>Interactive preview · 1740 × 2560</td><td>Tymczasowa, mniejsza klatka: podczas przeciągania suwaka w rozmiarze <span class="ui">Drag preview resolution</span>, a po zmianie albo puszczeniu suwaka w rozdzielczości ekranu (1600–2560 px), czyli ostra przy bieżącym powiększeniu. Zaraz zastąpi ją pełna.</td></tr>
+            <tr><td>Rendering at native resolution… / Rendering Viewer preview…</td><td>Trwa liczenie pełnej klatki.</td></tr>
+            <tr><td>Loading native resolution</td><td>Capture One wywołuje zdjęcie w pełnej rozdzielczości dla panelu. W tym czasie widać szybką klatkę z gotowego podglądu Capture One: po wybraniu innego zdjęcia i po każdej zmianie ustawień w samym Capture One.</td></tr>
+            <tr><td>Waiting for Capture One to build the source preview…</td><td>Panel czeka, aż C1 przygotuje obraz źródłowy, np. tuż po wybraniu zdjęcia.</td></tr>
+            <tr><td>Source preview · …</td><td>Włączone <span class="ui">Show source</span>: widzisz obraz z C1 bez filmu.</td></tr>
+            <tr><td>Show one image in the main Viewer.</td><td>W Viewerze jest kilka zdjęć naraz. Przełącz na widok jednego zdjęcia.</td></tr>
+            <tr><td>Show the main Viewer to see the live preview.</td><td>Główny Viewer jest ukryty.</td></tr>
+            <tr><td>Waiting for a visible image in the main Viewer.</td><td>Viewer jeszcze nie pokazał zdjęcia; zwykle trwa to chwilę.</td></tr>
+            <tr><td>Reading the Windows monitor color profile; Viewer temporarily uses sRGB.</td><td>Panel wczytuje profil monitora. Do tego czasu kolory podglądu mogą się minimalnie różnić.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="obsluga-panelu">Obsługa suwaków i panelu</h2>
+      <ul>
+        <li><strong>Powrót do wartości domyślnej:</strong> dwukrotne kliknięcie nazwy suwaka albo samego suwaka.</li>
+        <li><strong>Dokładna wartość:</strong> kliknij pole liczby po prawej, wpisz wartość i zatwierdź. Tak ustawisz wartości, których suwak nie trafia, np. <span class="ui">Filter strength</span> 0,3.</li>
+        <li><strong>Ucięte nazwy:</strong> od panelu z 21 listopada 2026 (16:25) kolumna nazw suwaków mieści najdłuższą nazwę, o ile suwak zachowa co najmniej połowę szerokości. Przy panelu szerokim na 380 px i więcej wszystkie nazwy są pełne; w węższym skracają się najdłuższe („Scanner MTF50 (lp/…”). Poszerz wtedy kolumnę narzędzi albo odepnij panel.</li>
+        <li><strong>Pływające okno:</strong> menu z trzema kropkami w nagłówku panelu ma polecenie <span class="ui">Float Tool</span>. Panel otwiera się wtedy w osobnym oknie, które można poszerzyć i przenieść na drugi monitor.</li>
+        <li><strong>Sekcje:</strong> kliknięcie nagłówka zwija i rozwija sekcję. Sekcje zagnieżdżone, np. <span class="ui">Scanning</span> czy <span class="ui">Spektrafilm grain</span>, są wewnątrz <span class="ui">Spektrafilm optics</span>.</li>
+        <li><strong>Szare kontrolki</strong> nie działają w bieżącym trybie albo czekają na inną opcję. Zapisane wartości zostają i wrócą, gdy kontrolka znów będzie aktywna.</li>
+      </ul>
+
+      <h2>Cofanie</h2>
+      <div class="control">
+        <h3>Undo, Redo</h3>
+        <p class="path">Pod „Enable Spektrafilm”</p>
+        <p>Cofają i ponawiają zmiany Spektrafilm na bieżącym zdjęciu. Skróty <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd> i <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> działają, gdy panel ma fokus, czyli po kliknięciu w panel. Po kliknięciu w zdjęcie Ctrl+Z wraca do Capture One.</p>
+        <ul>
+          <li>Każde zdjęcie ma własną historię, do 200 kroków, do zamknięcia katalogu albo Capture One.</li>
+          <li>Zmiany szybsze niż 0,8 s, na przykład ciągłe przeciągnięcie suwaka, to jeden krok. Przerwa w przeciąganiu tworzy nowy krok.</li>
+          <li>Defaults, wczytanie presetu, przywrócenie wersji, „Use recommended input” i „Apply copied look” to osobne kroki.</li>
+          <li>Cofanie przywraca cały wygląd: klisze, papier, optykę, włącznik i suwaki ziarna C1. Ziarna C1 już zapisanego w wariancie nie rusza; to cofa zwykłe Ctrl+Z w C1.</li>
+        </ul>
+        <h5>Pułapki</h5>
+        <p>Zwykłe Ctrl+Z w C1 nie cofa Spektrafilm. Gdy przed chwilą wybrałeś inne zdjęcie, pierwsze Undo tylko o tym informuje, żeby nie zmienić zdjęcia, którego jeszcze nie widziałeś.</p>
+      </div>
+
+      <h2>Wersje wyglądu</h2>
+      <div class="control">
+        <h3>Save look version…, Restore look version…</h3>
+        <p class="path">Look versions and copying (zwijana sekcja pod Defaults)</p>
+        <p>Wersja to nazwany zapis całego wyglądu bieżącego zdjęcia, trwały między sesjami. <span class="ui">Save look version…</span> pyta o nazwę. <span class="ui">Restore look version…</span> pokazuje listę wersji z datą i przed przywróceniem zapisuje bieżący wygląd jako wersję „Before restoring …”, więc nic nie ginie.</p>
+        <p>Panel sam zapisuje wersję przed działaniami, które zastępują cały wygląd: <span class="ui">Defaults</span> („Before defaults”), <span class="ui">Load preset…</span> („Before loading preset …”), <span class="ui">Use recommended input</span> i <span class="ui">Apply copied look to selected</span>.</p>
+        <h5>Kiedy używać</h5>
+        <p>Przed eksperymentem, który może nie wyjść. Do porównania kilku wariantów na jednym zdjęciu, gdy nie chcesz klonów w C1.</p>
+      </div>
+      <div class="control">
+        <h3>Defaults</h3>
+        <p class="path">Pod ustawieniami Viewera</p>
+        <p>Ustawia nowy, domyślny wygląd: Portra 400 na Portra Endura, neutralne wejście ProPhoto, automatyczny pomiar, bez ziarna i efektów. Poprzedni wygląd zostaje zapisany jako wersja „Before defaults” i można go też cofnąć przez Undo; panel nie wyświetla o tym komunikatu. Ustawienia Viewera się nie zmieniają. Pod przyciskiem jest wiersz <span class="ui">Automatic film exposure</span> z listą <span class="ui">Metering</span> (<a href="05-ekspozycja-kontrast.html">rozdział 5</a>), a niżej zwijana sekcja <span class="ui">Look versions and copying</span>.</p>
+      </div>
+
+      <h2>Kopiowanie i presety</h2>
+      <div class="control">
+        <h3>Copy look, Apply copied look to selected</h3>
+        <p class="path">Look versions and copying (zwijana sekcja pod Defaults)</p>
+        <ol class="steps">
+          <li>Na zdjęciu z gotowym wyglądem kliknij <span class="ui">Copy look</span>.</li>
+          <li>Zaznacz w C1 jedno albo kilka zdjęć.</li>
+          <li>Kliknij <span class="ui">Apply copied look to selected</span>. Każde zdjęcie dostaje najpierw wersję „Before applying copied look”.</li>
+        </ol>
+        <h5>Pułapki</h5>
+        <p>Klon wariantu zrobiony w C1 nie dziedziczy wyglądu Spektrafilm: wygląd jest przypisany do wariantu, więc nowy klon zaczyna od ustawień domyślnych. Skopiuj wygląd przez <span class="ui">Copy look</span>. Sprawdzone w teście: po zmianie kliszy i <span class="ui">Film exposure</span> klon wariantu pokazał w panelu Defaults (Portra 400, 0 EV), a oryginał zachował swój wygląd.</p>
+        <p>Zwykłe Copy/Apply Adjustments w C1 nie przenosi ustawień Spektrafilm. Przy włączonym automatycznym pomiarze każde zdjęcie jest mierzone osobno, więc <span class="ui">Film exposure</span> działa jak przesunięcie i jasność w serii zwykle trzyma się dobrze.</p>
+      </div>
+      <div class="control">
+        <h3>Save preset…, Load preset…</h3>
+        <p class="path">Presets and LUT export</p>
+        <p>Preset to plik <code>.spektra.json</code> z całym wyglądem: kliszą, papierem, wszystkimi suwakami i optyką. Służy do budowania własnej biblioteki wyglądów i przenoszenia ich między katalogami C1. <span class="ui">Load preset…</span> zapisuje najpierw bieżący wygląd jako wersję. Gdy zapisu wersji nie da się wykonać, wygląd zostaje bez zmian.</p>
+        <h5>Pułapki</h5>
+        <p>Wyglądy są przypisane do ścieżki katalogu albo sesji. Po przeniesieniu, zmianie nazwy katalogu albo otwarciu go na innym komputerze panel ich nie znajdzie. Przed przeniesieniem zapisz ważne wyglądy jako presety.</p>
+        <p>Preset z kliszą albo papierem, którego nie ma w panelu, zostanie odrzucony z komunikatem. Wyglądy zapisane wcześniejszym, drugim silnikiem przetwarzania, który już usunięto, nie są obsługiwane.</p>
+      </div>
+
+      <h2>Porównania i podgląd</h2>
+      <div class="control">
+        <h3>Show source</h3>
+        <p class="path">Pod suwakiem Look strength</p>
+        <p>Pokazuje w Viewerze obraz z C1 przygotowany dla symulacji (po <span class="ui">Input preparation</span>), bez filmu. Przydaje się do szybkiego „przed i po”. Ustawienie działa do końca sesji i nie jest częścią wyglądu.</p>
+      </div>
+      <div class="control">
+        <h3>Pin reference, Compare reference…, Clear reference</h3>
+        <p class="path">Pod suwakiem Look strength</p>
+        <p><span class="ui">Pin reference</span> zapamiętuje bieżącą klatkę Viewera, także z innego zdjęcia. <span class="ui">Compare reference…</span> otwiera okno porównania z trybami <span class="ui">Side by side</span>, <span class="ui">Vertical wipe</span>, <span class="ui">Reference only</span> i <span class="ui">Current only</span>; okno śledzi bieżący Viewer. <span class="ui">Clear reference</span> usuwa zapamiętaną klatkę.</p>
+        <h5>Kiedy używać</h5>
+        <p>Porównanie dwóch papierów, dwóch wartości kontrastu albo dopasowanie wyglądu zdjęcia do innego zdjęcia z serii.</p>
+      </div>
+      <div class="control">
+        <h3>Scopes…</h3>
+        <p class="path">Pod suwakiem Look strength</p>
+        <p>Otwiera okno z histogramem RGB, przebiegiem (waveform) i wektoroskopem dla bieżącej klatki Spektrafilm, w wartościach sRGB 0–255. Opcje: <span class="ui">Luma waveform</span> (przebieg jasności) i <span class="ui">Log histogram</span> (skala logarytmiczna). Liczby pikseli 0 i 255 opisują tę 8-bitową klatkę, a nie obcięcie w RAW-ie.</p>
+      </div>
+      <div class="control">
+        <h3>Exposure strips…</h3>
+        <p class="path">Presets and LUT export</p>
+        <p>Pasek próbny jak w ciemni: renderuje 3 albo 5 wersji zdjęcia z różnym <span class="ui">Film exposure</span>, co 1/3, 1/2 albo 1 EV, jako pełne klatki albo jako pasek próbny. Wybraną ekspozycję przenosisz do wyglądu przyciskiem <span class="ui">Apply selected exposure</span>.</p>
+        <h5>Kiedy używać</h5>
+        <p>Na początku pracy z trudnym zdjęciem, gdy nie wiesz, w którą stronę iść z naświetleniem.</p>
+      </div>
+      <div class="control">
+        <h3>Save preview PNG…</h3>
+        <p class="path">Pod suwakiem Look strength</p>
+        <p>Zapisuje bieżącą klatkę Viewera jako PNG w sRGB, w rozdzielczości podglądu. Do szybkiego podzielenia się podglądem; do właściwych plików używaj eksportu. Panel nie pozwoli nadpisać oryginalnego zdjęcia.</p>
+      </div>
+
+      <h2>Viewer</h2>
+      <div class="control">
+        <h3>Viewer resolution</h3>
+        <p class="path">Pod przyciskami podglądu</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>Auto (follows Viewer zoom), Native resolution, 4096, 3072, 2560, 2048, 1600, 1200, 900, 720 px</dd></div><div><dt>Domyślnie</dt><dd>Auto</dd></div></dl>
+        <p>Rozdzielczość pełnej klatki w Viewerze. Ustawienie wspólne dla wszystkich zdjęć, nie jest częścią wyglądu i nie wpływa na eksport.</p>
+        <p><strong>Auto (follows Viewer zoom)</strong> liczy klatkę w rozmiarze, jaki zdjęcie zajmuje na ekranie (1600, 2048 albo 2560 px), więc po zmianie ustawień gotowy obraz pojawia się po ok. 0,1 s zamiast po ok. 1 s. Gdy powiększysz Viewer ponad ten rozmiar, panel po chwili dolicza pełną rozdzielczość. Gdy widać mniej niż połowę zdjęcia (np. przy powiększeniu 100%), liczy w pełnej rozdzielczości tylko widoczny fragment z zapasem, na klatce w rozmiarze ekranu, co jest szybsze niż całe zdjęcie; przesunięcie poza zapas dolicza nowy fragment, gdy Viewer się zatrzyma. Piksele są takie same jak w klatce w pełnej rozdzielczości. Po pomniejszeniu nic się nie przelicza; następna zmiana wraca do rozmiaru ekranu. Capture One wywołuje zdjęcie raz, tak jak przy Native.</p>
+        <h5>Kiedy używać</h5>
+        <p>Auto do zwykłej pracy: szybko przy widoku całego zdjęcia, pełna rozdzielczość po powiększeniu. Native resolution, gdy chcesz mieć pełną klatkę zawsze gotową, na przykład przy częstym skakaniu między widokiem całości a 100%. Stałe 2048–3072 px, gdy pełna rozdzielczość nie jest potrzebna wcale. Przy Grain synthesis i zdjęciach powyżej 32 MP wybierz mniejszą stałą rozdzielczość; w Auto podgląd działa przy widoku całego zdjęcia, ale po powiększeniu do pełnej rozdzielczości panel pokaże błąd limitu.</p>
+        <h5>Pułapki</h5>
+        <p>W Auto ziarno i ostrość oceniaj po powiększeniu: w rozmiarze ekranu ziarno jest uśrednione. <span class="ui">Save preview PNG…</span> zapisuje klatkę pod powiększonym fragmentem, czyli w Auto zwykle w rozmiarze ekranu.</p>
+      </div>
+      <div class="control">
+        <h3>Drag preview resolution</h3>
+        <p class="path">Pod przyciskami podglądu</p>
+        <dl class="facts"><div><dt>Opcje</dt><dd>Off, 720, 1200, 1600, 2048, 2560 px</dd></div><div><dt>Domyślnie</dt><dd>1600 px</dd></div></dl>
+        <p>Tymczasowa, szybsza klatka podczas przeciągania suwaków przy dużym podglądzie. Po puszczeniu suwaka albo po pojedynczej zmianie panel pokazuje najpierw klatkę w rozdzielczości ekranu, a potem pełną. Off wyłącza tymczasowe klatki: podgląd odświeża się dopiero po zakończeniu zmiany. Ustawienie wspólne dla wszystkich zdjęć.</p>
+      </div>
+
+      <h2 id="monitor">Monitor i kolor podglądu</h2>
+      <p>Podgląd Spektrafilm jest liczony w sRGB, a potem przeliczany na profil Twojego monitora z ustawień Windows, tak jak robi to Capture One. Na monitorze o szerokim gamucie zobaczysz więc poprawne kolory sRGB, a nie przesycone.</p>
+      <ul>
+        <li>Podgląd nie pokazuje barw spoza sRGB, nawet gdy eksportujesz do szerszej przestrzeni (<a href="11-eksport.html">rozdział 11</a>).</li>
+        <li>Gdy w Windows włączony jest tryb HDR albo automatyczne zarządzanie kolorem (Advanced Color), panel oddaje kolor systemowi i pokazuje o tym informację. Ten tryb nie był porównywany pomiarem z trybem profilu ICC.</li>
+        <li>Zgodność podglądu z ekranem nie została jeszcze potwierdzona pomiarem kolorymetrem. Do oceny krytycznej kolorystycznie porównaj eksport w programie, któremu ufasz.</li>
+        <li><span class="ui">Save preview PNG…</span> zapisuje podgląd w sRGB z osadzonym profilem sRGB.</li>
+      </ul>
+
+      <h2 id="wydajnosc">Wydajność</h2>
+      <p>Orientacyjne czasy na karcie RTX 4090 dla zdjęcia 50 MP: podczas przeciągania suwaka ok. 20 klatek na sekundę, gotowa klatka w rozdzielczości ekranu po ok. 0,1 s od zmiany. Przy <span class="ui">Viewer resolution</span> = Auto to już klatka końcowa; przy Native resolution albo po powiększeniu pełna klatka dochodzi po ok. 1 s. Po zmianie zdjęcia pierwszy obraz z kliszą pojawia się po ok. 0,2–0,3 s (jest liczony z gotowego podglądu Capture One, więc przez chwilę jest mniej ostry), a pełna klatka po ok. 2–3 s. Po zmianie ustawień w samym Capture One (ekspozycja, balans bieli) obraz z kliszą odświeża się po ok. 0,2–0,3 s, a podczas przeciągania suwaka Capture One kilkanaście razy na sekundę; gotowa klatka przychodzi po ok. 1,3–2,3 s od zatrzymania suwaka. Po starcie C1 pełna klatka pojawia się po ok. 4 s.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Co spowalnia</th><th>Co zrobić</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">Viewer resolution</span> = Native resolution przy dużych plikach</td><td>Wróć do Auto (ustawienie domyślne): klatka końcowa w rozmiarze ekranu po ok. 0,1 s, pełna rozdzielczość po powiększeniu.</td></tr>
+            <tr><td>Grain synthesis</td><td>Włącz <span class="ui">Draft synthesis preview</span> albo ustawiaj wygląd na modelu Production i przełącz model na końcu.</td></tr>
+            <tr><td>Efekty przestrzenne: halacja, dyfuzja, szeroki zasięg sprzęgaczy</td><td>Ustaw najpierw klisze, ekspozycję i kontrast, a optykę dodaj na końcu.</td></tr>
+            <tr><td>Szarpanie przy przeciąganiu</td><td>Zmniejsz <span class="ui">Drag preview resolution</span>: przy 1200–1600 px obraz nadąża za suwakiem wyraźnie lepiej niż przy 2560 px.</td></tr>
+            <tr><td>Wolne przełączanie zdjęć</td><td>Pierwszy obraz przychodzi szybko z podglądu Capture One; na pełną rozdzielczość trzeba poczekać, bo większość tego czasu to wywołanie zdjęcia przez Capture One, na które panel nie ma wpływu. Zdjęcie bez gotowego podglądu C1 nie dostaje szybkiej klatki.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Jakość eksportu nie zależy od tych ustawień: eksport zawsze liczy pełną jakość.</p>
+
+      <h2>Teksty pod suwakami</h2>
+      <p>Panel pokazuje pod kontrolkami krótkie informacje, gdy coś nie działa albo działa inaczej, niż sugeruje nazwa. Najczęstsze:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Komunikat</th><th>Znaczenie</th></tr></thead>
+          <tbody>
+            <tr><td>This look uses Capture One development as input…</td><td>Wejście z krzywą C1: kontrast się podwaja. Kliknij <span class="ui">Use recommended input</span>.</td></tr>
+            <tr><td>This look uses sRGB input…</td><td>Wąskie wejście obcina nasycone kolory. Kliknij <span class="ui">Use recommended input</span>.</td></tr>
+            <tr><td>Halation and scatter are off (amount 0)…</td><td>Podnieś siłę halacji albo rozproszenia, aby odblokować ich suwaki.</td></tr>
+            <tr><td>Select a filter to enable diffusion…</td><td>Filtr dyfuzyjny jest Off, suwaki czekają.</td></tr>
+            <tr><td>Grain model is Off…</td><td>Wybierz model ziarna.</td></tr>
+            <tr><td>Ostrzeżenie DIR</td><td>Siła sprzęgaczy powyżej 1,5 może odwracać tony (<a href="06-kolor.html">rozdział 6</a>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

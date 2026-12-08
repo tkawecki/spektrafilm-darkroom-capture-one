@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uruchamianie i dane | Spektrafilm Darkroom</title>
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Przejdź do treści</a>
+<div class="frame">
+  <div class="sidebar"><noscript><a href="index.html">Spis rozdziałów</a></noscript></div>
+  <div class="content-wrap">
+    <main id="content">
+      <p class="lang-switch"><a href="../manual-en/16-running-and-data.html" hreflang="en" lang="en">English version</a></p>
+      <div class="test-strip"></div>
+
+      <h1>Uruchamianie i dane</h1>
+      <p class="lede">Spektrafilm nie jest zwykłą wtyczką Capture One. Panel pojawia się tylko wtedy, gdy C1 wystartuje przez specjalny skrót. Ten rozdział opisuje start, miejsce przechowywania wyglądów, kopie zapasowe i to, co zrobić po aktualizacji albo na innym komputerze.</p>
+
+      <h2>Uruchamianie</h2>
+      <ol class="steps">
+        <li>Zamknij wszystkie okna Capture One. Launcher odmówi startu, gdy jakiś C1 już działa.</li>
+        <li>Uruchom skrót <strong>Spektrafilm Darkroom for Capture One</strong> z pulpitu.</li>
+        <li>W pierwszym oknie wskaż katalog albo sesję (<code>.cocatalogdb</code> lub <code>.cosessiondb</code>).</li>
+        <li>Capture One startuje z panelem w zakładce <span class="ui">SPEKTR…</span>. Kolejne katalogi i sesje otwierasz już zwyczajnie, przez File › Open albo Open Recent; panel przełącza się na nie w ciągu około sekundy.</li>
+      </ol>
+      <aside class="note pitfall">
+        <span class="note-title">Pułapka: zwykły skrót Capture One</span>
+        <p>C1 uruchomiony zwykłym skrótem nie ma panelu. Zdjęcia wyglądają wtedy jak bez Spektrafilm, a eksport zapisuje pliki <strong>bez filmu</strong>. Twoje wyglądy nie giną: wrócą po starcie przez skrót Spektrafilm.</p>
+      </aside>
+      <p>Przy każdym starcie launcher sprawdza, czy zainstalowany Capture One to wersja, dla której panel był testowany (16.9.0.3894), oraz czy pliki panelu i renderera są na miejscu. Dla Capture One 16.9.2.3976 i Capture One 22 (15.4.2.10) wydanie ma panele eksperymentalne, zbudowane dla tych wersji, ale w nich nietestowane: launcher mówi o tym przed startem. W Capture One 22 eksport pyta o miejsce zapisu zamiast zapisywać przez receptury eksportu.</p>
+
+      <h2>Gdzie są Twoje dane</h2>
+      <p>Wszystko, co zapisuje panel, leży w folderze <code>%LOCALAPPDATA%\FilmToolsForCaptureOne</code> (wklej tę ścieżkę w pasek adresu Eksploratora). Nic z tego nie trafia do pliku katalogu C1 ani do plików obok zdjęć.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Folder lub plik</th><th>Zawartość</th></tr></thead>
+          <tbody>
+            <tr><td><code>Variant looks</code></td><td>Wygląd każdego wariantu (jeden plik na wariant) i jego wersje, w podfolderze przypisanym do ścieżki katalogu albo sesji.</td></tr>
+            <tr><td><code>Look backups</code></td><td>Kopie wszystkich wyglądów i preferencji panelu, robione przy starcie przez launcher. Pięć ostatnich, każda jako jeden ZIP. Kopia identyczna z poprzednią nie jest powtarzana.</td></tr>
+            <tr><td><code>Catalog backups</code></td><td>Kopie bazy katalogu albo sesji, robione przy starcie. Pięć ostatnich dla każdego katalogu.</td></tr>
+            <tr><td><code>Look recovery</code></td><td>Kopie awaryjne: zmiana, której nie udało się zapisać, oraz zachowane oryginały wyglądów, których panel nie mógł wczytać.</td></tr>
+            <tr><td><code>Panel preferences.json</code></td><td>Ustawienia wspólne dla wszystkich zdjęć: <span class="ui">Viewer resolution</span>, <span class="ui">Drag preview resolution</span>, <span class="ui">Draft synthesis preview</span>.</td></tr>
+            <tr><td><code>Paper textures</code></td><td>Tekstury papieru zaimportowane w edytorze papieru.</td></tr>
+            <tr><td><code>panel.log</code></td><td>Dziennik panelu. Przydaje się przy zgłaszaniu problemu: zawiera komunikaty błędów i czasy renderowania. Gdy przekroczy 16 MB, dostaje nazwę <code>panel.log.1</code> (zastępuje poprzedni taki plik), a panel zaczyna nowy dziennik.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Presety (<code>.spektra.json</code>) i eksportowane pliki leżą tam, gdzie je zapiszesz.</p>
+
+      <h2>Kopie zapasowe i odzyskiwanie</h2>
+      <ul>
+        <li><strong>Pomyłka w bieżącej sesji:</strong> <span class="ui">Undo</span> albo <span class="ui">Restore look version…</span> (<a href="10-narzedzia.html">rozdział 10</a>).</li>
+        <li><strong>Wygląd zepsuty wcześniej:</strong> wersje zapisane automatycznie („Before defaults”, „Before loading preset …”, „Before applying copied look”) są trwałe i dostępne przez <span class="ui">Restore look version…</span>.</li>
+        <li><strong>Utrata wielu wyglądów:</strong> przy zamkniętym C1 rozpakuj najnowszy ZIP z <code>Look backups</code> do folderu <code>FilmToolsForCaptureOne</code>, zastępując folder <code>Variant looks</code>. Wcześniej skopiuj obecny folder w bezpieczne miejsce.</li>
+        <li><strong>Własna kopia:</strong> wystarczy skopiować cały folder <code>FilmToolsForCaptureOne</code> oraz swoje presety.</li>
+      </ul>
+
+      <h2>Przenoszenie katalogu i inny komputer</h2>
+      <p>Wyglądy są przypisane do pełnej ścieżki katalogu albo sesji. Po przeniesieniu albo zmianie nazwy katalogu (także gdy zmieni się litera dysku) panel potraktuje go jak nowy i pokaże ustawienia domyślne. Stare wyglądy nadal leżą w <code>Variant looks</code>, ale pod dawną ścieżką.</p>
+      <p>Gdy zaznaczysz zdjęcie, które w nowym miejscu nie ma wyglądu, a pod dawną ścieżką ma, panel to zgłasza i pokazuje przycisk <span class="ui">Copy looks from the moved catalog</span>. Przycisk kopiuje do nowego katalogu wszystkie wyglądy, wersje i zapisy ziarna dla <span class="ui">Restore grain</span> ze starego katalogu. Nigdy nie zastępuje wyglądu, który zrobiłeś już w nowym miejscu, a stary folder zostaje bez zmian. Panel rozpoznaje stary folder wtedy, gdy pliku katalogu nie ma już pod dawną ścieżką; dla kopii katalogu, którego oryginał nadal leży na miejscu, przycisk się nie pojawia.</p>
+      <ul>
+        <li>Najprościej: nie przenoś katalogów, na których pracujesz ze Spektrafilm, albo po przeniesieniu przywróć dawną ścieżkę.</li>
+        <li>Przed przeniesieniem zapisz ważne wyglądy jako presety. Preset wczytasz na dowolnym zdjęciu, w dowolnym katalogu i na innym komputerze.</li>
+        <li>Na innym komputerze potrzebna jest ta sama instalacja Spektrafilm i ta sama wersja Capture One. Sam folder z wyglądami nie wystarczy, jeśli ścieżki katalogów są inne.</li>
+      </ul>
+
+      <h2>Aktualizacja Capture One</h2>
+      <p>Panel korzysta z wewnętrznych mechanizmów Capture One 16.9, więc aktualizacja C1 może go zepsuć. Launcher sprawdza wersję i przy nieznanej zostawia panel wyłączony.</p>
+      <ul>
+        <li>Nie aktualizuj Capture One przed sprawdzeniem, czy Spektrafilm ma wersję dla nowego wydania.</li>
+        <li>Po aktualizacji C1 działa normalnie zwykłym skrótem, tylko bez panelu. Wyglądy zostają na dysku i wrócą, gdy panel zostanie dostosowany.</li>
+      </ul>
+
+      <h2>Praca bez Spektrafilm</h2>
+      <p>Aby pracować bez filmu, uruchom C1 zwykłym skrótem albo odznacz <span class="ui">Enable Spektrafilm</span> na wybranych wariantach. Pamiętaj, że Spektrafilm jest domyślnie włączony dla każdego wariantu bez zapisanego wyglądu, więc w sesji uruchomionej przez skrót Spektrafilm także nietknięte zdjęcia mają wygląd filmowy, dopóki go nie wyłączysz.</p>
+
+      <nav class="pager" aria-label="Poprzedni i następny rozdział"></nav>
+      <p class="colophon"></p>
+    </main>
+    <aside class="page-toc" aria-label="Na tej stronie"></aside>
+  </div>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/manual.js"></script>
+</body>
+</html>

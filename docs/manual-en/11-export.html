@@ -12,6 +12,7 @@
   <div class="sidebar"><noscript><a href="index.html">Contents</a></noscript></div>
   <div class="content-wrap">
     <main id="content">
+      <p class="lang-switch"><a href="../manual/11-eksport.html" hreflang="pl" lang="pl">Wersja polska</a></p>
       <div class="test-strip"></div>
 
       <h1>Export</h1>
@@ -50,7 +51,7 @@
         <h5>What comes from the recipe</h5>
         <ul>
           <li><strong>Recipes:</strong> the same ones C1 would use, several at once if you like. Each gives its own file.</li>
-          <li><strong>Location and name:</strong> folder, subfolder and a file name from tokens (for example <code>[Image Name]</code>, the date, the recipe name), worked out by the same function as in C1. A counter in the name gives all files of one image the same number, as in C1; a cancelled list uses no numbers.</li>
+          <li><strong>Location and name:</strong> folder, subfolder and a file name from tokens (for example <code>[Image Name]</code>, the date, the recipe name), worked out by the same function as in C1. A counter in the name gives all files of one image the same number, as in C1; a cancelled list uses no numbers. The shared Job Name and shared subfolder that the C1 export window sets once for all recipes reach the file name and folder as they do in C1.</li>
           <li><strong>Format:</strong> JPEG, TIFF 8 or 16 bit, PNG, PSD and PSB, with the compression and quality from the recipe. Linear DNG is written by the panel (without the recipe's metadata and watermark).</li>
           <li><strong>ICC profile</strong> from the recipe. With sRGB and Adobe RGB, C1 only writes the panel's pixels; with any other profile (a printer, eciRGB), the panel renders in 16-bit ProPhoto RGB and C1 converts to the recipe's profile.</li>
           <li><strong>Size</strong> (scale, long edge and so on) and <strong>resolution</strong> (dpi).</li>
@@ -72,6 +73,7 @@
         <ul>
           <li>The preview in the C1 export window does not show the Spektrafilm effect; the effect is in the file.</li>
           <li><span class="ui">Original</span> recipes (a copy of the original) and Affinity recipes are not processed images, so the panel does not write them and marks them in the list.</li>
+          <li>A recipe with Include Content Credentials switched on is not written either: Spektrafilm cannot sign the file, so the list gives the reason instead of writing an unsigned file. Turn the option off in the recipe, or turn Spektrafilm off for that photo and let C1 sign its own export.</li>
           <li>C1 16.9 writes 16-bit PNG with its bytes swapped; the panel detects this and corrects the file.</li>
           <li>When no selected photo has Spektrafilm switched on, the ordinary C1 export runs. With a mixed selection, variants with Spektrafilm switched off are written with the C1 development only, through the same recipes.</li>
           <li>In a C1 version other than 16.9.0.3894, when functions it needs are missing, the panel falls back to the earlier way: it asks where to save and needs exactly one selected recipe.</li>

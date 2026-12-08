@@ -21,7 +21,7 @@ An unofficial panel for Capture One 16.9 that renders a spectral simulation of c
 ## Requirements
 
 - Windows 11, 64-bit. Windows 10 is untested.
-- Capture One **16.9.0.3894** for Windows: the tested version. **16.9.2.3976** has an experimental panel: it is built for that version and its interfaces were checked against 16.9.0, but it has not been tested in Capture One 16.9.2 yet. Try it on a copy of a catalog first and report what you find. The launcher picks the panel for your version and says so; on any other version the panel stays off, and Capture One itself works normally.
+- Capture One **16.9.0.3894** for Windows: the tested version. **16.9.2.3976** has an experimental panel: it is built for that version and its interfaces were checked against 16.9.0, but it has not been tested in Capture One 16.9.2 yet. Capture One 22 **15.4.2.10** (your own licensed copy) also has an experimental panel, built for it but not tested in Capture One 22; there, Export saves Spektrafilm files with a save dialog instead of writing through export recipes. Try experimental panels on a copy of a catalog first and report what you find. The launcher picks the panel for your version and says so; on any other version the panel stays off, and Capture One itself works normally.
 - A GPU with Vulkan 1.1 support.
 
 ## Install
@@ -38,7 +38,12 @@ The panel keeps its settings, looks and log in `%LOCALAPPDATA%\FilmToolsForCaptu
 
 [![The start page of the Spektrafilm Darkroom user manual](assets/manual-screenshot.jpg)](docs/manual-en/index.html)
 
-A full user manual in English describes every control, with example images: [docs/manual-en](docs/manual-en/index.html). It is plain HTML that works offline; open `index.html` in a browser after downloading the repository, or open `manual\index.html` in the installation folder (the release package includes it). Its example photos are the author's own photo of a village and CC0 images from discuss.pixls.us, listed in the manual's chapter "Sources and licences".
+A full user manual describes every control, with example images, in two editions with the same content and illustrations:
+
+- English: [docs/manual-en](docs/manual-en/index.html),
+- Polish (*polski*): [docs/manual](docs/manual/index.html).
+
+Each page links to the same page in the other language. It is plain HTML that works offline; open `index.html` in a browser after downloading the repository, or open `manual\index.html` (English) or `manual\pl\index.html` (Polish) in the installation folder (the release package includes both). Its example photos are the author's own photo of a village and CC0 images from discuss.pixls.us, listed in the manual's chapter "Sources and licences".
 
 ## Recommended Capture One preparation
 

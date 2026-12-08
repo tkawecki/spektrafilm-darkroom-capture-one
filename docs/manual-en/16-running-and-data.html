@@ -12,6 +12,7 @@
   <div class="sidebar"><noscript><a href="index.html">Table of contents</a></noscript></div>
   <div class="content-wrap">
     <main id="content">
+      <p class="lang-switch"><a href="../manual/16-uruchamianie.html" hreflang="pl" lang="pl">Wersja polska</a></p>
       <div class="test-strip"></div>
 
       <h1>Running and data</h1>
@@ -28,7 +29,7 @@
         <span class="note-title">Pitfall: the ordinary Capture One shortcut</span>
         <p>C1 started with the ordinary shortcut has no panel. Photos then look as if there were no Spektrafilm, and export saves files <strong>without film</strong>. Your looks are not lost: they come back when you start through the Spektrafilm shortcut.</p>
       </aside>
-      <p>At every start, the launcher checks that the installed Capture One is the version the panel was tested with (16.9.0.3894) and that the panel and renderer files are in place.</p>
+      <p>At every start, the launcher checks that the installed Capture One is the version the panel was tested with (16.9.0.3894) and that the panel and renderer files are in place. For Capture One 16.9.2.3976 and Capture One 22 (15.4.2.10) the release has experimental panels, built for those versions but not tested in them: the launcher says so before it starts. In Capture One 22, export asks where to save instead of writing through export recipes.</p>
 
       <h2>Where your data is</h2>
       <p>Everything the panel saves is in the folder <code>%LOCALAPPDATA%\FilmToolsForCaptureOne</code> (paste this path into the File Explorer address bar). None of it goes into the C1 catalog file or into files next to the photos.</p>
@@ -66,7 +67,7 @@
       </ul>
 
       <h2>Updating Capture One</h2>
-      <p>The panel uses internal mechanisms of Capture One 16.9, so a C1 update can break it. The launcher checks the version and refuses to start with an unknown one.</p>
+      <p>The panel uses internal mechanisms of Capture One 16.9, so a C1 update can break it. The launcher checks the version and keeps the panel off with an unknown one.</p>
       <ul>
         <li>Do not update Capture One before checking whether Spektrafilm has a version for the new release.</li>
         <li>After an update, C1 works normally with the ordinary shortcut, just without the panel. The looks stay on disk and come back once the panel has been adapted.</li>

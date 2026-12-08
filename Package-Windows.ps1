@@ -46,6 +46,12 @@ $manualSource = Join-Path $root 'docs\manual-en'
 $manualFiles = Get-ChildItem -LiteralPath $manualSource -Recurse -File |
     Where-Object { $_.Extension -in '.html', '.css', '.js', '.webp' }
 $files += $manualFiles | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
+# The Polish user manual is packaged as manual\pl\. It shows the English edition's images (../manual-en/img/ in the
+# repository), so only its pages, style and scripts are taken; docs\manual\img holds private renders and never ships.
+$polishManualSource = Join-Path $root 'docs\manual'
+$polishManualFiles = Get-ChildItem -LiteralPath $polishManualSource -Recurse -File |
+    Where-Object { $_.Extension -in '.html', '.css', '.js' -and $_.FullName -notmatch '[\\/]img[\\/]' }
+$files += $polishManualFiles | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
 # Licences and source of the community stocks (CC BY-SA 4.0), packaged as licenses\community\.
 $files += 'FOTUFILM_LICENSE.txt', 'SPEKTRAFILM_LICENSE.txt', 'SOURCE.md' |
     ForEach-Object { "upstream-ofx\Resources\data-community\$_" } |
@@ -65,12 +71,20 @@ try {
         if ($source.PSIsContainer -or ($source.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Expected an ordinary file at $relative"
         }
-        $destination = Join-Path $package (((($relative -replace '^docs\\manual-en\\', 'manual\') -replace
-            '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\') -replace
+        $destination = Join-Path $package ((((($relative -replace '^docs\\manual-en\\', 'manual\') -replace
+            '^docs\\manual\\', 'manual\pl\') -replace '^upstream-ofx\\Resources\\data-community\\', 'licenses\community\') -replace
             '^upstream-ofx\\Resources\\data-model5\\(luts\\)?', 'licenses\model5\') -replace
             '^upstream-ofx\\Resources\\data-filters\\', 'licenses\filters\')
         [void] [IO.Directory]::CreateDirectory((Split-Path -Parent $destination))
-        [IO.File]::Copy($source.FullName, $destination)
+        if ($relative -match '^docs\\manual(-en)?\\[^\\]+\.html$') {
+            # In the repository the editions are siblings (docs\manual-en, docs\manual) and link to each other that way;
+            # in the package the English edition is manual\ and the Polish one manual\pl\, so those links are rewritten.
+            $html = [IO.File]::ReadAllText($source.FullName, [Text.Encoding]::UTF8)
+            $html = if ($Matches[1]) { $html.Replace('href="../manual/', 'href="pl/') } else { $html.Replace('="../manual-en/', '="../') }
+            [IO.File]::WriteAllText($destination, $html, (New-Object Text.UTF8Encoding $false))
+        } else {
+            [IO.File]::Copy($source.FullName, $destination)
+        }
     }
     $sourceUrl = "https://github.com/tkawecki/spektrafilm-darkroom-capture-one/tree/v$Version"
     @(

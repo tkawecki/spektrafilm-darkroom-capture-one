@@ -371,7 +371,15 @@ internal sealed class ViewerPreview : IDisposable
             return "Waiting for the selected image to reach the Viewer.";
         if (view.ViewerModel is not { IsDrawable: true } model)
             return "Waiting for the selected image to become drawable.";
+#if CAPTURE_ONE_15
+        // Capture One 15.4 exposes the viewing mode only on the variant view's own transformer.
+        var mode = (model as ViewerGeometryTransformerForVariantView)?.ViewMode ?? view.ViewerModelForVariantView?.ViewMode;
+        if (mode is null)
+            return "Capture One did not expose the Viewer’s viewing mode.";
+        return mode == ViewMode.Default ? null : "Exit the Viewer’s current viewing mode to resume live preview.";
+#else
         return model.ViewMode == ViewMode.Default ? null : "Exit the Viewer’s current viewing mode to resume live preview.";
+#endif
     }
 
     private static CompareCapableVariantGridItem? FindVisibleItem(DependencyObject element)
